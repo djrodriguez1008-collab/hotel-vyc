@@ -1,0 +1,13 @@
+# Dependencias
+node_modules/
+backend/node_modules/
+
+# Variables de entorno y credenciales
+.env
+backend/.env
+*.env
+
+# Archivos temporales del sistema
+.DS_Store
+Thumbs.db
+*.log

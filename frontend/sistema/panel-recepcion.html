@@ -1,0 +1,2369 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Punto de Venta y Recepción | Hotel VYC</title>
+
+  <!-- FONT AWESOME -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+  >
+
+  <style>
+    :root {
+      --negro: #121212;
+      --amarillo: #e7b91b;
+      --amarillo-hover: #cfa311;
+      --fondo: #f5f6fa;
+      --blanco: #ffffff;
+      --texto: #2d3436;
+      --gris-claro: #eceff1;
+      --gris-borde: #cfd8dc;
+      --verde: #2e7d32;
+      --verde-bg: #e8f5e9;
+      --rojo: #c62828;
+      --rojo-bg: #ffebee;
+      --azul: #1565c0;
+      --azul-bg: #e3f2fd;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--fondo);
+      color: var(--texto);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: #080808;
+      color: #fff;
+      padding: 14px 4%;
+      border-bottom: 3px solid #d8b52b;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
+    }
+
+    .encabezado {
+      max-width: 1400px;
+      margin: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-shrink: 0;
+      text-decoration: none;
+    }
+
+    .logo img {
+      display: block;
+      width: 72px !important;
+      height: 72px !important;
+      min-width: 72px;
+      min-height: 72px;
+      object-fit: contain;
+      border-radius: 50%;
+      border: 2px solid #d8b52b;
+      flex-shrink: 0;
+    }
+
+    .logo-texto {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .logo-texto h1 {
+      color: #ffffff;
+      font-size: 28px;
+      line-height: 1.2;
+      letter-spacing: 1px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .logo-texto span {
+      color: #d8b52b;
+      font-size: 14px;
+      letter-spacing: 2px;
+      margin-top: 3px;
+      font-weight: normal;
+    }
+
+    @media (max-width: 480px) {
+      .logo img {
+        width: 60px !important;
+        height: 60px !important;
+        min-width: 60px;
+        min-height: 60px;
+      }
+      .logo-texto h1 {
+        font-size: 23px;
+      }
+    }
+
+    .usuario-sesion {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .badge-estado-turno {
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: bold;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .turno-abierto-badge {
+      background: var(--verde-bg);
+      color: var(--verde);
+      border: 1px solid var(--verde);
+    }
+
+    .turno-cerrado-badge {
+      background: var(--rojo-bg);
+      color: var(--rojo);
+      border: 1px solid var(--rojo);
+    }
+
+    .info-recepcionista {
+      color: #fff;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-header {
+      background: transparent;
+      border: 1px solid var(--amarillo);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .btn-header:hover {
+      background: var(--amarillo);
+      color: var(--negro);
+    }
+
+    main {
+      flex: 1;
+      max-width: 1400px;
+      width: 100%;
+      margin: 25px auto;
+      padding: 0 20px;
+    }
+
+    /* VISTA DE AVISO / APERTURA DE TURNO */
+    .banner-apertura {
+      background: var(--blanco);
+      border: 2px dashed var(--amarillo);
+      border-radius: 12px;
+      padding: 40px 25px;
+      text-align: center;
+      max-width: 600px;
+      margin: 40px auto;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    .banner-apertura i {
+      font-size: 48px;
+      color: var(--amarillo);
+      margin-bottom: 15px;
+    }
+
+    .banner-apertura h2 {
+      margin-bottom: 10px;
+      color: var(--negro);
+    }
+
+    .banner-apertura p {
+      color: #666;
+      margin-bottom: 25px;
+      font-size: 15px;
+    }
+
+    .form-apertura {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      max-width: 380px;
+      margin: auto;
+      text-align: left;
+    }
+
+    .form-apertura label {
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .input-moneda {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-moneda span {
+      position: absolute;
+      left: 12px;
+      font-weight: bold;
+      color: #666;
+      font-size: 18px;
+    }
+
+    .input-moneda input {
+      padding-left: 30px !important;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--gris-borde);
+      border-radius: 6px;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    /* Eliminar fondo azul / amarillo de autocompletado en el navegador */
+    input:-webkit-autofill,
+    input:-webkit-autofill:hover, 
+    input:-webkit-autofill:focus, 
+    input:-webkit-autofill:active {
+      -webkit-box-shadow: 0 0 0 30px #ffffff inset !important;
+      -webkit-text-fill-color: #2d3436 !important;
+      transition: background-color 5000s ease-in-out 0s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--amarillo);
+      box-shadow: 0 0 0 3px rgba(231, 185, 27, 0.2);
+    }
+
+    .btn-principal {
+      background: var(--negro);
+      color: var(--blanco);
+      border: none;
+      padding: 12px 20px;
+      border-radius: 6px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.2s;
+    }
+
+    .btn-principal:hover {
+      background: #333;
+    }
+
+    .btn-dorado {
+      background: var(--amarillo);
+      color: var(--negro);
+      border: none;
+      padding: 12px 20px;
+      border-radius: 6px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.2s;
+    }
+
+    .btn-dorado:hover {
+      background: var(--amarillo-hover);
+    }
+
+    .btn-peligro {
+      background: var(--rojo);
+      color: var(--blanco);
+      border: none;
+      padding: 10px 18px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s;
+    }
+
+    .btn-peligro:hover {
+      background: #b71c1c;
+    }
+
+    /* DASHBOARD EN TURNO ACTIVO */
+    .dashboard-caja {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+
+    .tarjeta-stat {
+      background: var(--blanco);
+      border-radius: 10px;
+      padding: 18px;
+      border-left: 5px solid var(--amarillo);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.04);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .tarjeta-stat.efectivo {
+      border-left-color: var(--verde);
+    }
+
+    .tarjeta-stat.nequi {
+      border-left-color: #9c27b0;
+    }
+
+    .tarjeta-stat.total {
+      border-left-color: var(--negro);
+    }
+
+    .tarjeta-stat .titulo-stat {
+      font-size: 13px;
+      color: #666;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .tarjeta-stat .valor-stat {
+      font-size: 24px;
+      font-weight: bold;
+      margin-top: 8px;
+      color: var(--negro);
+    }
+
+    .tarjeta-stat .sub-stat {
+      font-size: 12px;
+      color: #888;
+      margin-top: 5px;
+    }
+
+    /* PANELES DE OPERACIÓN: PRODUCTOS + HABITACIONES */
+    .contenedor-operaciones {
+      display: grid;
+      grid-template-columns: 2fr 1.1fr;
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    @media (max-width: 1000px) {
+      .contenedor-operaciones {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel-bloque {
+      background: var(--blanco);
+      border-radius: 10px;
+      padding: 22px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.04);
+    }
+
+    .panel-bloque h2 {
+      font-size: 18px;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--gris-claro);
+      padding-bottom: 10px;
+    }
+
+    /* CATÁLOGO PRODUCTOS (POS) */
+    .filtros-categoria {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 15px;
+      flex-wrap: wrap;
+    }
+
+    .btn-filtro {
+      background: var(--gris-claro);
+      border: none;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .btn-filtro.activo, .btn-filtro:hover {
+      background: var(--amarillo);
+      color: var(--negro);
+    }
+
+    .grid-productos {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 12px;
+      max-height: 480px;
+      overflow-y: auto;
+      padding-right: 5px;
+    }
+
+    .card-producto {
+      background: #fafafa;
+      border: 1px solid var(--gris-borde);
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .card-producto:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+      border-color: var(--amarillo);
+    }
+
+    .card-producto .nombre-prod {
+      font-weight: bold;
+      font-size: 14px;
+      color: var(--negro);
+      margin-bottom: 4px;
+    }
+
+    .card-producto .categoria-prod {
+      font-size: 11px;
+      color: #777;
+      text-transform: uppercase;
+    }
+
+    .card-producto .precio-prod {
+      font-size: 16px;
+      font-weight: bold;
+      color: var(--verde);
+      margin: 8px 0;
+    }
+
+    .card-producto .stock-badge {
+      display: inline-block;
+      font-size: 12px;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .stock-ok {
+      background: var(--verde-bg);
+      color: var(--verde);
+    }
+
+    .stock-bajo {
+      background: #fff8e1;
+      color: #f57f17;
+    }
+
+    .stock-agotado {
+      background: var(--rojo-bg);
+      color: var(--rojo);
+    }
+
+    .acciones-rapidas-prod {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+      margin-bottom: 10px;
+    }
+
+    .btn-mini-ajuste {
+      flex: 1;
+      background: #f0f0f0;
+      border: 1px solid #dcdcdc;
+      border-radius: 4px;
+      padding: 5px 6px;
+      font-size: 11px;
+      color: #333;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: all 0.2s;
+    }
+
+    .btn-mini-ajuste:hover {
+      background: #e0e0e0;
+      border-color: #999;
+      color: #000;
+    }
+
+    .selector-cantidad-carrito {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #f1f2f6;
+      padding: 3px 8px;
+      border-radius: 4px;
+      margin-top: 5px;
+    }
+
+    .btn-cant-sm {
+      background: #fff;
+      border: 1px solid #ccc;
+      border-radius: 3px;
+      width: 24px;
+      height: 24px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      transition: all 0.15s;
+    }
+
+    .btn-cant-sm:hover {
+      background: var(--amarillo);
+      border-color: #b8941f;
+      color: #000;
+    }
+
+    .btn-agregar-prod {
+      background: var(--negro);
+      color: #fff;
+      border: none;
+      padding: 7px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: background 0.2s;
+    }
+
+    .btn-agregar-prod:hover {
+      background: var(--amarillo);
+      color: var(--negro);
+    }
+
+    .btn-agregar-prod:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+      color: #666;
+    }
+
+    /* CARRITO DE VENTA ACTIVA */
+    .caja-cobro {
+      background: #fafafa;
+      border: 1px solid var(--gris-borde);
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .items-carrito {
+      max-height: 220px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .item-fila {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fff;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid #e0e0e0;
+      font-size: 13px;
+    }
+
+    .item-fila .btn-quitar {
+      background: none;
+      border: none;
+      color: var(--rojo);
+      cursor: pointer;
+      font-size: 14px;
+      padding: 2px 6px;
+    }
+
+    .total-carrito {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 20px;
+      font-weight: bold;
+      padding-top: 10px;
+      border-top: 2px solid var(--gris-borde);
+    }
+
+    /* TABLA DE VENTAS DEL TURNO */
+    .tabla-ventas-contenedor {
+      background: var(--blanco);
+      border-radius: 10px;
+      padding: 22px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.04);
+      margin-bottom: 30px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      margin-top: 15px;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid #edf2f7;
+    }
+
+    th {
+      background: #f8fafc;
+      color: #4a5568;
+      font-weight: 600;
+    }
+
+    .badge-metodo {
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: bold;
+      text-transform: capitalize;
+    }
+
+    .metodo-efectivo {
+      background: var(--verde-bg);
+      color: var(--verde);
+    }
+
+    .metodo-nequi {
+      background: #f3e5f5;
+      color: #7b1fa2;
+    }
+
+    .metodo-tarjeta {
+      background: var(--azul-bg);
+      color: var(--azul);
+    }
+
+    /* MODALES */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+
+    .modal-contenido {
+      background: #fff;
+      border-radius: 10px;
+      max-width: 520px;
+      width: 100%;
+      padding: 26px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-cabecera {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--gris-borde);
+      padding-bottom: 10px;
+    }
+
+    .modal-cabecera h3 {
+      font-size: 20px;
+      color: var(--negro);
+    }
+
+    .btn-cerrar-modal {
+      background: none;
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+      color: #888;
+    }
+
+    .fila-resumen {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px dashed #e0e0e0;
+      font-size: 14px;
+    }
+
+    .fila-resumen.destacado {
+      font-weight: bold;
+      font-size: 16px;
+      border-bottom: 2px solid var(--negro);
+      margin-top: 6px;
+      padding-top: 10px;
+    }
+
+    .caja-diagnostico {
+      margin-top: 15px;
+      padding: 12px;
+      border-radius: 6px;
+      font-weight: bold;
+      text-align: center;
+      font-size: 15px;
+    }
+
+    .diag-exacto {
+      background: var(--verde-bg);
+      color: var(--verde);
+      border: 1px solid var(--verde);
+    }
+
+    .diag-sobrante {
+      background: var(--azul-bg);
+      color: var(--azul);
+      border: 1px solid var(--azul);
+    }
+
+    .diag-faltante {
+      background: var(--rojo-bg);
+      color: var(--rojo);
+      border: 1px solid var(--rojo);
+    }
+
+    .btn-factura-tabla {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      background: #111;
+      color: #e7b91b;
+      border: 1px solid #e7b91b;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-factura-tabla:hover {
+      background: #e7b91b;
+      color: #111;
+    }
+
+    /* ESTILOS DEL MODAL DE FACTURA */
+    .modal-factura-cuerpo {
+      max-width: 620px;
+      background: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+    }
+
+    .ticket-impresion {
+      padding: 24px;
+      font-family: 'Courier New', Courier, monospace;
+      background: #ffffff;
+      color: #111;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+    }
+
+    .ticket-header {
+      text-align: center;
+      border-bottom: 2px dashed #444;
+      padding-bottom: 15px;
+      margin-bottom: 15px;
+    }
+
+    .ticket-header h2 {
+      font-size: 22px;
+      margin: 0 0 4px;
+      font-family: Arial, sans-serif;
+      letter-spacing: 2px;
+    }
+
+    .ticket-header p {
+      font-size: 12px;
+      margin: 2px 0;
+      color: #333;
+    }
+
+    .ticket-seccion {
+      font-size: 12px;
+      border-bottom: 1px dashed #666;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      line-height: 1.5;
+    }
+
+    .ticket-tabla {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin: 10px 0;
+    }
+
+    .ticket-tabla th {
+      text-align: left;
+      border-bottom: 1px solid #222;
+      padding: 4px 0;
+    }
+
+    .ticket-tabla td {
+      padding: 5px 0;
+    }
+
+    .ticket-totales {
+      border-top: 1px dashed #444;
+      border-bottom: 2px dashed #444;
+      padding: 10px 0;
+      margin: 10px 0;
+      font-size: 13px;
+    }
+
+    .ticket-footer {
+      text-align: center;
+      font-size: 11px;
+      color: #555;
+      margin-top: 15px;
+      line-height: 1.4;
+    }
+
+    .acciones-factura {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    .btn-accion-fac {
+      flex: 1;
+      padding: 10px;
+      border-radius: 6px;
+      border: none;
+      font-weight: bold;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-fac-imprimir {
+      background: #111;
+      color: #fff;
+    }
+
+    .btn-fac-imprimir:hover {
+      background: #333;
+    }
+
+    .btn-fac-whatsapp {
+      background: #25D366;
+      color: #fff;
+    }
+
+    .btn-fac-whatsapp:hover {
+      background: #1eb956;
+    }
+
+    .btn-fac-correo {
+      background: #2563eb;
+      color: #fff;
+    }
+
+    .btn-fac-correo:hover {
+      background: #1d4ed8;
+    }
+
+    @media print {
+      body * {
+        visibility: hidden !important;
+      }
+      #modalFactura, #modalFactura * {
+        visibility: visible !important;
+      }
+      #modalFactura {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        background: #fff;
+      }
+      .acciones-factura, .btn-cerrar-modal, .modal-cabecera {
+        display: none !important;
+      }
+      .modal-contenido {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+      }
+    }
+
+    .oculto {
+      display: none !important;
+    }
+
+    /* ALERTAS / MENSAJES */
+    .alerta-flotante {
+      padding: 12px 18px;
+      border-radius: 6px;
+      margin-bottom: 20px;
+      font-size: 14px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .alerta-exito {
+      background: var(--verde-bg);
+      color: var(--verde);
+      border-left: 4px solid var(--verde);
+    }
+
+    .alerta-error {
+      background: var(--rojo-bg);
+      color: var(--rojo);
+      border-left: 4px solid var(--rojo);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ENCABEZADO -->
+  <header>
+    <div class="encabezado">
+      <div class="logo">
+        <img src="img/logo.jpg" alt="Logotipo del Hotel VYC">
+        <div class="logo-texto">
+          <h1>HOTEL VYC</h1>
+          <span>Pasto - Nariño</span>
+        </div>
+      </div>
+
+      <div class="usuario-sesion">
+        <span id="badgeTurno" class="badge-estado-turno turno-cerrado-badge">
+          <i class="fa-solid fa-circle"></i> Sin turno abierto
+        </span>
+
+        <span class="info-recepcionista" id="nombreUsuario">
+          <i class="fa-solid fa-user-circle"></i> Recepcionista
+        </span>
+
+        <a href="admin-reservas.html" id="enlaceReservas" class="btn-header">
+          <i class="fa-solid fa-calendar-check"></i> Reservas
+        </a>
+
+        <button type="button" id="btnCerrarSesion" class="btn-header">
+          <i class="fa-solid fa-right-from-bracket"></i> Salir
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div id="alertaGlobal" class="alerta-flotante oculto"></div>
+
+    <!-- SECCIÓN A: SIN TURNO ABIERTO (PANTALLA DE APERTURA) -->
+    <section id="seccionApertura" class="banner-apertura">
+      <i class="fa-solid fa-cash-register"></i>
+      <h2>Apertura de Turno de Recepción</h2>
+      <p>
+        Para comenzar a registrar ventas de inventario (mecato, bebidas, aseo) y habitaciones presenciales, ingresa el dinero base en efectivo con el que recibes la caja.
+      </p>
+
+      <form id="formAperturaTurno" class="form-apertura" autocomplete="off">
+        <div>
+          <label for="baseEfectivo">Base de Efectivo en Caja ($ COP):</label>
+          <div class="input-moneda" style="margin-top: 6px;">
+            <span>$</span>
+            <input
+              type="number"
+              id="baseEfectivo"
+              name="baseEfectivo"
+              placeholder="Ej: 50000"
+              min="0"
+              step="500"
+              required
+            >
+          </div>
+          <small style="color: #777; display: block; margin-top: 4px;">
+            Dinero físico entregado por el turno saliente para cambio o vueltas.
+          </small>
+        </div>
+
+        <button type="submit" id="btnAbrirTurno" class="btn-dorado" style="margin-top: 10px;">
+          <i class="fa-solid fa-key"></i> Abrir Mi Turno Ahora
+        </button>
+      </form>
+    </section>
+
+    <!-- SECCIÓN B: TURNO ACTIVO (OPERACIONES) -->
+    <section id="seccionTurnoActivo" class="oculto">
+      <!-- 1. DASHBOARD DE CAJA EN TIEMPO REAL -->
+      <div class="dashboard-caja">
+        <div class="tarjeta-stat">
+          <div class="titulo-stat">
+            <span>Base Inicial</span>
+            <i class="fa-solid fa-coins"></i>
+          </div>
+          <div class="valor-stat" id="statBaseEfectivo">$0</div>
+          <div class="sub-stat">Fondo recibido al iniciar</div>
+        </div>
+
+        <div class="tarjeta-stat efectivo">
+          <div class="titulo-stat">
+            <span>Ventas en Efectivo</span>
+            <i class="fa-solid fa-money-bill-wave" style="color: var(--verde);"></i>
+          </div>
+          <div class="valor-stat" id="statVentasEfectivo" style="color: var(--verde);">$0</div>
+          <div class="sub-stat">Cobrado en efectivo durante el turno</div>
+        </div>
+
+        <div class="tarjeta-stat nequi">
+          <div class="titulo-stat">
+            <span>Nequi / Transferencias</span>
+            <i class="fa-solid fa-mobile-screen-button" style="color: #9c27b0;"></i>
+          </div>
+          <div class="valor-stat" id="statVentasNequi" style="color: #9c27b0;">$0</div>
+          <div class="sub-stat">Sin entrada física de papel</div>
+        </div>
+
+        <div class="tarjeta-stat total">
+          <div class="titulo-stat">
+            <span>Efectivo Físico en Gaveta</span>
+            <i class="fa-solid fa-vault"></i>
+          </div>
+          <div class="valor-stat" id="statEfectivoEsperado" style="color: var(--negro);">$0</div>
+          <div class="sub-stat">Base + Ventas Efectivo a entregar</div>
+        </div>
+      </div>
+
+      <!-- BOTÓN DESTACADO PARA CUADRE Y CIERRE -->
+      <div style="display: flex; justify-content: flex-end; margin-bottom: 20px;">
+        <button type="button" id="btnIrCerrarTurno" class="btn-peligro">
+          <i class="fa-solid fa-calculator"></i> Finalizar Turno y Cuadrar Caja
+        </button>
+      </div>
+
+      <!-- 2. OPERACIONES: INVENTARIO (POS) Y HABITACIONES PRESENCIALES -->
+      <div class="contenedor-operaciones">
+        <!-- PANEL IZQUIERDO: PUNTO DE VENTA INVENTARIO -->
+        <div class="panel-bloque">
+          <h2>
+            <span><i class="fa-solid fa-boxes-stacked" style="color: var(--amarillo);"></i> Venta de Inventario Diario</span>
+            <div style="display: flex; gap: 8px; align-items: center;">
+              <button type="button" id="btnAbrirModalNuevoProd" class="btn-dorado" style="padding: 6px 12px; font-size: 13px;" title="Ingresar un nuevo producto al catálogo">
+                <i class="fa-solid fa-plus"></i> Ingresar Producto
+              </button>
+              <button type="button" id="btnActualizarStock" class="btn-header" style="color: #333; border-color: #ccc; padding: 6px 12px; font-size: 14px;" title="Refrescar catálogo y caja">
+                <i class="fa-solid fa-arrows-rotate" id="iconoRefrescarInv"></i>
+              </button>
+            </div>
+          </h2>
+
+          <!-- Filtros de categoría -->
+          <div class="filtros-categoria">
+            <button type="button" class="btn-filtro activo" data-categoria="todos">Todos</button>
+            <button type="button" class="btn-filtro" data-categoria="bebidas">Bebidas</button>
+            <button type="button" class="btn-filtro" data-categoria="snacks">Snacks y Papas</button>
+            <button type="button" class="btn-filtro" data-categoria="preservativos">Preservativos</button>
+            <button type="button" class="btn-filtro" data-categoria="otros">Aseo y Otros</button>
+          </div>
+
+          <!-- Cuadrícula de productos -->
+          <div class="grid-productos" id="gridProductos">
+            <p style="grid-column: 1/-1; text-align: center; color: #888; padding: 30px;">
+              Cargando productos del inventario...
+            </p>
+          </div>
+        </div>
+
+        <!-- PANEL DERECHO: CARRITO DE COBRO Y HABITACIÓN PRESENCIAL -->
+        <div style="display: flex; flex-direction: column; gap: 20px;">
+          <!-- CAJA DE COBRO PRODUCTOS -->
+          <div class="panel-bloque">
+            <h2>
+              <span><i class="fa-solid fa-cart-shopping" style="color: var(--amarillo);"></i> Cobro de Productos</span>
+              <button type="button" id="btnVaciarCarrito" class="btn-quitar" style="font-size: 12px; color: #888; cursor: pointer;">
+                Vaciar
+              </button>
+            </h2>
+
+            <div class="caja-cobro">
+              <div class="items-carrito" id="itemsCarrito">
+                <p style="text-align: center; color: #999; font-size: 13px; padding: 15px;">
+                  El carrito está vacío. Haz clic en "Agregar" en los productos del catálogo.
+                </p>
+              </div>
+
+              <div class="total-carrito">
+                <span>Total:</span>
+                <span id="txtTotalCarrito" style="color: var(--verde);">$0</span>
+              </div>
+
+              <div>
+                <label style="font-size: 13px; font-weight: 600; display: block; margin-bottom: 5px;">
+                  Método de pago:
+                </label>
+                <select id="metodoPagoProducto">
+                  <option value="efectivo">Efectivo en caja</option>
+                  <option value="nequi">Nequi / Daviplata</option>
+                  <option value="tarjeta">Tarjeta (Datáfono)</option>
+                </select>
+              </div>
+
+              <button type="button" id="btnConfirmarVentaProd" class="btn-principal" disabled>
+                <i class="fa-solid fa-check"></i> Cobrar y Descontar Stock
+              </button>
+            </div>
+          </div>
+
+          <!-- VENTA DE HABITACIÓN EN MOSTRADOR (WALK-IN) -->
+          <div class="panel-bloque">
+            <h2>
+              <span><i class="fa-solid fa-door-open" style="color: var(--amarillo);"></i> Habitación Presencial</span>
+            </h2>
+
+            <form id="formVentaHabitacion" autocomplete="off" style="display: flex; flex-direction: column; gap: 12px;">
+              <div>
+                <label style="font-size: 13px; font-weight: 600;">N° Habitación:</label>
+                <input type="number" id="habNumero" placeholder="Ej: 101, 202..." required>
+              </div>
+
+              <div>
+                <label style="font-size: 13px; font-weight: 600;">Nombre del Huésped:</label>
+                <input type="text" id="habHuesped" placeholder="Nombre completo" required>
+              </div>
+
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div>
+                  <label style="font-size: 13px; font-weight: 600;">Noches:</label>
+                  <input type="number" id="habNoches" value="1" min="1" required>
+                </div>
+                <div>
+                  <label style="font-size: 13px; font-weight: 600;">Tarifa / Noche ($):</label>
+                  <input type="number" id="habPrecioNoche" placeholder="Ej: 70000" min="0" step="1000" required>
+                </div>
+              </div>
+
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div>
+                  <label style="font-size: 13px; font-weight: 600;">Cédula / NIT Huésped:</label>
+                  <input type="text" id="habDocumento" placeholder="Opcional para factura">
+                </div>
+                <div>
+                  <label style="font-size: 13px; font-weight: 600;">Teléfono / WhatsApp:</label>
+                  <input type="text" id="habTelefono" placeholder="Ej: 312 000 0000">
+                </div>
+              </div>
+
+              <div>
+                <label style="font-size: 13px; font-weight: 600;">Correo Electrónico (Para envío de factura):</label>
+                <input type="email" id="habCorreo" placeholder="cliente@correo.com (opcional)">
+              </div>
+
+              <div>
+                <label style="font-size: 13px; font-weight: 600;">Método de Pago:</label>
+                <select id="habMetodoPago">
+                  <option value="efectivo">Efectivo en caja</option>
+                  <option value="nequi">Nequi / Daviplata</option>
+                  <option value="tarjeta">Tarjeta (Datáfono)</option>
+                </select>
+              </div>
+
+              <button type="submit" id="btnCobrarHabitacion" class="btn-dorado">
+                <i class="fa-solid fa-key"></i> Registrar y Cobrar Habitación
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. HISTORIAL DE VENTAS DEL TURNO -->
+      <div class="tabla-ventas-contenedor">
+        <h2>
+          <span><i class="fa-solid fa-list-check" style="color: var(--amarillo);"></i> Ventas Registradas en este Turno</span>
+        </h2>
+
+        <div style="overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Hora</th>
+                <th>Tipo</th>
+                <th>Detalle</th>
+                <th>Método</th>
+                <th>Total</th>
+                <th>Factura</th>
+              </tr>
+            </thead>
+            <tbody id="tablaVentasTurno">
+              <tr>
+                <td colspan="6" style="text-align: center; color: #888; padding: 25px;">
+                  No hay ventas registradas aún en este turno.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL DE ARQUEO Y CUADRE DE CAJA (FIN DE TURNO) -->
+  <div id="modalCierre" class="modal-overlay oculto">
+    <div class="modal-contenido">
+      <div class="modal-cabecera">
+        <h3><i class="fa-solid fa-calculator" style="color: var(--amarillo);"></i> Cuadre de Caja (Fin de Turno)</h3>
+        <button type="button" class="btn-cerrar-modal" id="btnCerrarModalCierre">&times;</button>
+      </div>
+
+      <div style="margin-bottom: 16px;">
+        <div class="fila-resumen">
+          <span>Base inicial recibida:</span>
+          <span id="cierreBase">$0</span>
+        </div>
+        <div class="fila-resumen">
+          <span>Ventas cobradas en efectivo:</span>
+          <span id="cierreVentasEfectivo" style="color: var(--verde);">$0</span>
+        </div>
+        <div class="fila-resumen">
+          <span>Ventas en Nequi / Transferencias:</span>
+          <span id="cierreVentasNequi" style="color: #9c27b0;">$0</span>
+        </div>
+        <div class="fila-resumen destacado">
+          <span>Efectivo FÍSICO ESPERADO en gaveta:</span>
+          <span id="cierreEsperado" style="color: var(--negro);">$0</span>
+        </div>
+      </div>
+
+      <form id="formCierreTurno" autocomplete="off" style="display: flex; flex-direction: column; gap: 14px;">
+        <div>
+          <label for="efectivoEntregado" style="font-weight: bold; font-size: 14px;">
+            ¿Cuánto dinero físico estás entregando en el sobre/caja? ($ COP):
+          </label>
+          <div class="input-moneda" style="margin-top: 6px;">
+            <span>$</span>
+            <input
+              type="number"
+              id="efectivoEntregado"
+              placeholder="Cuenta el dinero físico e ingresa el total"
+              min="0"
+              step="500"
+              required
+            >
+          </div>
+        </div>
+
+        <!-- Diagnóstico de cuadre en tiempo real -->
+        <div id="diagnosticoCuadre" class="caja-diagnostico oculto"></div>
+
+        <div>
+          <label for="observacionesCierre" style="font-size: 13px; font-weight: 600;">
+            Observaciones o notas de entrega de turno:
+          </label>
+          <textarea
+            id="observacionesCierre"
+            rows="2"
+            placeholder="Ej: Se dejan $50.000 de base para el turno de la noche, novedades de habitaciones..."
+          ></textarea>
+        </div>
+
+        <button type="submit" id="btnConfirmarCierre" class="btn-peligro" style="padding: 12px; font-size: 15px;">
+          <i class="fa-solid fa-lock"></i> Confirmar Arqueo y Finalizar Turno
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL PARA INGRESAR NUEVO PRODUCTO AL INVENTARIO -->
+  <div id="modalNuevoProducto" class="modal-overlay oculto">
+    <div class="modal-contenido" style="max-width: 460px;">
+      <div class="modal-cabecera">
+        <h3><i class="fa-solid fa-box-open" style="color: var(--amarillo);"></i> Ingresar Nuevo Producto</h3>
+        <button type="button" class="btn-cerrar-modal" id="btnCerrarModalNuevoProd">&times;</button>
+      </div>
+
+      <form id="formNuevoProducto" autocomplete="off" style="display: flex; flex-direction: column; gap: 14px;">
+        <div>
+          <label for="nuevoProdNombre" style="font-weight: 600; font-size: 13px;">Nombre del Producto *</label>
+          <input type="text" id="nuevoProdNombre" placeholder="Ej: Maní Especial con Sal" required>
+        </div>
+
+        <div>
+          <label for="nuevoProdCategoria" style="font-weight: 600; font-size: 13px;">Categoría *</label>
+          <select id="nuevoProdCategoria" required>
+            <option value="bebidas">Bebidas</option>
+            <option value="snacks">Snacks y Papas</option>
+            <option value="preservativos">Preservativos</option>
+            <option value="otros">Aseo y Otros</option>
+          </select>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <div>
+            <label for="nuevoProdPrecio" style="font-weight: 600; font-size: 13px;">Precio de Venta ($) *</label>
+            <input type="number" id="nuevoProdPrecio" placeholder="Ej: 3000" min="0" step="100" required>
+          </div>
+          <div>
+            <label for="nuevoProdStock" style="font-weight: 600; font-size: 13px;">Cantidad Inicial *</label>
+            <input type="number" id="nuevoProdStock" placeholder="Ej: 24" min="0" required>
+          </div>
+        </div>
+
+        <button type="submit" id="btnGuardarNuevoProd" class="btn-dorado" style="margin-top: 10px;">
+          <i class="fa-solid fa-check"></i> Guardar en Inventario
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL DE FACTURA / COMPROBANTE DE PAGO ELECTRÓNICO -->
+  <div id="modalFactura" class="modal-overlay oculto">
+    <div class="modal-contenido modal-factura-cuerpo">
+      <div class="modal-cabecera">
+        <h3><i class="fa-solid fa-receipt" style="color: var(--amarillo);"></i> Comprobante Electrónico</h3>
+        <button type="button" class="btn-cerrar-modal" id="btnCerrarModalFactura">&times;</button>
+      </div>
+
+      <!-- FORMATO TICKET IMPRESIÓN -->
+      <div id="contenedorTicketImpresion" class="ticket-impresion">
+        <div class="ticket-header">
+          <h2>HOTEL VYC</h2>
+          <p><strong>NIT: 12960993-0</strong></p>
+          <p><em>No Responsable de IVA · Régimen Simplificado</em></p>
+          <p>Cl. 10 #14-89, Frente al Parque de San Miguel</p>
+          <p>Pasto, Nariño - Colombia</p>
+          <p>Tel: 322 614 1304 - 314 658 4839</p>
+          <p>Email: hotelvycpasto@gmail.com</p>
+        </div>
+
+        <div class="ticket-seccion">
+          <div><strong>COMPROBANTE N°:</strong> <span id="facNumero">FAC-0000</span></div>
+          <div><strong>FECHA / HORA:</strong> <span id="facFecha">--/--/---- --:--</span></div>
+          <div><strong>RECEPCIONISTA:</strong> <span id="facRecepcionista">---</span></div>
+          <div><strong>MÉTODO DE PAGO:</strong> <span id="facMetodo">Efectivo</span></div>
+        </div>
+
+        <div class="ticket-seccion">
+          <div style="font-weight: bold; margin-bottom: 3px;">DATOS DEL CLIENTE / HUÉSPED:</div>
+          <div><strong>Nombre / Razón:</strong> <span id="facClienteNombre">Consumidor Final</span></div>
+          <div><strong>Cédula / NIT:</strong> <span id="facClienteDoc">---</span></div>
+          <div><strong>Teléfono:</strong> <span id="facClienteTel">---</span></div>
+          <div><strong>Correo:</strong> <span id="facClienteCorreo">---</span></div>
+        </div>
+
+        <table class="ticket-tabla">
+          <thead>
+            <tr>
+              <th>Cant.</th>
+              <th>Descripción</th>
+              <th style="text-align: right;">Unit.</th>
+              <th style="text-align: right;">Total</th>
+            </tr>
+          </thead>
+          <tbody id="facDetalleItems">
+            <!-- Items de venta o habitación -->
+          </tbody>
+        </table>
+
+        <div class="ticket-totales">
+          <div style="display: flex; justify-content: space-between;">
+            <span>SUBTOTAL:</span>
+            <span id="facSubtotal">$0</span>
+          </div>
+          <div style="display: flex; justify-content: space-between;">
+            <span>IVA / IMPUESTOS:</span>
+            <span>$0</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 15px; margin-top: 5px;">
+            <span>TOTAL PAGADO:</span>
+            <span id="facTotal">$0</span>
+          </div>
+        </div>
+
+        <div class="ticket-footer">
+          <p>*** No Responsable de IVA (Art. 437 E.T.) ***</p>
+          <p>Documento Equivalente POS / Comprobante de Alojamiento</p>
+          <p>¡Gracias por su visita al HOTEL VYC!</p>
+          <p>Comodidad, Seguridad y Calidez en el corazón de Pasto.</p>
+        </div>
+      </div>
+
+      <!-- BOTONES DE ACCIÓN (IMPRIMIR / WHATSAPP / CORREO) -->
+      <div class="acciones-factura">
+        <button type="button" class="btn-accion-fac btn-fac-imprimir" id="btnImprimirFactura">
+          <i class="fa-solid fa-print"></i> Imprimir / PDF
+        </button>
+        <button type="button" class="btn-accion-fac btn-fac-whatsapp" id="btnEnviarWhatsAppFac">
+          <i class="fa-brands fa-whatsapp"></i> WhatsApp
+        </button>
+        <button type="button" class="btn-accion-fac btn-fac-correo" id="btnEnviarCorreoFac">
+          <i class="fa-solid fa-envelope"></i> Enviar Correo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCRIPT LÓGICO DEL PANEL DE RECEPCIÓN -->
+  <script>
+    "use strict";
+
+    const API_BASE = window.location.origin ? `${window.location.origin}/api` : "/api";
+    const token = sessionStorage.getItem("hotelVycToken");
+    const usuarioRaw = sessionStorage.getItem("hotelVycUsuario");
+
+    // 1. VERIFICACIÓN DE SESIÓN
+    if (!token) {
+      alert("Debes iniciar sesión para ingresar al punto de recepción.");
+      window.location.href = "login-admin.html";
+    }
+
+    let usuario = null;
+    try {
+      if (usuarioRaw) {
+        usuario = JSON.parse(usuarioRaw);
+        document.getElementById("nombreUsuario").innerHTML = `
+          <i class="fa-solid fa-user-circle"></i> ${usuario.nombre || usuario.usuario} (${usuario.rol || 'recepcionista'})
+        `;
+      }
+    } catch (e) {
+      console.warn("Error leyendo usuario de sesión:", e);
+    }
+
+    // Botón Salir
+    document.getElementById("btnCerrarSesion").addEventListener("click", () => {
+      if (confirm("¿Deseas cerrar tu sesión?")) {
+        sessionStorage.removeItem("hotelVycToken");
+        sessionStorage.removeItem("hotelVycUsuario");
+        window.location.href = "login-admin.html";
+      }
+    });
+
+    // 2. ESTADO GLOBAL DE LA APLICACIÓN
+    let turnoActual = null;
+    let catalogoProductos = [];
+    let carrito = []; // { productoId, nombre, precio, cantidad, stockMax }
+
+    // ELEMENTOS DOM
+    const seccionApertura = document.getElementById("seccionApertura");
+    const seccionTurnoActivo = document.getElementById("seccionTurnoActivo");
+    const badgeTurno = document.getElementById("badgeTurno");
+    const alertaGlobal = document.getElementById("alertaGlobal");
+
+    // Form Apertura
+    const formAperturaTurno = document.getElementById("formAperturaTurno");
+    const baseEfectivoInput = document.getElementById("baseEfectivo");
+
+    // Métricas Dashboard
+    const statBaseEfectivo = document.getElementById("statBaseEfectivo");
+    const statVentasEfectivo = document.getElementById("statVentasEfectivo");
+    const statVentasNequi = document.getElementById("statVentasNequi");
+    const statEfectivoEsperado = document.getElementById("statEfectivoEsperado");
+
+    // Catálogo & Carrito
+    const gridProductos = document.getElementById("gridProductos");
+    const itemsCarrito = document.getElementById("itemsCarrito");
+    const txtTotalCarrito = document.getElementById("txtTotalCarrito");
+    const btnConfirmarVentaProd = document.getElementById("btnConfirmarVentaProd");
+    const btnVaciarCarrito = document.getElementById("btnVaciarCarrito");
+    const metodoPagoProducto = document.getElementById("metodoPagoProducto");
+
+    // Venta Habitación
+    const formVentaHabitacion = document.getElementById("formVentaHabitacion");
+
+    // Historial
+    const tablaVentasTurno = document.getElementById("tablaVentasTurno");
+
+    // Modal Cierre
+    const modalCierre = document.getElementById("modalCierre");
+    const btnIrCerrarTurno = document.getElementById("btnIrCerrarTurno");
+    const btnCerrarModalCierre = document.getElementById("btnCerrarModalCierre");
+    const formCierreTurno = document.getElementById("formCierreTurno");
+    const efectivoEntregado = document.getElementById("efectivoEntregado");
+    const diagnosticoCuadre = document.getElementById("diagnosticoCuadre");
+
+    // UTILIDADES
+    function formatearDinero(monto) {
+      return "$" + Number(monto || 0).toLocaleString("es-CO");
+    }
+
+    function mostrarAlerta(mensaje, esError = false) {
+      alertaGlobal.className = `alerta-flotante ${esError ? 'alerta-error' : 'alerta-exito'}`;
+      alertaGlobal.innerHTML = `<i class="fa-solid ${esError ? 'fa-triangle-exclamation' : 'fa-circle-check'}"></i> ${mensaje}`;
+      alertaGlobal.classList.remove("oculto");
+      setTimeout(() => {
+        alertaGlobal.classList.add("oculto");
+      }, 5000);
+    }
+
+    // 3. CONSULTAR TURNO ACTIVO
+    async function cargarTurnoActivo() {
+      try {
+        const res = await fetch(`${API_BASE}/turnos/activo`, {
+          headers: { "Authorization": `Bearer ${token}` }
+        });
+
+        if (!res.ok) throw new Error("Error al consultar el estado de tu turno.");
+
+        const data = await res.json();
+
+        if (data.turnoActivo && data.turno) {
+          turnoActual = data.turno;
+          renderizarTurnoAbierto();
+          actualizarMetricas(turnoActual);
+          renderizarHistorialVentas(data.ventas || []);
+          cargarCatalogoProductos();
+        } else {
+          turnoActual = null;
+          renderizarSinTurno();
+        }
+      } catch (err) {
+        console.error(err);
+        mostrarAlerta(err.message, true);
+      }
+    }
+
+    function renderizarTurnoAbierto() {
+      seccionApertura.classList.add("oculto");
+      seccionTurnoActivo.classList.remove("oculto");
+      badgeTurno.className = "badge-estado-turno turno-abierto-badge";
+      badgeTurno.innerHTML = `<i class="fa-solid fa-circle"></i> Turno Abierto`;
+    }
+
+    function renderizarSinTurno() {
+      seccionApertura.classList.remove("oculto");
+      seccionTurnoActivo.classList.add("oculto");
+      badgeTurno.className = "badge-estado-turno turno-cerrado-badge";
+      badgeTurno.innerHTML = `<i class="fa-solid fa-circle"></i> Sin turno activo`;
+    }
+
+    function actualizarMetricas(t) {
+      statBaseEfectivo.textContent = formatearDinero(t.baseEfectivo);
+      statVentasEfectivo.textContent = formatearDinero(t.totalEfectivoVentas);
+      statVentasNequi.textContent = formatearDinero(t.totalNequiVentas);
+      const esperado = (t.baseEfectivo || 0) + (t.totalEfectivoVentas || 0);
+      statEfectivoEsperado.textContent = formatearDinero(esperado);
+    }
+
+    // 4. APERTURA DE TURNO
+    formAperturaTurno.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const base = Number(baseEfectivoInput.value);
+
+      try {
+        const res = await fetch(`${API_BASE}/turnos/abrir`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+          },
+          body: JSON.stringify({ baseEfectivo: base })
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.mensaje || "No se pudo abrir el turno.");
+
+        mostrarAlerta(data.mensaje);
+        baseEfectivoInput.value = "";
+        await cargarTurnoActivo();
+      } catch (err) {
+        mostrarAlerta(err.message, true);
+      }
+    });
+
+    // Variable para recordar la pestaña de categoría seleccionada actualmente
+    let categoriaActiva = "todos";
+
+    function escapar(str) {
+      if (str === null || str === undefined) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // 5. CARGAR CATÁLOGO DE PRODUCTOS
+    async function cargarCatalogoProductos(categoria = categoriaActiva) {
+      categoriaActiva = categoria;
+      try {
+        const url = categoria === "todos" 
+          ? `${API_BASE}/inventario` 
+          : `${API_BASE}/inventario?categoria=${encodeURIComponent(categoria)}`;
+
+        const res = await fetch(url, {
+          headers: { "Authorization": `Bearer ${token}` }
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error("No fue posible cargar el catálogo.");
+
+        catalogoProductos = data.productos || [];
+        renderizarProductos(catalogoProductos);
+      } catch (err) {
+        gridProductos.innerHTML = `<p style="grid-column: 1/-1; color: red;">Error: ${err.message}</p>`;
+      }
+    }
+
+    function renderizarProductos(prods) {
+      if (!prods || prods.length === 0) {
+        gridProductos.innerHTML = `<p style="grid-column: 1/-1; text-align: center; color: #888;">No hay productos en esta categoría.</p>`;
+        return;
+      }
+
+      gridProductos.innerHTML = prods.map(p => {
+        // Calcular cuántas unidades de este producto ya están en el carrito de cobro
+        const itemEnCarrito = carrito.find(item => item.productoId === p._id);
+        const enCarrito = itemEnCarrito ? itemEnCarrito.cantidad : 0;
+        const stockDisponible = Math.max(0, p.stock - enCarrito);
+
+        let stockClase = "stock-ok";
+        let stockTexto = `${stockDisponible} disponibles`;
+        let deshabilitado = "";
+
+        if (stockDisponible <= 0) {
+          stockClase = "stock-agotado";
+          stockTexto = enCarrito > 0 ? `En carrito (${enCarrito})` : "Agotado";
+          deshabilitado = "disabled";
+        } else if (stockDisponible <= 3) {
+          stockClase = "stock-bajo";
+          stockTexto = `¡Solo ${stockDisponible} disponibles!`;
+        }
+
+        return `
+          <div class="card-producto">
+            <div>
+              <div class="categoria-prod">${escapar(p.categoria)}</div>
+              <div class="nombre-prod">${escapar(p.nombre)}</div>
+              <div class="precio-prod">${formatearDinero(p.precio)}</div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 6px;">
+                <span class="stock-badge ${stockClase}">${stockTexto}</span>
+              </div>
+
+              <!-- Acciones rápidas para editar Stock total o Cambiar Precio -->
+              <div class="acciones-rapidas-prod">
+                <button
+                  type="button"
+                  class="btn-mini-ajuste"
+                  onclick="ajustarStockProducto('${p._id}', '${escapar(p.nombre)}', ${p.stock})"
+                  title="Ajustar cantidad total en inventario"
+                >
+                  <i class="fa-solid fa-boxes-stacked"></i> Cantidad (${p.stock})
+                </button>
+                <button
+                  type="button"
+                  class="btn-mini-ajuste"
+                  onclick="cambiarPrecioProducto('${p._id}', '${escapar(p.nombre)}', ${p.precio})"
+                  title="Modificar precio de venta"
+                >
+                  <i class="fa-solid fa-tag"></i> Precio
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              class="btn-agregar-prod"
+              onclick="agregarAlCarrito('${p._id}')"
+              ${deshabilitado}
+            >
+              <i class="fa-solid fa-plus"></i> ${deshabilitado ? (enCarrito > 0 ? 'En Carrito' : 'Sin existencias') : 'Agregar'}
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Filtrar botones de categoría
+    document.querySelectorAll(".btn-filtro").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".btn-filtro").forEach(b => b.classList.remove("activo"));
+        btn.classList.add("activo");
+        cargarCatalogoProductos(btn.dataset.categoria);
+      });
+    });
+
+    // Botón de las dos flechas (Refrescar catálogo y caja)
+    document.getElementById("btnActualizarStock").addEventListener("click", async () => {
+      const ico = document.getElementById("iconoRefrescarInv");
+      if (ico) ico.classList.add("fa-spin");
+
+      try {
+        await cargarCatalogoProductos(categoriaActiva);
+        await cargarTurnoActivo();
+        mostrarAlerta("Inventario y caja actualizados correctamente.", false);
+      } catch (err) {
+        mostrarAlerta("Error al actualizar: " + err.message, true);
+      } finally {
+        setTimeout(() => {
+          if (ico) ico.classList.remove("fa-spin");
+        }, 600);
+      }
+    });
+
+    // 6. GESTIÓN DEL CARRITO POS
+    window.agregarAlCarrito = function(productoId) {
+      const prod = catalogoProductos.find(p => p._id === productoId);
+      if (!prod || prod.stock <= 0) return;
+
+      const itemExistente = carrito.find(item => item.productoId === productoId);
+      if (itemExistente) {
+        if (itemExistente.cantidad < prod.stock) {
+          itemExistente.cantidad++;
+        } else {
+          alert(`No hay más existencias disponibles de ${prod.nombre} (Stock físico total: ${prod.stock}).`);
+          return;
+        }
+      } else {
+        carrito.push({
+          productoId: prod._id,
+          nombre: prod.nombre,
+          precio: prod.precio,
+          cantidad: 1,
+          stockMax: prod.stock
+        });
+      }
+
+      renderizarCarrito();
+    };
+
+    // Subir o bajar cantidad directamente en el carrito
+    window.cambiarCantidadCarrito = function(productoId, delta) {
+      const idx = carrito.findIndex(item => item.productoId === productoId);
+      if (idx === -1) return;
+
+      const prod = catalogoProductos.find(p => p._id === productoId);
+      const stockMax = prod ? prod.stock : carrito[idx].stockMax;
+
+      if (delta > 0) {
+        if (carrito[idx].cantidad < stockMax) {
+          carrito[idx].cantidad++;
+        } else {
+          alert(`Alcanzaste el máximo disponible de este producto (${stockMax} unidades).`);
+          return;
+        }
+      } else if (delta < 0) {
+        carrito[idx].cantidad--;
+        if (carrito[idx].cantidad <= 0) {
+          carrito.splice(idx, 1);
+        }
+      }
+
+      renderizarCarrito();
+    };
+
+    window.quitarDelCarrito = function(index) {
+      carrito.splice(index, 1);
+      renderizarCarrito();
+    };
+
+    btnVaciarCarrito.addEventListener("click", () => {
+      carrito = [];
+      renderizarCarrito();
+    });
+
+    function renderizarCarrito() {
+      if (carrito.length === 0) {
+        itemsCarrito.innerHTML = `
+          <p style="text-align: center; color: #999; font-size: 13px; padding: 15px;">
+            El carrito está vacío. Haz clic en "Agregar" en los productos del catálogo.
+          </p>
+        `;
+        txtTotalCarrito.textContent = "$0";
+        btnConfirmarVentaProd.disabled = true;
+        // Re-renderizar las tarjetas para restaurar los stocks visuales
+        renderizarProductos(catalogoProductos);
+        return;
+      }
+
+      let total = 0;
+      itemsCarrito.innerHTML = carrito.map((item, idx) => {
+        const subtotal = item.precio * item.cantidad;
+        total += subtotal;
+
+        return `
+          <div class="item-fila">
+            <div style="flex: 1;">
+              <strong>${escapar(item.nombre)}</strong><br>
+              <small>${formatearDinero(item.precio)} c/u = <strong>${formatearDinero(subtotal)}</strong></small><br>
+              <div class="selector-cantidad-carrito">
+                <button type="button" class="btn-cant-sm" onclick="cambiarCantidadCarrito('${item.productoId}', -1)" title="Restar">-</button>
+                <span style="font-weight: bold; min-width: 20px; text-align: center;">${item.cantidad}</span>
+                <button type="button" class="btn-cant-sm" onclick="cambiarCantidadCarrito('${item.productoId}', 1)" title="Sumar">+</button>
+              </div>
+            </div>
+            <button type="button" class="btn-quitar" onclick="quitarDelCarrito(${idx})" title="Eliminar del carrito">
+              <i class="fa-solid fa-trash-can"></i>
+            </button>
+          </div>
+        `;
+      }).join("");
+
+      txtTotalCarrito.textContent = formatearDinero(total);
+      btnConfirmarVentaProd.disabled = false;
+
+      // Actualizar automáticamente los números en las tarjetas de productos para reflejar el descuento en vivo
+      renderizarProductos(catalogoProductos);
+    }
+
+    // Funciones para ajustar Stock y Cambiar Precio directamente desde las tarjetas
+    window.ajustarStockProducto = async function(id, nombre, stockActual) {
+      const nuevoStr = prompt(`Ajustar inventario para "${nombre}":\n\nIngresa la cantidad física total disponible actualmente en el hotel:`, stockActual);
+      if (nuevoStr === null) return;
+      const nuevoStock = Number(nuevoStr);
+
+      if (isNaN(nuevoStock) || nuevoStock < 0) {
+        alert("Por favor ingresa un número entero válido (mayor o igual a 0).");
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/inventario/${id}`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+          },
+          body: JSON.stringify({ stock: nuevoStock })
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.mensaje || "Error al actualizar la cantidad.");
+
+        mostrarAlerta(`Stock de "${nombre}" actualizado a ${nuevoStock} unidades.`, false);
+        await cargarCatalogoProductos(categoriaActiva);
+      } catch (err) {
+        mostrarAlerta(err.message, true);
+      }
+    };
+
+    window.cambiarPrecioProducto = async function(id, nombre, precioActual) {
+      const nuevoStr = prompt(`Cambiar precio de venta para "${nombre}":\n\nIngresa el nuevo precio unitario ($ COP):`, precioActual);
+      if (nuevoStr === null) return;
+      const nuevoPrecio = Number(nuevoStr);
+
+      if (isNaN(nuevoPrecio) || nuevoPrecio < 0) {
+        alert("Por favor ingresa un precio válido.");
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/inventario/${id}`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+          },
+          body: JSON.stringify({ precio: nuevoPrecio })
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.mensaje || "Error al actualizar el precio.");
+
+        mostrarAlerta(`Precio de "${nombre}" actualizado a ${formatearDinero(nuevoPrecio)}.`, false);
+        await cargarCatalogoProductos(categoriaActiva);
+      } catch (err) {
+        mostrarAlerta(err.message, true);
+      }
+    };
+
+    // Modal para Ingresar Nuevo Producto
+    const modalNuevoProducto = document.getElementById("modalNuevoProducto");
+    const btnAbrirModalNuevoProd = document.getElementById("btnAbrirModalNuevoProd");
+    const btnCerrarModalNuevoProd = document.getElementById("btnCerrarModalNuevoProd");
+    const formNuevoProducto = document.getElementById("formNuevoProducto");
+
+    if (btnAbrirModalNuevoProd) {
+      btnAbrirModalNuevoProd.addEventListener("click", () => {
+        modalNuevoProducto.classList.remove("oculto");
+        document.getElementById("nuevoProdNombre").focus();
+      });
+    }
+
+    if (btnCerrarModalNuevoProd) {
+      btnCerrarModalNuevoProd.addEventListener("click", () => {
+        modalNuevoProducto.classList.add("oculto");
+      });
+    }
+
+    if (formNuevoProducto) {
+      formNuevoProducto.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const nombre = document.getElementById("nuevoProdNombre").value.trim();
+        const categoria = document.getElementById("nuevoProdCategoria").value;
+        const precio = Number(document.getElementById("nuevoProdPrecio").value);
+        const stock = Number(document.getElementById("nuevoProdStock").value);
+
+        const btnGuardar = document.getElementById("btnGuardarNuevoProd");
+        btnGuardar.disabled = true;
+        btnGuardar.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Guardando...`;
+
+        try {
+          const res = await fetch(`${API_BASE}/inventario`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${token}`
+            },
+            body: JSON.stringify({ nombre, categoria, precio, stock })
+          });
+
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.mensaje || "Error al registrar el producto.");
+
+          mostrarAlerta(data.mensaje || "Producto ingresado correctamente.", false);
+          formNuevoProducto.reset();
+          modalNuevoProducto.classList.add("oculto");
+          await cargarCatalogoProductos(categoriaActiva);
+
+        } catch (err) {
+          mostrarAlerta(err.message, true);
+        } finally {
+          btnGuardar.disabled = false;
+          btnGuardar.innerHTML = `<i class="fa-solid fa-check"></i> Guardar en Inventario`;
+        }
+      });
+    }
+
+    // Cobrar venta de productos
+    btnConfirmarVentaProd.addEventListener("click", async () => {
+      if (carrito.length === 0) return;
+
+      const metodoPago = metodoPagoProducto.value;
+      const itemsPayload = carrito.map(item => ({
+        productoId: item.productoId,
+        cantidad: item.cantidad
+      }));
+
+      btnConfirmarVentaProd.disabled = true;
+      btnConfirmarVentaProd.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Cobrando...`;
+
+      try {
+        const res = await fetch(`${API_BASE}/turnos/venta`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            tipo: "producto",
+            items: itemsPayload,
+            metodoPago,
+            clienteNombre: "Consumidor Final"
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.mensaje || "Error al procesar la venta.");
+
+        mostrarAlerta(data.mensaje);
+        carrito = [];
+        renderizarCarrito();
+        await cargarTurnoActivo();
+
+        // Si la venta se registró, abrir el comprobante automáticamente para imprimir o entregar
+        if (data.venta) {
+          abrirModalFactura(data.venta);
+        }
+      } catch (err) {
+        mostrarAlerta(err.message, true);
+      } finally {
+        btnConfirmarVentaProd.disabled = false;
+        btnConfirmarVentaProd.innerHTML = `<i class="fa-solid fa-check"></i> Cobrar y Descontar Stock`;
+      }
+    });
+
+    // 7. VENTA DE HABITACIÓN EN MOSTRADOR (WALK-IN)
+    formVentaHabitacion.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const numero = document.getElementById("habNumero").value;
+      const huespedNombre = document.getElementById("habHuesped").value;
+      const documentoCliente = document.getElementById("habDocumento") ? document.getElementById("habDocumento").value.trim() : "";
+      const telefonoCliente = document.getElementById("habTelefono") ? document.getElementById("habTelefono").value.trim() : "";
+      const correoCliente = document.getElementById("habCorreo") ? document.getElementById("habCorreo").value.trim() : "";
+      const noches = document.getElementById("habNoches").value;
+      const precioNoche = document.getElementById("habPrecioNoche").value;
+      const metodoPago = document.getElementById("habMetodoPago").value;
+
+      try {
+        const res = await fetch(`${API_BASE}/turnos/venta`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            tipo: "habitacion",
+            habitacion: {
+              numero,
+              huespedNombre,
+              documentoCliente,
+              telefono: telefonoCliente,
+              correo: correoCliente,
+              noches,
+              precioNoche
+            },
+            clienteNombre: huespedNombre,
+            clienteDocumento: documentoCliente,
+            clienteTelefono: telefonoCliente,
+            clienteCorreo: correoCliente,
+            metodoPago
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.mensaje || "Error al registrar la habitación.");
+
+        mostrarAlerta(data.mensaje);
+        formVentaHabitacion.reset();
+        document.getElementById("habNoches").value = "1";
+        await cargarTurnoActivo();
+
+        // Abrir automáticamente el comprobante oficial
+        if (data.venta) {
+          abrirModalFactura(data.venta);
+        }
+      } catch (err) {
+        mostrarAlerta(err.message, true);
+      }
+    });
+
+    // Variable global para almacenar las ventas del turno cargadas
+    let listaVentasCargadas = [];
+    let facturaActualData = null;
+
+    // 8. RENDERIZAR TABLA DE HISTORIAL DE VENTAS
+    function renderizarHistorialVentas(ventas) {
+      listaVentasCargadas = ventas || [];
+      if (!ventas || ventas.length === 0) {
+        tablaVentasTurno.innerHTML = `
+          <tr>
+            <td colspan="6" style="text-align: center; color: #888; padding: 25px;">
+              No hay ventas registradas aún en este turno.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tablaVentasTurno.innerHTML = ventas.map((v, index) => {
+        const fecha = new Date(v.createdAt).toLocaleTimeString("es-CO", { hour: '2-digit', minute: '2-digit' });
+        
+        let detalle = "";
+        let tipoIcono = "";
+
+        if (v.tipo === "producto") {
+          tipoIcono = `<i class="fa-solid fa-box" style="color: var(--amarillo);"></i> Producto`;
+          detalle = (v.items || []).map(i => `${i.cantidad}x ${i.nombre}`).join(", ");
+        } else {
+          tipoIcono = `<i class="fa-solid fa-bed" style="color: var(--azul);"></i> Habitación`;
+          const h = v.habitacion || {};
+          detalle = `Hab #${h.numero || '?'} - ${h.huespedNombre || 'Huésped'} (${h.noches || 1} noche)`;
+        }
+
+        const claseMetodo = v.metodoPago === "efectivo" ? "metodo-efectivo" : (v.metodoPago === "nequi" ? "metodo-nequi" : "metodo-tarjeta");
+
+        return `
+          <tr>
+            <td>${fecha}</td>
+            <td><strong>${tipoIcono}</strong></td>
+            <td>${detalle}</td>
+            <td><span class="badge-metodo ${claseMetodo}">${v.metodoPago}</span></td>
+            <td><strong>${formatearDinero(v.total)}</strong></td>
+            <td>
+              <button type="button" class="btn-factura-tabla" onclick="verFacturaVenta(${index})" title="Ver e imprimir comprobante">
+                <i class="fa-solid fa-receipt"></i> Factura
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    // Función para abrir modal de factura desde la tabla o tras cobro
+    window.verFacturaVenta = function(index) {
+      if (listaVentasCargadas[index]) {
+        abrirModalFactura(listaVentasCargadas[index]);
+      }
+    };
+
+    function abrirModalFactura(v) {
+      facturaActualData = v;
+      const modal = document.getElementById("modalFactura");
+      const facId = v._id ? v._id.slice(-6).toUpperCase() : Math.floor(1000 + Math.random() * 9000);
+      const fechaObj = new Date(v.createdAt || Date.now());
+      const fechaStr = fechaObj.toLocaleDateString("es-CO") + " " + fechaObj.toLocaleTimeString("es-CO", { hour: '2-digit', minute: '2-digit' });
+
+      document.getElementById("facNumero").textContent = `FAC-VYC-${facId}`;
+      document.getElementById("facFecha").textContent = fechaStr;
+      document.getElementById("facRecepcionista").textContent = v.nombreRecepcionista || (usuario ? usuario.nombre || usuario.usuario : "Recepcionista");
+      document.getElementById("facMetodo").textContent = String(v.metodoPago || "efectivo").toUpperCase();
+
+      // Datos del cliente
+      const h = v.habitacion || {};
+      const cNombre = v.clienteNombre || h.huespedNombre || "Consumidor Final";
+      const cDoc = v.clienteDocumento || h.documentoCliente || "No registra";
+      const cTel = v.clienteTelefono || h.telefonoCliente || "No registra";
+      const cCorreo = v.clienteCorreo || h.correoCliente || "No registra";
+
+      document.getElementById("facClienteNombre").textContent = cNombre;
+      document.getElementById("facClienteDoc").textContent = cDoc;
+      document.getElementById("facClienteTel").textContent = cTel;
+      document.getElementById("facClienteCorreo").textContent = cCorreo;
+
+      // Renderizar renglones de la tabla
+      const tbody = document.getElementById("facDetalleItems");
+      let filasHtml = "";
+
+      if (v.tipo === "producto" && Array.isArray(v.items)) {
+        filasHtml = v.items.map(it => `
+          <tr>
+            <td>${it.cantidad}</td>
+            <td>${escapar(it.nombre)}</td>
+            <td style="text-align: right;">${formatearDinero(it.precioUnitario || (it.subtotal / it.cantidad))}</td>
+            <td style="text-align: right;"><strong>${formatearDinero(it.subtotal)}</strong></td>
+          </tr>
+        `).join("");
+      } else {
+        const numHab = h.numero || "?";
+        const nNoches = h.noches || 1;
+        const pNoche = h.precioNoche || (v.total / nNoches);
+        filasHtml = `
+          <tr>
+            <td>${nNoches}</td>
+            <td>Alojamiento Hab. #${numHab} (${nNoches} noche${nNoches > 1 ? 's' : ''})</td>
+            <td style="text-align: right;">${formatearDinero(pNoche)}</td>
+            <td style="text-align: right;"><strong>${formatearDinero(v.total)}</strong></td>
+          </tr>
+        `;
+      }
+
+      tbody.innerHTML = filasHtml;
+      document.getElementById("facSubtotal").textContent = formatearDinero(v.total);
+      document.getElementById("facTotal").textContent = formatearDinero(v.total);
+
+      modal.classList.remove("oculto");
+    }
+
+    // Botones del modal de factura
+    document.getElementById("btnCerrarModalFactura").addEventListener("click", () => {
+      document.getElementById("modalFactura").classList.add("oculto");
+    });
+
+    document.getElementById("btnImprimirFactura").addEventListener("click", () => {
+      window.print();
+    });
+
+    document.getElementById("btnEnviarWhatsAppFac").addEventListener("click", () => {
+      if (!facturaActualData) return;
+      const v = facturaActualData;
+      const h = v.habitacion || {};
+      const cNombre = v.clienteNombre || h.huespedNombre || "Cliente";
+      const totalStr = formatearDinero(v.total);
+      const tel = (v.clienteTelefono || h.telefonoCliente || "").replace(/[^0-9]/g, "");
+
+      const mensajeWA = encodeURIComponent(
+        `¡Hola ${cNombre}! 🏨 Te saludamos de *HOTEL VYC* (Pasto - Nariño, NIT: 12960993-0).\n\n` +
+        `Adjuntamos el resumen de tu comprobante de pago:\n` +
+        `• *Concepto:* ${v.tipo === 'habitacion' ? `Alojamiento Hab. #${h.numero || ''}` : 'Consumo Tienda / Inventario'}\n` +
+        `• *Total Pagado:* ${totalStr}\n` +
+        `• *Método:* ${String(v.metodoPago).toUpperCase()}\n` +
+        `• *Atendido por:* ${v.nombreRecepcionista || 'Recepción'}\n\n` +
+        `¡Muchas gracias por elegir Hotel VYC! Que tengas un excelente día.`
+      );
+
+      const urlWA = tel.length >= 10 
+        ? `https://wa.me/57${tel.slice(-10)}?text=${mensajeWA}`
+        : `https://wa.me/?text=${mensajeWA}`;
+
+      window.open(urlWA, "_blank");
+    });
+
+    document.getElementById("btnEnviarCorreoFac").addEventListener("click", () => {
+      if (!facturaActualData) return;
+      const v = facturaActualData;
+      const h = v.habitacion || {};
+      const correo = v.clienteCorreo || h.correoCliente || "";
+      const cNombre = v.clienteNombre || h.huespedNombre || "Cliente";
+
+      if (!correo || !correo.includes("@")) {
+        const nuevoCorreo = prompt("Ingresa el correo electrónico del cliente para enviarle el comprobante:");
+        if (!nuevoCorreo) return;
+        abrirClienteCorreo(nuevoCorreo, cNombre, v);
+      } else {
+        abrirClienteCorreo(correo, cNombre, v);
+      }
+    });
+
+    function abrirClienteCorreo(destinatario, cNombre, v) {
+      const asunto = encodeURIComponent(`Comprobante de Pago - Hotel VYC Pasto`);
+      const cuerpo = encodeURIComponent(
+        `Estimado(a) ${cNombre},\n\n` +
+        `Le agradecemos su estancia en HOTEL VYC (Pasto - Nariño · NIT: 12960993-0).\n\n` +
+        `Detalle del Comprobante:\n` +
+        `- Total Pagado: ${formatearDinero(v.total)}\n` +
+        `- Método: ${String(v.metodoPago).toUpperCase()}\n` +
+        `- Atendido por: ${v.nombreRecepcionista || 'Recepción'}\n\n` +
+        `Frente al Parque de San Miguel, Cl. 10 #14-89\n` +
+        `Teléfonos: 322 614 1304 - 314 658 4839\n` +
+        `hotelvycpasto@gmail.com\n\n` +
+        `Cordialmente,\nEquipo Hotel VYC`
+      );
+
+      window.location.href = `mailto:${destinatario}?subject=${asunto}&body=${cuerpo}`;
+    }
+
+    // 9. MODAL DE CIERRE Y CUADRE DE CAJA (ARQUEO)
+    btnIrCerrarTurno.addEventListener("click", () => {
+      if (!turnoActual) return;
+
+      const base = turnoActual.baseEfectivo || 0;
+      const ventasEf = turnoActual.totalEfectivoVentas || 0;
+      const ventasNeq = turnoActual.totalNequiVentas || 0;
+      const esperado = base + ventasEf;
+
+      document.getElementById("cierreBase").textContent = formatearDinero(base);
+      document.getElementById("cierreVentasEfectivo").textContent = formatearDinero(ventasEf);
+      document.getElementById("cierreVentasNequi").textContent = formatearDinero(ventasNeq);
+      document.getElementById("cierreEsperado").textContent = formatearDinero(esperado);
+
+      efectivoEntregado.value = "";
+      diagnosticoCuadre.classList.add("oculto");
+      modalCierre.classList.remove("oculto");
+      efectivoEntregado.focus();
+    });
+
+    btnCerrarModalCierre.addEventListener("click", () => {
+      modalCierre.classList.add("oculto");
+    });
+
+    // Diagnóstico en vivo al tipear el efectivo entregado
+    efectivoEntregado.addEventListener("input", () => {
+      if (!turnoActual) return;
+      const contado = Number(efectivoEntregado.value);
+      const esperado = (turnoActual.baseEfectivo || 0) + (turnoActual.totalEfectivoVentas || 0);
+
+      if (isNaN(contado) || efectivoEntregado.value.trim() === "") {
+        diagnosticoCuadre.classList.add("oculto");
+        return;
+      }
+
+      const diff = contado - esperado;
+      diagnosticoCuadre.classList.remove("oculto");
+
+      if (diff === 0) {
+        diagnosticoCuadre.className = "caja-diagnostico diag-exacto";
+        diagnosticoCuadre.innerHTML = `<i class="fa-solid fa-circle-check"></i> Cuadre Exacto: La caja cuadra perfectamente con $0 de diferencia.`;
+      } else if (diff > 0) {
+        diagnosticoCuadre.className = "caja-diagnostico diag-sobrante";
+        diagnosticoCuadre.innerHTML = `<i class="fa-solid fa-circle-info"></i> Sobrante en caja: Tienes +${formatearDinero(diff)} más de lo registrado.`;
+      } else {
+        diagnosticoCuadre.className = "caja-diagnostico diag-faltante";
+        diagnosticoCuadre.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> Faltante en caja: Hace falta -${formatearDinero(Math.abs(diff))} para completar lo esperado.`;
+      }
+    });
+
+    // Enviar cierre de turno
+    formCierreTurno.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      if (!confirm("¿Confirmas que deseas cerrar tu turno y asentar el cuadre de caja?")) {
+        return;
+      }
+
+      const entregado = Number(efectivoEntregado.value);
+      const observaciones = document.getElementById("observacionesCierre").value;
+
+      try {
+        const res = await fetch(`${API_BASE}/turnos/cerrar`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            efectivoEntregado: entregado,
+            observaciones
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.mensaje || "Error al cerrar el turno.");
+
+        alert(`✅ ${data.mensaje}\n\nPuedes entregar el puesto al siguiente recepcionista.`);
+        modalCierre.classList.add("oculto");
+        await cargarTurnoActivo();
+      } catch (err) {
+        alert("Error: " + err.message);
+      }
+    });
+
+    // INICIALIZACIÓN
+    cargarTurnoActivo();
+  </script>
+</body>
+</html>
+

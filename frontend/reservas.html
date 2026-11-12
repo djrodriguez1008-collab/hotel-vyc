@@ -1,0 +1,2074 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Reserva tu habitación en Hotel VYC, Pasto, Nariño.">
+    <title>Reservas | Hotel VYC</title>
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        :root {
+            --negro: #111111;
+            --dorado: #dfb51b;
+            --dorado-oscuro: #a77c00;
+            --crema: #f7f1e4;
+            --blanco: #ffffff;
+            --texto: #252525;
+            --gris: #68717d;
+            --borde: #e2e2e2;
+            --verde: #18794e;
+            --rojo: #b42318;
+            --sombra: 0 8px 28px rgba(0, 0, 0, .06);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            background: var(--crema);
+            color: var(--texto);
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 16px;
+            line-height: 1.55;
+        }
+
+        button, input, select, textarea {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        /* =========================================================
+           ENCABEZADO - HOTEL VYC
+           ========================================================= */
+
+        header {
+            width: 100%;
+            background: #080808;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 3px solid #d8b52b;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, .25);
+        }
+
+        .navbar {
+            width: min(94%, 1350px);
+            min-height: 100px;
+            margin: auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 25px;
+        }
+
+        /* =========================================================
+           LOGO - TAMAÑO UNIFICADO
+           ========================================================= */
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-shrink: 0;
+            text-decoration: none;
+        }
+
+        .logo a {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            text-decoration: none;
+        }
+
+        .logo img {
+            display: block;
+            width: 72px !important;
+            height: 72px !important;
+            min-width: 72px;
+            min-height: 72px;
+            max-width: none !important;
+            max-height: none !important;
+            object-fit: contain;
+            border-radius: 50%;
+            border: 2px solid #d8b52b;
+            flex-shrink: 0;
+        }
+
+        .logo h1 {
+            color: #ffffff;
+            font-size: 28px;
+            line-height: 1.2;
+            letter-spacing: 1px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .logo span {
+            color: #d8b52b;
+            font-size: 14px;
+            letter-spacing: 2px;
+            margin-top: 3px;
+            display: block;
+        }
+
+        @media (max-width: 480px) {
+            .logo img {
+                width: 60px !important;
+                height: 60px !important;
+                min-width: 60px;
+                min-height: 60px;
+            }
+
+            .logo h1 {
+                font-size: 23px;
+            }
+        }
+
+        /* =========================================================
+           MENÚ
+           ========================================================= */
+
+        .menu {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 17px;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            flex-wrap: wrap;
+        }
+
+        .menu li {
+            display: flex;
+            align-items: center;
+            list-style: none;
+        }
+
+        .menu li a {
+            color: #ffffff !important;
+            font-size: .9rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 6px;
+            text-decoration: none;
+            transition: color .25s ease, transform .25s ease;
+        }
+
+        .menu li a:hover {
+            color: #d8b52b !important;
+        }
+
+        .menu li a.activo {
+            color: #d8b52b !important;
+            position: relative;
+        }
+
+        .menu li a.activo::after {
+            content: "";
+            position: absolute;
+            bottom: -6px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background-color: #d8b52b;
+            border-radius: 2px;
+        }
+
+        .portada {
+            background: #292929;
+            color: white;
+            text-align: center;
+            padding: 46px 20px 50px;
+        }
+
+        .etiqueta {
+            color: var(--dorado);
+            font-weight: 800;
+            letter-spacing: 5px;
+            font-size: 14px;
+        }
+
+        .portada h1 {
+            margin: 10px 0;
+            font-size: clamp(30px, 4vw, 45px);
+            line-height: 1.2;
+        }
+
+        .portada p {
+            max-width: 700px;
+            margin: 12px auto 0;
+            color: #eeeeee;
+        }
+
+        .contenedor {
+            max-width: 1120px;
+            margin: 34px auto 60px;
+            padding: 0 20px;
+        }
+
+        .aviso {
+            padding: 20px 24px;
+            border-left: 4px solid var(--dorado);
+            border-radius: 10px;
+            background: white;
+            box-shadow: var(--sombra);
+            margin-bottom: 30px;
+        }
+
+        .aviso h2 {
+            font-size: 20px;
+            margin: 0 0 7px;
+        }
+
+        .aviso p {
+            color: var(--gris);
+            margin: 0;
+        }
+
+        .titulo-seccion {
+            text-align: center;
+            margin: 34px 0 26px;
+        }
+
+        .titulo-seccion h2 {
+            margin: 0 0 5px;
+            font-size: 29px;
+        }
+
+        .titulo-seccion p {
+            margin: 0;
+            color: var(--gris);
+        }
+
+        .pasos {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .paso {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 13px;
+            border: 1px solid var(--borde);
+            border-radius: 10px;
+            background: white;
+            color: var(--gris);
+            font-weight: 600;
+        }
+
+        .paso-numero {
+            display: grid;
+            place-items: center;
+            width: 30px;
+            height: 30px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            background: #eeeeee;
+            color: var(--negro);
+        }
+
+        .paso.activo {
+            border-color: var(--dorado);
+            color: var(--negro);
+        }
+
+        .paso.activo .paso-numero {
+            background: var(--dorado);
+        }
+
+        .tarjeta {
+            background: white;
+            border: 1px solid #e7e1d6;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 22px;
+            box-shadow: var(--sombra);
+        }
+
+        .titulo-tarjeta {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            font-size: 22px;
+            margin: 0 0 7px;
+        }
+
+        .titulo-tarjeta i {
+            color: var(--dorado-oscuro);
+        }
+
+        .descripcion {
+            color: var(--gris);
+            margin: 0 0 22px;
+        }
+
+        .rejilla-formulario {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .campo {
+            min-width: 0;
+        }
+
+        .campo.completo {
+            grid-column: 1 / -1;
+        }
+
+        .campo label {
+            display: block;
+            font-weight: 700;
+            font-size: 14px;
+            margin-bottom: 7px;
+        }
+
+        .campo input,
+        .campo select,
+        .campo textarea {
+            width: 100%;
+            min-height: 47px;
+            padding: 11px 13px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            background: white;
+            color: var(--texto);
+            outline: none;
+        }
+
+        .campo textarea {
+            resize: vertical;
+            min-height: 95px;
+        }
+
+        .campo input:focus,
+        .campo select:focus,
+        .campo textarea:focus {
+            border-color: var(--dorado-oscuro);
+            box-shadow: 0 0 0 3px rgba(223, 181, 27, .15);
+        }
+
+        .ayuda {
+            display: block;
+            color: var(--gris);
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        /* SELECTOR DESPLEGABLE DE HABITACIONES */
+
+        .selector {
+            position: relative;
+        }
+
+        .selector-boton {
+            width: 100%;
+            min-height: 54px;
+            padding: 12px 15px;
+            border: 1px solid #d1d5db;
+            border-radius: 9px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            text-align: left;
+            color: var(--texto);
+        }
+
+        .selector-boton:hover {
+            border-color: var(--dorado-oscuro);
+        }
+
+        .selector-boton-texto {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .selector-boton-texto strong {
+            font-size: 15px;
+        }
+
+        .selector-boton-texto small {
+            color: var(--gris);
+            font-size: 13px;
+            margin-top: 2px;
+        }
+
+        .selector-panel {
+            display: none;
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            right: 0;
+            z-index: 20;
+            padding: 14px;
+            background: white;
+            border: 1px solid #dedede;
+            border-radius: 12px;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, .14);
+        }
+
+        .selector-panel.abierto {
+            display: block;
+        }
+
+        .selector-herramientas {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .filtros {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+        }
+
+        .filtro {
+            padding: 7px 12px;
+            border: 1px solid #dedede;
+            border-radius: 20px;
+            background: white;
+            color: var(--texto);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .filtro.activo {
+            background: var(--negro);
+            color: white;
+            border-color: var(--negro);
+        }
+
+        .boton-limpiar {
+            border: 0;
+            background: transparent;
+            color: var(--gris);
+            text-decoration: underline;
+            font-size: 13px;
+        }
+
+        .lista-habitaciones {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+            max-height: 255px;
+            overflow-y: auto;
+            padding: 2px;
+        }
+
+        .opcion-habitacion {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            border: 1px solid var(--borde);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background .15s, border-color .15s;
+        }
+
+        .opcion-habitacion:hover {
+            background: #fffaf0;
+            border-color: #e5cb6d;
+        }
+
+        .opcion-habitacion:has(input:checked) {
+            background: #fff8df;
+            border-color: var(--dorado);
+        }
+        .opcion-habitacion.ocupada {
+            background: #f5f5f5 !important;
+            border-color: #e0e0e0 !important;
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .opcion-habitacion.ocupada:hover {
+            background: #f5f5f5 !important;
+            border-color: #e0e0e0 !important;
+        }
+
+        .opcion-habitacion.ocupada input {
+            cursor: not-allowed;
+        }
+
+        .badge-ocupada {
+            font-size: 11px;
+            font-weight: 700;
+            color: #b42318;
+            background: #fee4e2;
+            padding: 2px 7px;
+            border-radius: 4px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+        }
+
+        .badge-disponible {
+            font-size: 11px;
+            font-weight: 700;
+            color: #027a48;
+            background: #ecfdf3;
+            padding: 2px 7px;
+            border-radius: 4px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+        }
+
+        .aviso-disponibilidad {
+            padding: 9px 12px;
+            margin-bottom: 12px;
+            border-radius: 7px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #f1f5f9;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+        }
+
+        .aviso-disponibilidad.verificado {
+            background: #edfcf2;
+            color: #166534;
+            border-color: #a6f4c5;
+        }
+
+        .aviso-disponibilidad.cargando {
+            background: #fefce8;
+            color: #854d0e;
+            border-color: #fef08a;
+        }
+
+
+        .opcion-habitacion input {
+            width: 17px;
+            height: 17px;
+            min-height: 0;
+            accent-color: var(--dorado-oscuro);
+            flex-shrink: 0;
+        }
+
+        .opcion-info {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .opcion-info strong {
+            font-size: 14px;
+        }
+
+        .opcion-info small {
+            color: var(--gris);
+            font-size: 12px;
+        }
+
+        .selector-pie {
+            display: flex;
+            justify-content: flex-end;
+            border-top: 1px solid #eeeeee;
+            margin-top: 12px;
+            padding-top: 12px;
+        }
+
+        .boton-listo {
+            padding: 9px 20px;
+            border: 0;
+            border-radius: 7px;
+            background: var(--dorado);
+            color: var(--negro);
+            font-weight: 800;
+        }
+
+        /* RESUMEN */
+
+        .resumen {
+            border: 1px solid var(--borde);
+            border-radius: 12px;
+            background: #fcfcfc;
+            padding: 22px;
+        }
+
+        .resumen h3 {
+            margin: 0 0 14px;
+            font-size: 21px;
+        }
+
+        .resumen-linea {
+            display: flex;
+            justify-content: space-between;
+            gap: 18px;
+            padding: 10px 0;
+            border-bottom: 1px solid #eaeaea;
+        }
+
+        .resumen-linea span {
+            color: var(--gris);
+        }
+
+        .resumen-linea strong {
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        .resumen-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding-top: 18px;
+            font-size: 22px;
+            font-weight: 800;
+        }
+
+        .resumen-total strong {
+            color: var(--dorado-oscuro);
+        }
+
+        .estado-mensaje {
+            display: none;
+            padding: 13px 15px;
+            margin-top: 16px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .estado-mensaje.visible {
+            display: block;
+        }
+
+        .estado-mensaje.error {
+            background: #fff0ef;
+            color: var(--rojo);
+            border: 1px solid #f3c4c0;
+        }
+
+        .estado-mensaje.exito {
+            background: #edf9f1;
+            color: var(--verde);
+            border: 1px solid #b8e2c7;
+        }
+
+        .acciones {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .boton {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 9px;
+            min-height: 48px;
+            padding: 12px 22px;
+            border-radius: 9px;
+            border: 1px solid transparent;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .boton-principal {
+            background: var(--dorado);
+            color: var(--negro);
+        }
+
+        .boton-principal:hover {
+            background: #edc52d;
+        }
+
+        .boton-secundario {
+            background: white;
+            color: var(--texto);
+            border-color: #d5d5d5;
+        }
+
+        .boton:disabled {
+            opacity: .65;
+            cursor: not-allowed;
+        }
+
+        /* DATOS DEL CLIENTE Y PAGO */
+
+        #seccionCliente {
+            display: none;
+        }
+
+        #seccionCliente.visible {
+            display: block;
+        }
+
+        .pago-opciones {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .pago-opcion {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 16px;
+            border: 1px solid #dedede;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .pago-opcion:has(input:checked) {
+            border-color: var(--dorado);
+            background: #fffaf0;
+        }
+
+        .pago-opcion input {
+            margin-top: 4px;
+            accent-color: var(--dorado-oscuro);
+        }
+
+        .pago-opcion strong {
+            display: block;
+        }
+
+        .pago-opcion small {
+            color: var(--gris);
+        }
+
+        .bloque-qr {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            border: 1px dashed #d5c17a;
+            border-radius: 12px;
+            background: #fffdf6;
+            margin-bottom: 20px;
+        }
+
+        .bloque-qr.visible {
+            display: block;
+        }
+
+        .bloque-qr img {
+            display: block;
+            width: 220px;
+            max-width: 100%;
+            height: auto;
+            margin: 14px auto;
+            border: 1px solid #eeeeee;
+            border-radius: 8px;
+            background: white;
+        }
+
+        .bloque-qr p {
+            color: var(--gris);
+            margin: 5px 0;
+        }
+
+        .nota-pago {
+            padding: 13px;
+            background: #f4f5f6;
+            border-radius: 8px;
+            color: var(--gris);
+            font-size: 13px;
+            margin-bottom: 20px;
+        }
+
+        .pie-pagina {
+            background: var(--negro);
+            color: white;
+            text-align: center;
+            padding: 23px 15px;
+            font-size: 14px;
+        }
+
+        .pie-pagina span {
+            color: var(--dorado);
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        @media (max-width: 760px) {
+            .navbar {
+                flex-direction: column;
+                gap: 15px;
+                padding: 15px 0;
+            }
+
+            .menu {
+                gap: 10px;
+            }
+
+            .portada {
+                padding: 36px 18px;
+            }
+
+            .contenedor {
+                padding: 0 13px;
+                margin-top: 22px;
+            }
+
+            .tarjeta {
+                padding: 18px;
+            }
+
+            .rejilla-formulario {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .campo.completo {
+                grid-column: auto;
+            }
+
+            .pasos {
+                grid-template-columns: 1fr;
+            }
+
+            .paso {
+                padding: 9px 12px;
+            }
+
+            .pago-opciones {
+                grid-template-columns: 1fr;
+            }
+
+            .resumen-linea {
+                font-size: 14px;
+            }
+
+            .resumen-total {
+                font-size: 19px;
+            }
+
+            .acciones {
+                flex-direction: column;
+            }
+
+            .acciones .boton {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .lista-habitaciones {
+                grid-template-columns: 1fr;
+            }
+
+            .selector-herramientas {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .logo h1 {
+                font-size: 23px;
+            }
+
+            .titulo-tarjeta {
+                font-size: 19px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+
+        <nav
+            class="navbar"
+            aria-label="Navegación principal"
+        >
+
+            <!-- LOGO -->
+
+            <div class="logo">
+
+                <a
+                    href="index.html"
+                    aria-label="Ir al inicio del Hotel VYC"
+                >
+
+                    <img
+                        src="img/logo.jpg"
+                        alt="Logotipo del Hotel VYC"
+                    >
+
+                </a>
+
+
+                <div>
+
+                    <h1>
+                        HOTEL VYC
+                    </h1>
+
+                    <span>
+                        Pasto - Nariño
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- MENÚ -->
+
+            <ul class="menu">
+
+                <li>
+
+                    <a href="index.html">
+
+                        <i class="fa-solid fa-house"></i>
+
+                        Inicio
+
+                    </a>
+
+                </li>
+
+
+                <li>
+
+                    <a href="habitaciones.html">
+
+                        <i class="fa-solid fa-bed"></i>
+
+                        Habitaciones
+
+                    </a>
+
+                </li>
+
+
+                <li>
+
+                    <a href="servicios.html">
+
+                        <i class="fa-solid fa-concierge-bell"></i>
+
+                        Servicios
+
+                    </a>
+
+                </li>
+
+
+                <li>
+
+                    <a
+                        href="reservas.html"
+                        class="activo"
+                        aria-current="page"
+                    >
+
+                        <i class="fa-solid fa-calendar-check"></i>
+
+                        Reservas
+
+                    </a>
+
+                </li>
+
+
+                <li>
+
+                    <a href="normas.html">
+
+                        <i class="fa-solid fa-file-circle-check"></i>
+
+                        Normas
+
+                    </a>
+
+                </li>
+
+
+                <li>
+
+                    <a href="contacto.html">
+
+                        <i class="fa-solid fa-location-dot"></i>
+
+                        Contacto
+
+                    </a>
+
+                </li>
+
+            </ul>
+
+        </nav>
+
+    </header>
+
+<section class="portada">
+    <span class="etiqueta">HOTEL VYC</span>
+    <h1>Reserva tu habitación</h1>
+    <p>
+        Planifica tu estancia en Pasto. Selecciona tus fechas,
+        elige las habitaciones y consulta el precio antes de reservar.
+    </p>
+</section>
+
+<main class="contenedor">
+
+    <section class="aviso">
+        <h2><i class="fa-solid fa-circle-info"></i> Información importante</h2>
+        <p>
+            El envío del formulario corresponde a una solicitud de reserva.
+            La disponibilidad será validada por el servidor antes de registrarla.
+            Los valores se expresan en pesos colombianos por noche.
+        </p>
+    </section>
+
+    <div class="titulo-seccion">
+        <h2>Encuentra tu habitación</h2>
+        <p>Completa estos pasos para realizar tu solicitud.</p>
+    </div>
+
+    <div class="pasos" aria-label="Pasos de la reserva">
+        <div class="paso activo" id="paso1">
+            <span class="paso-numero">1</span>
+            Fechas y habitaciones
+        </div>
+
+        <div class="paso" id="paso2">
+            <span class="paso-numero">2</span>
+            Datos del huésped
+        </div>
+
+        <div class="paso" id="paso3">
+            <span class="paso-numero">3</span>
+            Método de pago
+        </div>
+    </div>
+
+    <!-- PASO 1: FECHAS Y HABITACIONES -->
+
+    <section class="tarjeta" id="seccionEstancia">
+
+        <h2 class="titulo-tarjeta">
+            <i class="fa-regular fa-calendar-check"></i>
+            1. Datos de tu estancia
+        </h2>
+
+        <p class="descripcion">
+            Indica cuándo llegarás y cuántas personas se alojarán.
+        </p>
+
+        <div class="rejilla-formulario">
+
+            <div class="campo">
+                <label for="fechaEntrada">Fecha de entrada</label>
+                <input type="date" id="fechaEntrada" required>
+            </div>
+
+            <div class="campo">
+                <label for="fechaSalida">Fecha de salida</label>
+                <input type="date" id="fechaSalida" required>
+            </div>
+
+            <div class="campo">
+                <label for="cantidadAdultos">Adultos</label>
+                <select id="cantidadAdultos" required>
+                    <option value="1">1 adulto</option>
+                    <option value="2">2 adultos</option>
+                    <option value="3">3 adultos</option>
+                    <option value="4">4 adultos</option>
+                    <option value="5">5 adultos</option>
+                    <option value="6">6 adultos</option>
+                    <option value="7">7 adultos</option>
+                    <option value="8">8 adultos</option>
+                </select>
+            </div>
+
+            <div class="campo">
+                <label for="cantidadNinos">Niños</label>
+                <select id="cantidadNinos">
+                    <option value="0">0 niños</option>
+                    <option value="1">1 niño</option>
+                    <option value="2">2 niños</option>
+                    <option value="3">3 niños</option>
+                    <option value="4">4 niños</option>
+                    <option value="5">5 niños</option>
+                    <option value="6">6 niños</option>
+                    <option value="7">7 niños</option>
+                    <option value="8">8 niños</option>
+                </select>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="tarjeta">
+
+        <h2 class="titulo-tarjeta">
+            <i class="fa-solid fa-bed"></i>
+            2. Selecciona tus habitaciones
+        
+        <div class="campo">
+            <label for="abrirSelector">Habitaciones que deseas reservar</label>
+
+            <div class="selector" id="selectorHabitaciones">
+
+                <button
+                    type="button"
+                    class="selector-boton"
+                    id="abrirSelector"
+                    aria-expanded="false"
+                    aria-controls="panelHabitaciones">
+
+                    <span class="selector-boton-texto">
+                        <strong id="textoSeleccion">Selecciona tus habitaciones</strong>
+                        <small id="subtextoSeleccion">28 habitaciones para elegir</small>
+                    </span>
+
+                    <i class="fa-solid fa-chevron-down" id="iconoSelector"></i>
+                </button>
+
+                <div class="selector-panel" id="panelHabitaciones">
+
+                    <div class="selector-herramientas">
+
+                        <div class="filtros" aria-label="Filtrar habitaciones">
+                            <button type="button"
+                                    class="filtro activo"
+                                    data-filtro="todas">Todas</button>
+
+                            <button type="button"
+                                    class="filtro"
+                                    data-filtro="doble">Dobles</button>
+
+                            <button type="button"
+                                    class="filtro"
+                                    data-filtro="sencilla">Sencillas</button>
+                        </div>
+
+                        <button type="button"
+                                class="boton-limpiar"
+                                id="limpiarHabitaciones">
+                            Limpiar selección
+                        </button>
+
+                    </div>
+
+                                        <div class="aviso-disponibilidad" id="avisoDisponibilidad">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <span id="textoAvisoDisponibilidad">Elige fechas de entrada y salida para verificar disponibilidad en tiempo real.</span>
+                    </div>
+
+<div class="lista-habitaciones" id="listaHabitaciones">
+                        <!-- Las 28 habitaciones se generan con JavaScript -->
+                    </div>
+
+                    <div class="selector-pie">
+                        <button type="button" class="boton-listo" id="cerrarSelector">
+                            Listo
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+
+            </div>
+
+        <div class="estado-mensaje" id="mensajeHabitaciones" role="status"></div>
+
+    </section>
+
+    <!-- RESUMEN DE LA RESERVA -->
+
+    <section class="tarjeta" id="seccionResumen">
+
+        <div class="resumen">
+            <h3>
+                <i class="fa-solid fa-clipboard-list"></i>
+                Resumen de reserva
+            </h3>
+
+            <div class="resumen-linea">
+                <span>Fechas</span>
+                <strong id="resumenFechas">Selecciona las fechas</strong>
+            </div>
+
+            <div class="resumen-linea">
+                <span>Noches</span>
+                <strong id="resumenNoches">—</strong>
+            </div>
+
+            <div class="resumen-linea">
+                <span>Huéspedes</span>
+                <strong id="resumenHuespedes">1 adulto, 0 niños</strong>
+            </div>
+
+            <div class="resumen-linea">
+                <span>Habitaciones</span>
+                <strong id="resumenHabitaciones">Ninguna seleccionada</strong>
+            </div>
+
+            <div class="resumen-linea">
+                <span>Capacidad seleccionada</span>
+                <strong id="resumenCapacidad">0 personas</strong>
+            </div>
+
+            <div class="resumen-linea">
+                <span>Precio por noche</span>
+                <strong id="resumenPrecioNoche">$ 0</strong>
+            </div>
+
+            <div class="resumen-total">
+                <span>Total estimado</span>
+                <strong id="resumenTotal">$ 0</strong>
+            </div>
+
+            <small class="ayuda">
+                El precio es una estimación. La reserva queda sujeta
+                a la validación de disponibilidad del servidor.
+            </small>
+        </div>
+
+        <div class="estado-mensaje" id="mensajeEstancia" role="alert"></div>
+
+        <div class="acciones">
+            <button type="button" class="boton boton-principal" id="continuarReserva">
+                Continuar con la reserva
+                <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </div>
+
+    </section>
+
+    <!-- PASO 2 Y 3: DATOS DEL CLIENTE Y PAGO -->
+
+    <section class="tarjeta" id="seccionCliente">
+
+        <h2 class="titulo-tarjeta">
+            <i class="fa-solid fa-user"></i>
+            3. Datos del huésped
+        </h2>
+
+        <p class="descripcion">
+            Escribe los datos de contacto para registrar tu solicitud.
+        </p>
+
+        <form id="formReserva">
+
+            <div class="rejilla-formulario">
+
+                <div class="campo">
+                    <label for="nombre">Nombre completo</label>
+                    <input type="text"
+                           id="nombre"
+                           name="nombre"
+                           autocomplete="name"
+                           maxlength="100"
+                           required>
+                </div>
+
+                <div class="campo">
+                    <label for="telefono">Teléfono de contacto</label>
+                    <input type="tel"
+                           id="telefono"
+                           name="telefono"
+                           autocomplete="tel"
+                           maxlength="25"
+                           required>
+                </div>
+
+                <div class="campo completo">
+                    <label for="correo">Correo electrónico</label>
+                    <input type="email"
+                           id="correo"
+                           name="correo"
+                           autocomplete="email"
+                           maxlength="150"
+                           required>
+                </div>
+
+                <div class="campo completo">
+                    <label for="observaciones">Observaciones (opcional)</label>
+                    <textarea id="observaciones"
+                              name="observaciones"
+                              maxlength="1000"
+                              placeholder="¿Tienes alguna solicitud especial?"></textarea>
+                </div>
+
+            </div>
+
+            <hr style="border:0;border-top:1px solid #eee;margin:25px 0">
+
+            <h2 class="titulo-tarjeta">
+                <i class="fa-solid fa-credit-card"></i>
+                4. Método de pago
+            </h2>
+
+            <p class="descripcion">
+                Selecciona cómo deseas realizar el pago.
+            </p>
+
+            <div class="pago-opciones">
+
+                <label class="pago-opcion">
+                    <input type="radio"
+                           name="metodoPago"
+                           value="nequi"
+                           required>
+
+                    <span>
+                        <strong><i class="fa-solid fa-mobile-screen-button"></i> Nequi</strong>
+                        <small>Pagar mediante el QR del hotel.</small>
+                    </span>
+                </label>
+
+                <label class="pago-opcion">
+                    <input type="radio"
+                           name="metodoPago"
+                           value="hotel"
+                           required>
+
+                    <span>
+                        <strong><i class="fa-solid fa-hotel"></i> Pago en el hotel</strong>
+                        <small>Realizar el pago presencialmente.</small>
+                    </span>
+                </label>
+
+            </div>
+
+            <div class="bloque-qr" id="bloqueQR">
+
+                <h3>
+                    <i class="fa-solid fa-qrcode"></i>
+                    Paga con Nequi
+                </h3>
+
+                <p>Escanea el siguiente código QR con tu aplicación de Nequi.</p>
+
+                <img src="img/qr-nequi.png"
+                     alt="Código QR de Nequi del Hotel VYC"
+                     id="imagenQR">
+
+                <p>
+                    <strong id="textoTotalQR">Total estimado: $ 0</strong>
+                </p>
+
+                <small class="ayuda">
+                    Verifica el destinatario y el valor antes de confirmar
+                    la transferencia. La selección de Nequi no confirma
+                    automáticamente el pago.
+                </small>
+
+                <div class="estado-mensaje error" id="errorQR" role="alert"></div>
+
+            </div>
+
+            <div class="nota-pago" id="notaPago">
+                <i class="fa-solid fa-circle-info"></i>
+                Al enviar la solicitud, el servidor verificará que las
+                habitaciones estén disponibles para las fechas seleccionadas.
+            </div>
+
+            <div class="estado-mensaje" id="mensajeReserva" role="status"></div>
+
+            <div class="acciones">
+                <button type="button"
+                        class="boton boton-secundario"
+                        id="volverResumen">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    Volver
+                </button>
+
+                <button type="submit"
+                        class="boton boton-principal"
+                        id="btnPagar">
+                    <i class="fa-solid fa-check"></i>
+                    Enviar solicitud de reserva
+                </button>
+            </div>
+
+        </form>
+
+    </section>
+
+</main>
+
+<!-- PIE DE PÁGINA DEL HOTEL -->
+<footer class="pie-pagina-vyc" style="background: #111111; color: #a0a0a0; text-align: center; padding: 25px 15px; font-size: 13px; border-top: 3px solid #e7b91b;">
+    <div style="max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 8px;">
+        <p style="margin: 0; color: #ffffff; font-weight: bold; font-size: 14px;">
+            <span style="color: #e7b91b;">HOTEL VYC</span> · Pasto, Nariño
+        </p>
+        <p style="margin: 0; font-size: 12px; color: #888888;">
+            Atención 24 Horas · Comodidad, Seguridad y Calidez en tu Estancia
+        </p>
+    </div>
+</footer>
+
+<script>
+"use strict";
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    // API del backend Hotel VYC (dinámica para local e internet).
+    const API_RESERVAS = window.location.origin ? `${window.location.origin}/api/reservas` : "/api/reservas";
+
+    // Habitaciones reales y tarifas definidas para el hotel.
+    const habitaciones = [];
+
+    for (let piso = 1; piso <= 4; piso++) {
+
+        const inicio = piso * 100;
+
+        const ultimaHabitacion = piso === 1 ? 106 : inicio + 8;
+
+        for (let numero = inicio + 1; numero <= ultimaHabitacion; numero++) {
+
+            // La habitación terminada en 01 es doble.
+            const doble = numero % 100 === 1;
+
+            habitaciones.push({
+                numero,
+                tipo: doble ? "doble" : "sencilla",
+                capacidad: doble ? 4 : 2,
+                precio: doble ? 80000 : 40000
+            });
+        }
+    }
+
+    const seleccionadas = new Set();
+    let habitacionesOcupadas = new Set();
+    let consultandoDisponibilidad = false;
+
+    const $ = id => document.getElementById(id);
+
+    const entrada = $("fechaEntrada");
+    const salida = $("fechaSalida");
+    const adultos = $("cantidadAdultos");
+    const ninos = $("cantidadNinos");
+
+    const selector = $("selectorHabitaciones");
+    const botonSelector = $("abrirSelector");
+    const panelSelector = $("panelHabitaciones");
+    const listaHabitaciones = $("listaHabitaciones");
+
+    const seccionCliente = $("seccionCliente");
+    const formulario = $("formReserva");
+    const bloqueQR = $("bloqueQR");
+    const imagenQR = $("imagenQR");
+    const btnPagar = $("btnPagar");
+
+    let filtroActual = "todas";
+    let enviando = false;
+
+    function dinero(valor) {
+        return new Intl.NumberFormat("es-CO", {
+            style: "currency",
+            currency: "COP",
+            maximumFractionDigits: 0
+        }).format(valor);
+    }
+
+    function mostrarMensaje(id, texto, tipo = "error") {
+        const elemento = $(id);
+        if (!elemento) return;
+        elemento.textContent = texto;
+        elemento.className = "estado-mensaje visible " + tipo;
+    }
+
+    function ocultarMensaje(id) {
+        const elemento = $(id);
+        if (!elemento) return;
+        elemento.textContent = "";
+        elemento.className = "estado-mensaje";
+    }
+
+    function fechaLocal(fecha = new Date()) {
+        const anio = fecha.getFullYear();
+        const mes = String(fecha.getMonth() + 1).padStart(2, "0");
+        const dia = String(fecha.getDate()).padStart(2, "0");
+
+        return `${anio}-${mes}-${dia}`;
+    }
+
+    function calcularNoches() {
+        if (!entrada.value || !salida.value) return 0;
+
+        const fecha1 = new Date(entrada.value + "T00:00:00Z");
+        const fecha2 = new Date(salida.value + "T00:00:00Z");
+
+        const diferencia = fecha2.getTime() - fecha1.getTime();
+
+        return Math.round(diferencia / 86400000);
+    }
+
+    function habitacionesElegidas() {
+        return habitaciones.filter(h => seleccionadas.has(h.numero));
+    }
+
+    function capacidadElegida() {
+        return habitacionesElegidas().reduce(
+            (total, h) => total + h.capacidad, 0
+        );
+    }
+
+    function precioPorNoche() {
+        return habitacionesElegidas().reduce(
+            (total, h) => total + h.precio, 0
+        );
+    }
+
+    function totalHuespedes() {
+        return Number(adultos.value) + Number(ninos.value);
+    }
+
+    function generarHabitaciones() {
+        listaHabitaciones.innerHTML = "";
+
+        const filtradas = habitaciones.filter(h => {
+            return filtroActual === "todas" || h.tipo === filtroActual;
+        });
+
+        const fechasListas = Boolean(entrada.value && salida.value && salida.value > entrada.value);
+
+        filtradas.forEach(h => {
+            const estaOcupada = fechasListas && habitacionesOcupadas.has(h.numero);
+
+            const etiqueta = document.createElement("label");
+            etiqueta.className = "opcion-habitacion" + (estaOcupada ? " ocupada" : "");
+
+            const checkbox = document.createElement("input");
+            checkbox.type = "checkbox";
+            checkbox.value = String(h.numero);
+            checkbox.checked = seleccionadas.has(h.numero) && !estaOcupada;
+            checkbox.disabled = estaOcupada;
+            checkbox.setAttribute(
+                "aria-label",
+                `Habitación ${h.numero}, ${h.tipo}, capacidad ${h.capacidad}${estaOcupada ? " (No disponible)" : ""}`
+            );
+
+            if (!estaOcupada) {
+                checkbox.addEventListener("change", () => {
+                    if (checkbox.checked) {
+                        seleccionadas.add(h.numero);
+                    } else {
+                        seleccionadas.delete(h.numero);
+                    }
+                    actualizarResumen();
+                    actualizarEstadoPago();
+                    ocultarMensaje("mensajeHabitaciones");
+                    ocultarMensaje("mensajeEstancia");
+                });
+            }
+
+            const informacion = document.createElement("span");
+            informacion.className = "opcion-info";
+            informacion.style.width = "100%";
+
+            const filaSuperior = document.createElement("div");
+            filaSuperior.style.display = "flex";
+            filaSuperior.style.justifyContent = "space-between";
+            filaSuperior.style.alignItems = "center";
+            filaSuperior.style.gap = "6px";
+            filaSuperior.style.width = "100%";
+
+            const nombre = document.createElement("strong");
+            nombre.textContent = `Habitación ${h.numero}`;
+            filaSuperior.appendChild(nombre);
+
+            if (fechasListas) {
+                const badge = document.createElement("span");
+                if (estaOcupada) {
+                    badge.className = "badge-ocupada";
+                    badge.innerHTML = '<i class="fa-solid fa-ban"></i> Ocupada';
+                } else {
+                    badge.className = "badge-disponible";
+                    badge.innerHTML = '<i class="fa-solid fa-check"></i> Libre';
+                }
+                filaSuperior.appendChild(badge);
+            }
+
+            const detalle = document.createElement("small");
+            detalle.textContent =
+                `${h.tipo === "doble" ? "Doble" : "Sencilla"} · ` +
+                `${h.capacidad} personas · ${dinero(h.precio)}/noche`;
+
+            informacion.append(filaSuperior, detalle);
+            etiqueta.append(checkbox, informacion);
+
+            listaHabitaciones.appendChild(etiqueta);
+        });
+    }
+
+    function actualizarFechas() {
+        const hoy = fechaLocal();
+        entrada.min = hoy;
+
+        if (entrada.value) {
+            salida.min = entrada.value;
+        } else {
+            salida.min = hoy;
+        }
+
+        if (entrada.value && salida.value && salida.value <= entrada.value) {
+            salida.value = "";
+        }
+    }
+
+    function actualizarResumen() {
+        const noches = calcularNoches();
+        const elegidas = habitacionesElegidas();
+        const capacidad = capacidadElegida();
+        const precio = precioPorNoche();
+        const total = noches > 0 ? noches * precio : 0;
+
+        if (entrada.value && salida.value && noches > 0) {
+            $("resumenFechas").textContent =
+                `${entrada.value.split("-").reverse().join("/")} al ` +
+                `${salida.value.split("-").reverse().join("/")}`;
+        } else {
+            $("resumenFechas").textContent = "Selecciona las fechas";
+        }
+
+        $("resumenNoches").textContent =
+            noches > 0 ? `${noches} ${noches === 1 ? "noche" : "noches"}` : "—";
+
+        $("resumenHuespedes").textContent =
+            `${adultos.value} ${Number(adultos.value) === 1 ? "adulto" : "adultos"}, ` +
+            `${ninos.value} ${Number(ninos.value) === 1 ? "niño" : "niños"}`;
+
+        $("resumenHabitaciones").textContent =
+            elegidas.length
+                ? elegidas.map(h => h.numero).join(", ")
+                : "Ninguna seleccionada";
+
+        $("resumenCapacidad").textContent =
+            `${capacidad} ${capacidad === 1 ? "persona" : "personas"}`;
+
+        $("resumenPrecioNoche").textContent = dinero(precio);
+        $("resumenTotal").textContent = dinero(total);
+        $("textoTotalQR").textContent = `Total estimado: ${dinero(total)}`;
+
+        $("textoSeleccion").textContent = elegidas.length
+            ? `${elegidas.length} ${elegidas.length === 1 ? "habitación seleccionada" : "habitaciones seleccionadas"}`
+            : "Selecciona tus habitaciones";
+
+        const fechasListas = Boolean(entrada.value && salida.value && salida.value > entrada.value);
+        const disponiblesCount = fechasListas ? (habitaciones.length - habitacionesOcupadas.size) : habitaciones.length;
+
+        if (!consultandoDisponibilidad) {
+            $("subtextoSeleccion").textContent = elegidas.length
+                ? elegidas.map(h => h.numero).join(", ")
+                : (fechasListas
+                    ? `${disponiblesCount} de ${habitaciones.length} habitaciones disponibles`
+                    : "28 habitaciones para elegir");
+        }
+    }
+
+    async function consultarDisponibilidadEnServidor() {
+        const fechasListas = Boolean(entrada.value && salida.value && salida.value > entrada.value);
+        const aviso = $("avisoDisponibilidad");
+
+        if (!fechasListas) {
+            habitacionesOcupadas.clear();
+            if (aviso) {
+                aviso.className = "aviso-disponibilidad";
+                aviso.innerHTML = '<i class="fa-solid fa-circle-info"></i> <span id="textoAvisoDisponibilidad">Elige fechas de entrada y salida para verificar disponibilidad en tiempo real.</span>';
+            }
+            actualizarTodo();
+            return;
+        }
+
+        consultandoDisponibilidad = true;
+        if (aviso) {
+            aviso.className = "aviso-disponibilidad cargando";
+            aviso.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span id="textoAvisoDisponibilidad">Verificando disponibilidad en tiempo real...</span>';
+        }
+        $("subtextoSeleccion").innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Verificando disponibilidad...';
+
+        try {
+            const url = `${API_RESERVAS}/disponibilidad?fechaEntrada=${encodeURIComponent(entrada.value)}&fechaSalida=${encodeURIComponent(salida.value)}`;
+            const respuesta = await fetch(url);
+
+            if (!respuesta.ok) {
+                throw new Error("El servidor respondió con código " + respuesta.status);
+            }
+
+            const datos = await respuesta.json();
+
+            if (datos.exito && Array.isArray(datos.habitacionesDisponibles)) {
+                const disponibles = new Set(datos.habitacionesDisponibles.map(h => Number(h.numero)));
+                habitacionesOcupadas = new Set(habitaciones.map(h => h.numero).filter(num => !disponibles.has(num)));
+
+                // Deseleccionar habitaciones ocupadas
+                const deseleccionadas = [];
+                for (const num of seleccionadas) {
+                    if (habitacionesOcupadas.has(num)) {
+                        seleccionadas.delete(num);
+                        deseleccionadas.push(num);
+                    }
+                }
+
+                if (deseleccionadas.length > 0) {
+                    mostrarMensaje(
+                        "mensajeHabitaciones",
+                        `La(s) habitación(es) ${deseleccionadas.join(", ")} no están disponibles para esas fechas y se deseleccionaron.`,
+                        "error"
+                    );
+                }
+
+                const totalLibres = disponibles.size;
+                if (aviso) {
+                    aviso.className = "aviso-disponibilidad verificado";
+                    aviso.innerHTML = `<i class="fa-solid fa-circle-check"></i> <span id="textoAvisoDisponibilidad"><strong>${totalLibres}</strong> de ${habitaciones.length} habitaciones disponibles entre el ${entrada.value.split("-").reverse().join("/")} y el ${salida.value.split("-").reverse().join("/")}.</span>`;
+                }
+            }
+        } catch (error) {
+            console.warn("Aviso al consultar disponibilidad:", error.message);
+            if (aviso) {
+                aviso.className = "aviso-disponibilidad";
+                aviso.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> <span id="textoAvisoDisponibilidad">No fue posible conectar con el servidor para verificar disponibilidad. Puedes continuar tu selección.</span>';
+            }
+        } finally {
+            consultandoDisponibilidad = false;
+            actualizarTodo();
+        }
+    }
+
+    function actualizarTodo() {
+        generarHabitaciones();
+        actualizarResumen();
+        actualizarEstadoPago();
+        ocultarMensaje("mensajeHabitaciones");
+        ocultarMensaje("mensajeEstancia");
+    }
+
+    function validarEstancia(mostrar = true) {
+        const fechaEntrada = entrada.value;
+        const fechaSalida = salida.value;
+        const noches = calcularNoches();
+        const elegidas = habitacionesElegidas();
+        const capacidad = capacidadElegida();
+        const huespedes = totalHuespedes();
+
+        let error = "";
+
+        if (!fechaEntrada || !fechaSalida) {
+            error = "Selecciona las fechas de entrada y salida.";
+        } else if (fechaEntrada < fechaLocal()) {
+            error = "La fecha de entrada no puede estar en el pasado.";
+        } else if (noches < 1) {
+            error = "La salida debe ser posterior a la entrada.";
+        } else if (elegidas.length === 0) {
+            error = "Selecciona al menos una habitación.";
+        } else if (huespedes > capacidad) {
+            error =
+                `Las habitaciones seleccionadas tienen capacidad para ${capacidad} personas, ` +
+                `pero indicaste ${huespedes} huéspedes. Selecciona más habitaciones.`;
+        } else {
+            // Validar que ninguna habitación seleccionada esté ocupada
+            for (const h of elegidas) {
+                if (habitacionesOcupadas.has(h.numero)) {
+                    error = `La habitación ${h.numero} ya está reservada para las fechas seleccionadas. Elige otra habitación.`;
+                    break;
+                }
+            }
+        }
+
+        if (error) {
+            if (mostrar) {
+                mostrarMensaje("mensajeEstancia", error);
+            }
+            return false;
+        }
+
+        ocultarMensaje("mensajeEstancia");
+        return true;
+    }
+
+    function actualizarEstadoPago() {
+        const metodo = formulario.querySelector(
+            'input[name="metodoPago"]:checked'
+        )?.value;
+
+        bloqueQR.classList.toggle("visible", metodo === "nequi");
+
+        $("notaPago").textContent = metodo === "hotel"
+            ? "Has seleccionado el pago presencial. El personal del hotel te indicará cómo completar el pago."
+            : "Al enviar la solicitud, el servidor verificará la disponibilidad. La selección de Nequi no confirma automáticamente el pago.";
+
+        $("errorQR").className = "estado-mensaje error";
+        $("errorQR").textContent = "";
+
+        btnPagar.innerHTML = metodo === "nequi"
+            ? '<i class="fa-solid fa-paper-plane"></i> Enviar solicitud de reserva'
+            : '<i class="fa-solid fa-check"></i> Enviar solicitud de reserva';
+    }
+
+    function abrirSelector() {
+        panelSelector.classList.add("abierto");
+        botonSelector.setAttribute("aria-expanded", "true");
+        $("iconoSelector").className = "fa-solid fa-chevron-up";
+    }
+
+    function cerrarSelector() {
+        panelSelector.classList.remove("abierto");
+        botonSelector.setAttribute("aria-expanded", "false");
+        $("iconoSelector").className = "fa-solid fa-chevron-down";
+    }
+
+    botonSelector.addEventListener("click", () => {
+        if (panelSelector.classList.contains("abierto")) {
+            cerrarSelector();
+        } else {
+            abrirSelector();
+        }
+    });
+
+    $("cerrarSelector").addEventListener("click", cerrarSelector);
+
+    document.addEventListener("click", evento => {
+        if (!selector.contains(evento.target)) {
+            cerrarSelector();
+        }
+    });
+
+    document.querySelectorAll(".filtro").forEach(boton => {
+        boton.addEventListener("click", () => {
+            filtroActual = boton.dataset.filtro;
+
+            document.querySelectorAll(".filtro").forEach(item => {
+                item.classList.toggle("activo", item === boton);
+            });
+
+            generarHabitaciones();
+        });
+    });
+
+    $("limpiarHabitaciones").addEventListener("click", () => {
+        seleccionadas.clear();
+        actualizarTodo();
+    });
+
+    entrada.addEventListener("change", () => {
+        actualizarFechas();
+        consultarDisponibilidadEnServidor();
+    });
+
+    salida.addEventListener("change", () => {
+        consultarDisponibilidadEnServidor();
+    });
+
+    adultos.addEventListener("change", () => {
+        actualizarResumen();
+        actualizarEstadoPago();
+    });
+
+    ninos.addEventListener("change", () => {
+        actualizarResumen();
+        actualizarEstadoPago();
+    });
+
+    formulario.querySelectorAll('input[name="metodoPago"]').forEach(radio => {
+        radio.addEventListener("change", actualizarEstadoPago);
+    });
+
+    imagenQR.addEventListener("error", () => {
+        $("errorQR").textContent =
+            "No se encontró img/qr-nequi.png. Verifica que el archivo exista en esa carpeta y que su nombre coincida.";
+        $("errorQR").className = "estado-mensaje visible error";
+    });
+
+    imagenQR.addEventListener("load", () => {
+        $("errorQR").className = "estado-mensaje error";
+        $("errorQR").textContent = "";
+    });
+
+    $("continuarReserva").addEventListener("click", () => {
+        if (!validarEstancia()) {
+            $("mensajeEstancia").scrollIntoView({
+                behavior: "smooth",
+                block: "center"
+            });
+            return;
+        }
+
+        seccionCliente.classList.add("visible");
+        $("paso2").classList.add("activo");
+        $("paso3").classList.add("activo");
+
+        cerrarSelector();
+
+        seccionCliente.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+    });
+
+    $("volverResumen").addEventListener("click", () => {
+        seccionCliente.classList.remove("visible");
+        $("paso2").classList.remove("activo");
+        $("paso3").classList.remove("activo");
+
+        $("seccionResumen").scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+    });
+
+    formulario.addEventListener("submit", async evento => {
+        evento.preventDefault();
+
+        if (enviando) return;
+
+        ocultarMensaje("mensajeReserva");
+
+        if (!validarEstancia()) {
+            mostrarMensaje(
+                "mensajeReserva",
+                "Revisa las fechas y las habitaciones seleccionadas."
+            );
+            $("seccionResumen").scrollIntoView({
+                behavior: "smooth",
+                block: "center"
+            });
+            return;
+        }
+
+        if (!formulario.reportValidity()) {
+            return;
+        }
+
+        const metodoPago = formulario.querySelector(
+            'input[name="metodoPago"]:checked'
+        )?.value;
+
+        if (!metodoPago) {
+            mostrarMensaje("mensajeReserva", "Selecciona un método de pago.");
+            return;
+        }
+
+        const elegidas = habitacionesElegidas();
+        const noches = calcularNoches();
+        const precioNoche = precioPorNoche();
+        const huespedes = totalHuespedes();
+
+        const datosReserva = {
+            habitacionNumeros: elegidas.map(h => h.numero),
+            cliente: {
+                nombre: $("nombre").value.trim(),
+                correo: $("correo").value.trim(),
+                telefono: $("telefono").value.trim()
+            },
+            fechaEntrada: entrada.value,
+            fechaSalida: salida.value,
+            cantidadAdultos: Number(adultos.value),
+            cantidadNinos: Number(ninos.value),
+            cantidadHuespedes: huespedes,
+            metodoPago,
+            observaciones: $("observaciones").value.trim()
+        };
+
+        enviando = true;
+        btnPagar.disabled = true;
+        btnPagar.innerHTML =
+            '<i class="fa-solid fa-spinner fa-spin"></i> Enviando solicitud...';
+
+        try {
+            const respuesta = await fetch(API_RESERVAS, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(datosReserva)
+            });
+
+            const resultado = await respuesta.json().catch(() => ({}));
+
+            if (!respuesta.ok) {
+                throw new Error(
+                    resultado.mensaje ||
+                    "No fue posible registrar la reserva. Inténtalo nuevamente."
+                );
+            }
+
+            mostrarMensaje(
+                "mensajeReserva",
+                `${resultado.mensaje || "Solicitud registrada correctamente"}. ` +
+                `Código de reserva: ${resultado.reserva?.codigoReserva || "Registrado"}. ` +
+                `Total estimado: ${dinero(noches * precioNoche)}. ` +
+                (metodoPago === "nequi"
+                    ? "Verifica que hayas realizado el pago por Nequi; esta respuesta no confirma el pago."
+                    : "Recuerda completar el pago presencial según las indicaciones del hotel."),
+                "exito"
+            );
+
+            btnPagar.innerHTML =
+                '<i class="fa-solid fa-check"></i> Solicitud enviada';
+
+            formulario.querySelectorAll("input, textarea, button").forEach(elemento => {
+                if (elemento.id !== "volverResumen") {
+                    elemento.disabled = true;
+                }
+            });
+
+            // Refrescar disponibilidad en segundo plano
+            consultarDisponibilidadEnServidor().catch(() => {});
+
+        } catch (error) {
+            mostrarMensaje(
+                "mensajeReserva",
+                error.message ||
+                "No se pudo conectar con el servidor. Verifica que el backend esté funcionando."
+            );
+
+            btnPagar.disabled = false;
+            btnPagar.innerHTML =
+                '<i class="fa-solid fa-rotate"></i> Intentar nuevamente';
+
+        } finally {
+            enviando = false;
+        }
+    });
+
+    // Estado inicial.
+    entrada.min = fechaLocal();
+    salida.min = fechaLocal();
+
+    generarHabitaciones();
+    actualizarResumen();
+    actualizarEstadoPago();
+
+});
+</script>
+
+</body>
+</html>

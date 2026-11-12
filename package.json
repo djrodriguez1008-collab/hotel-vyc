@@ -1,0 +1,17 @@
+{
+  "name": "hotel-vyc-fullstack",
+  "version": "1.0.0",
+  "description": "Plataforma Web y Sistema Administrativo Hotel VYC Pasto",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "build": "cd backend && npm install",
+    "postinstall": "cd backend && npm install"
+  },
+  "keywords": [
+    "hotel-vyc",
+    "pasto"
+  ],
+  "author": "Hotel VYC",
+  "license": "ISC"
+}

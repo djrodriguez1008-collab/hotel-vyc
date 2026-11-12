@@ -1,0 +1,2569 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Administración de reservas | Hotel VYC</title>
+
+  <!-- FONT AWESOME -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+  >
+
+  <style>
+    :root {
+      --negro: #101010;
+      --amarillo: #e7b91b;
+      --fondo: #f6f2e8;
+      --blanco: #fff;
+      --texto: #263238;
+      --gris: #667085;
+      --borde: #e2e2e2;
+      --verde: #16834a;
+      --rojo: #c62828;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--fondo);
+      color: var(--texto);
+    }
+
+    header {
+      background: #080808;
+      color: #fff;
+      padding: 14px 4%;
+      border-bottom: 3px solid #d8b52b;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
+    }
+
+    .encabezado {
+      max-width: 1500px;
+      margin: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-shrink: 0;
+      text-decoration: none;
+    }
+
+    .logo img {
+      display: block;
+      width: 72px !important;
+      height: 72px !important;
+      min-width: 72px;
+      min-height: 72px;
+      object-fit: contain;
+      border-radius: 50%;
+      border: 2px solid #d8b52b;
+      flex-shrink: 0;
+    }
+
+    .logo-texto {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .logo-texto h1 {
+      color: #ffffff;
+      font-size: 28px;
+      line-height: 1.2;
+      letter-spacing: 1px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .logo-texto span {
+      color: #d8b52b;
+      font-size: 14px;
+      letter-spacing: 2px;
+      margin-top: 3px;
+      font-weight: normal;
+    }
+
+    @media (max-width: 480px) {
+      .logo img {
+        width: 60px !important;
+        height: 60px !important;
+        min-width: 60px;
+        min-height: 60px;
+      }
+      .logo-texto h1 {
+        font-size: 23px;
+      }
+    }
+
+    .usuario-sesion {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .etiqueta-sesion {
+      font-size: 14px;
+      color: var(--amarillo);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-admin {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border: 1px solid var(--amarillo);
+      border-radius: 30px;
+      color: #fff;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .btn-admin:hover {
+      background: var(--amarillo);
+      color: var(--negro);
+    }
+
+    .btn-logout {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 16px;
+      min-height: auto;
+      border: none;
+      border-radius: 20px;
+      background: var(--rojo);
+      color: #fff;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-logout:hover {
+      background: #b71c1c;
+      filter: none;
+    }
+
+    main {
+      max-width: 1500px;
+      margin: 35px auto;
+      padding: 0 25px;
+    }
+
+    .bienvenida {
+      margin-bottom: 28px;
+    }
+
+    .bienvenida h2 {
+      margin: 0 0 10px;
+      font-size: 30px;
+    }
+
+    .bienvenida p {
+      color: var(--gris);
+      line-height: 1.6;
+    }
+
+    .estadisticas {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .tarjeta,
+    .panel {
+      background: var(--blanco);
+      border: 1px solid var(--borde);
+      border-radius: 16px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
+    }
+
+    .tarjeta {
+      padding: 24px;
+    }
+
+    .tarjeta span {
+      color: var(--gris);
+      font-size: 15px;
+    }
+
+    .tarjeta strong {
+      display: block;
+      margin-top: 14px;
+      font-size: 30px;
+      color: var(--negro);
+    }
+
+    .panel {
+      padding: 25px;
+    }
+
+    .panel-cabecera {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    .panel-cabecera h2 {
+      margin: 0;
+      font-size: 27px;
+    }
+
+    button {
+      min-height: 44px;
+      padding: 12px 18px;
+      border: 0;
+      border-radius: 9px;
+      background: var(--amarillo);
+      color: #111;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      filter: brightness(0.94);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .secundario {
+      background: #fff;
+      border: 1px solid #d0d5dd;
+    }
+
+    .filtros {
+      display: grid;
+      grid-template-columns: minmax(200px, 1fr) 220px auto;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    input,
+    select {
+      width: 100%;
+      min-height: 46px;
+      padding: 11px 13px;
+      border: 1px solid #d0d5dd;
+      border-radius: 9px;
+      background: #fff;
+      font-size: 15px;
+      color: var(--texto);
+    }
+
+    input:focus,
+    select:focus,
+    button:focus-visible,
+    a:focus-visible {
+      outline: 2px solid #9b7a00;
+      outline-offset: 2px;
+    }
+
+    .tabla-contenedor {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      min-width: 1150px;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding: 15px 12px;
+      border-bottom: 1px solid #ececec;
+      text-align: left;
+      vertical-align: top;
+      font-size: 14px;
+    }
+
+    th {
+      background: #f8f8f8;
+      color: #4b5563;
+      font-weight: bold;
+    }
+
+    tbody tr:hover {
+      background: #fcfbf6;
+    }
+
+    td small {
+      display: block;
+      color: var(--gris);
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+
+    .estado {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+
+    .estado.pendiente {
+      background: #fff0c2;
+      color: #795800;
+    }
+
+    .estado.confirmada,
+    .estado.pagado {
+      background: #d9f5e4;
+      color: #146c3a;
+    }
+
+    .estado.cancelada,
+    .estado.fallido {
+      background: #ffe0e0;
+      color: #a21d1d;
+    }
+
+    .estado.completada {
+      background: #e5e7eb;
+      color: #374151;
+    }
+
+    .estado.reembolsado {
+      background: #e8e4ff;
+      color: #49359b;
+    }
+
+    /* ACCIONES DE RESERVA */
+    .acciones-reserva {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn-accion {
+      min-height: auto;
+      padding: 6px 11px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: bold;
+      border: none;
+      cursor: pointer;
+      transition: filter 0.2s ease, opacity 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn-accion:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-confirmar {
+      background: #16834a;
+      color: #ffffff;
+    }
+
+    .btn-confirmar:hover {
+      background: #146c3a;
+    }
+
+    .btn-pago {
+      background: #e7b91b;
+      color: #101010;
+    }
+
+    .btn-pago:hover {
+      background: #d4af37;
+    }
+
+    .btn-cancelar {
+      background: #fff;
+      color: #c62828;
+      border: 1px solid #c62828;
+    }
+
+    .btn-cancelar:hover {
+      background: #ffe0e0;
+    }
+
+    .mensaje {
+      display: none;
+      padding: 14px 16px;
+      border-radius: 9px;
+      margin-bottom: 18px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .mensaje.info {
+      display: block;
+      color: #344054;
+      background: #f2f4f7;
+    }
+
+    .mensaje.error {
+      display: block;
+      color: #a21d1d;
+      background: #fff0f0;
+      border: 1px solid #ffcaca;
+    }
+
+    .mensaje.exito {
+      display: block;
+      color: #146c3a;
+      background: #d9f5e4;
+      border: 1px solid #a8e6bd;
+    }
+
+    .sin-resultados {
+      text-align: center;
+      padding: 35px 15px;
+      color: var(--gris);
+    }
+
+    .btn-factura-admin {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      background: #111;
+      color: #e7b91b;
+      border: 1px solid #e7b91b;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-top: 4px;
+    }
+
+    .btn-factura-admin:hover {
+      background: #e7b91b;
+      color: #111;
+    }
+
+    /* ESTILOS DEL MODAL DE FACTURA */
+    .modal-factura-cuerpo {
+      max-width: 620px;
+      background: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+    }
+
+    .ticket-impresion {
+      padding: 24px;
+      font-family: 'Courier New', Courier, monospace;
+      background: #ffffff;
+      color: #111;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+    }
+
+    .ticket-header {
+      text-align: center;
+      border-bottom: 2px dashed #444;
+      padding-bottom: 15px;
+      margin-bottom: 15px;
+    }
+
+    .ticket-header h2 {
+      font-size: 22px;
+      margin: 0 0 4px;
+      font-family: Arial, sans-serif;
+      letter-spacing: 2px;
+    }
+
+    .ticket-header p {
+      font-size: 12px;
+      margin: 2px 0;
+      color: #333;
+    }
+
+    .ticket-seccion {
+      font-size: 12px;
+      border-bottom: 1px dashed #666;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      line-height: 1.5;
+    }
+
+    .ticket-tabla {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin: 10px 0;
+    }
+
+    .ticket-tabla th {
+      text-align: left;
+      border-bottom: 1px solid #222;
+      padding: 4px 0;
+    }
+
+    .ticket-tabla td {
+      padding: 5px 0;
+    }
+
+    .ticket-totales {
+      border-top: 1px dashed #444;
+      border-bottom: 2px dashed #444;
+      padding: 10px 0;
+      margin: 10px 0;
+      font-size: 13px;
+    }
+
+    .ticket-footer {
+      text-align: center;
+      font-size: 11px;
+      color: #555;
+      margin-top: 15px;
+      line-height: 1.4;
+    }
+
+    .acciones-factura {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    .btn-accion-fac {
+      flex: 1;
+      padding: 10px;
+      border-radius: 6px;
+      border: none;
+      font-weight: bold;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-fac-imprimir {
+      background: #111;
+      color: #fff;
+    }
+
+    .btn-fac-imprimir:hover {
+      background: #333;
+    }
+
+    .btn-fac-whatsapp {
+      background: #25D366;
+      color: #fff;
+    }
+
+    .btn-fac-whatsapp:hover {
+      background: #1eb956;
+    }
+
+    .btn-fac-correo {
+      background: #2563eb;
+      color: #fff;
+    }
+
+    .btn-fac-correo:hover {
+      background: #1d4ed8;
+    }
+
+    @media print {
+      body * {
+        visibility: hidden !important;
+      }
+      #modalFactura, #modalFactura * {
+        visibility: visible !important;
+      }
+      #modalFactura {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        background: #fff;
+      }
+      .acciones-factura, .btn-cerrar-modal, .modal-cabecera {
+        display: none !important;
+      }
+      .modal-contenido {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+      }
+    }
+
+    footer {
+      text-align: center;
+      color: var(--gris);
+      padding: 25px;
+      font-size: 13px;
+    }
+
+    @media (max-width: 900px) {
+      .estadisticas {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .filtros {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 520px) {
+      header {
+        padding: 18px;
+      }
+
+      main {
+        padding: 0 12px;
+        margin-top: 22px;
+      }
+
+      .estadisticas {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .tarjeta {
+        padding: 15px;
+      }
+
+      .tarjeta strong {
+        font-size: 24px;
+      }
+
+      .panel {
+        padding: 15px;
+      }
+
+      .bienvenida h2 {
+        font-size: 25px;
+      }
+
+      .panel-cabecera h2 {
+        font-size: 22px;
+      }
+    }
+
+    /* ESTILOS PARA GESTIÓN DE RECEPCIONISTAS (SOLO PROPIETARIO) */
+    .oculto {
+      display: none !important;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+
+    .modal-personal-card {
+      background: #fff;
+      border-radius: 12px;
+      max-width: 840px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 30px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      border-top: 5px solid var(--amarillo);
+    }
+
+    .modal-personal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--borde);
+      padding-bottom: 12px;
+    }
+
+    .modal-personal-header h2 {
+      margin: 0;
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-cerrar-modal {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: var(--gris);
+      transition: color 0.2s;
+    }
+
+    .btn-cerrar-modal:hover {
+      color: var(--rojo);
+    }
+
+    .form-crear-recepcionista {
+      background: #fafafa;
+      border: 1px solid var(--borde);
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 25px;
+    }
+
+    .form-crear-recepcionista h3 {
+      font-size: 16px;
+      margin: 0 0 15px;
+      color: var(--negro);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .grid-form-recepcionista {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 15px;
+    }
+
+    .campo-form label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #444;
+    }
+
+    .campo-form input {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--borde);
+      border-radius: 5px;
+      font-size: 14px;
+      outline: none;
+      box-sizing: border-box;
+    }
+
+    .campo-form input:focus {
+      border-color: var(--amarillo);
+    }
+
+    .contenedor-password-ojo {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .contenedor-password-ojo input {
+      padding-right: 38px !important;
+    }
+
+    .btn-ojo-rec {
+      position: absolute;
+      right: 10px;
+      background: none;
+      border: none;
+      color: #777;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    .btn-ojo-rec:hover {
+      color: var(--amarillo);
+    }
+
+    .btn-guardar-recepcionista {
+      background: var(--negro);
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      font-weight: bold;
+      font-size: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.2s;
+    }
+
+    .btn-guardar-recepcionista:hover {
+      background: #333;
+    }
+
+    .tabla-recepcionistas {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      margin-top: 10px;
+    }
+
+    .tabla-recepcionistas th, .tabla-recepcionistas td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid #edf2f7;
+    }
+
+    .tabla-recepcionistas th {
+      background: #f8fafc;
+      color: var(--gris);
+      font-weight: 600;
+    }
+
+    .badge-estado {
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: bold;
+      display: inline-block;
+    }
+
+    .estado-activo {
+      background: #e8f5e9;
+      color: #2e7d32;
+    }
+
+    .estado-inactivo {
+      background: #ffebee;
+      color: #c62828;
+    }
+
+    .btn-accion-sm {
+      padding: 5px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.2s;
+    }
+
+    .btn-desactivar {
+      background: #fff3e0;
+      color: #e65100;
+      border-color: #ffe082;
+    }
+
+    .btn-desactivar:hover {
+      background: #ffe082;
+    }
+
+    .btn-activar {
+      background: #e8f5e9;
+      color: #2e7d32;
+      border-color: #a5d6a7;
+    }
+
+    .btn-activar:hover {
+      background: #a5d6a7;
+    }
+
+    .btn-eliminar-rec {
+      background: #ffebee;
+      color: #c62828;
+      border-color: #ef9a9a;
+      margin-left: 6px;
+    }
+
+    .btn-eliminar-rec:hover {
+      background: #c62828;
+      color: #fff;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="encabezado">
+      <div class="logo">
+        <img src="img/logo.jpg" alt="Logotipo del Hotel VYC">
+        <div class="logo-texto">
+          <h1>HOTEL VYC</h1>
+          <span>Pasto - Nariño</span>
+        </div>
+      </div>
+
+      <div class="usuario-sesion">
+        <span class="etiqueta-sesion" id="nombreUsuarioSesion">
+          <i class="fa-solid fa-user-shield"></i> Administrador
+        </span>
+        <!-- Botón exclusivo para el propietario: Cambiar / Transferir Propietario -->
+        <button type="button" class="btn-admin oculto" id="btnTransferirPropietario" title="Cambiar o transferir la cuenta de propietario sin perder registros">
+          <i class="fa-solid fa-crown"></i> Cambiar Propietario
+        </button>
+        <!-- Botones para Propietario y Administrador -->
+        <button type="button" class="btn-admin oculto" id="btnGestionPersonal" title="Crear, bloquear o quitar administradores y recepcionistas">
+          <i class="fa-solid fa-users-gear"></i> Personal
+        </button>
+        <button type="button" class="btn-admin oculto" id="btnAuditoriaCaja" title="Ver cuadres de caja de turnos y recargar stock de inventario">
+          <i class="fa-solid fa-boxes-stacked"></i> Caja e Inventario
+        </button>
+        <a class="btn-admin" href="panel-recepcion.html" title="Abrir punto de venta y turnos">
+          <i class="fa-solid fa-cash-register"></i> Punto Recepción
+        </a>
+        <a class="btn-admin" href="reservas.html">
+          <i class="fa-solid fa-arrow-left"></i> Volver a reservas
+        </a>
+        <button type="button" class="btn-logout" id="btnCerrarSesion">
+          <i class="fa-solid fa-right-from-bracket"></i> Cerrar sesión
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="bienvenida">
+      <h2>Gestión de reservas</h2>
+      <p>
+        Consulta las solicitudes, revisa los pagos y verifica
+        la información de las estancias del Hotel VYC.
+      </p>
+    </section>
+
+    <section class="estadisticas" aria-label="Resumen de reservas">
+      <article class="tarjeta">
+        <span>Total de reservas</span>
+        <strong id="totalReservas">—</strong>
+      </article>
+
+      <article class="tarjeta">
+        <span>Pendientes de reserva</span>
+        <strong id="reservasPendientes">—</strong>
+      </article>
+
+      <article class="tarjeta">
+        <span>Reservas confirmadas</span>
+        <strong id="reservasConfirmadas">—</strong>
+      </article>
+
+      <article class="tarjeta">
+        <span>Pagos pendientes</span>
+        <strong id="pagosPendientes">—</strong>
+      </article>
+    </section>
+
+    <section class="panel">
+      <div class="panel-cabecera">
+        <h2>Listado de reservas</h2>
+        <button type="button" id="btnActualizar">
+          Actualizar listado
+        </button>
+      </div>
+
+      <div id="mensaje" class="mensaje" role="status" aria-live="polite"></div>
+
+      <div class="filtros">
+        <input
+          type="search"
+          id="buscar"
+          placeholder="Buscar por código o cliente..."
+          aria-label="Buscar por código o nombre del cliente"
+        >
+
+        <select id="filtroEstado" aria-label="Filtrar reservas por estado">
+          <option value="todas">Todos los estados</option>
+          <option value="pendiente">Pendientes</option>
+          <option value="confirmada">Confirmadas</option>
+          <option value="cancelada">Canceladas</option>
+          <option value="completada">Completadas</option>
+        </select>
+
+        <button type="button" class="secundario" id="btnLimpiar">
+          Limpiar filtros
+        </button>
+      </div>
+
+      <div class="tabla-contenedor">
+        <table>
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Cliente</th>
+              <th>Estancia</th>
+              <th>Habitaciones</th>
+              <th>Huéspedes</th>
+              <th>Total</th>
+              <th>Estado de reserva</th>
+              <th>Estado del pago</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+
+          <tbody id="tablaReservas">
+            <tr>
+              <td colspan="9" class="sin-resultados">
+                Preparando consulta de reservas...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL 1: GESTIÓN DE PERSONAL (ADMINISTRADORES Y RECEPCIONISTAS) -->
+  <div id="modalGestionPersonal" class="modal-overlay oculto">
+    <div class="modal-personal-card">
+      <div class="modal-personal-header">
+        <h2><i class="fa-solid fa-users-gear" style="color: var(--amarillo);"></i> Gestión de Personal (Administración y Recepción)</h2>
+        <button type="button" class="btn-cerrar-modal" id="btnCerrarModalPersonal">&times;</button>
+      </div>
+
+      <div id="alertaPersonal" class="mensaje" style="display: none; margin-bottom: 15px;"></div>
+
+      <!-- FORMULARIO PARA REGISTRAR NUEVO PERSONAL -->
+      <section class="form-crear-recepcionista">
+        <h3><i class="fa-solid fa-user-plus" style="color: var(--amarillo);"></i> Asignar Nuevo Integrante del Equipo</h3>
+        <form id="formNuevoRecepcionista" autocomplete="off">
+          <div class="grid-form-recepcionista">
+            <div class="campo-form">
+              <label for="recNombre">Nombre Completo *</label>
+              <input type="text" id="recNombre" placeholder="Ej: Camilo Torres" required>
+            </div>
+            <div class="campo-form">
+              <label for="recUsuario">Nombre de Usuario *</label>
+              <input type="text" id="recUsuario" placeholder="Ej: camilot" required>
+            </div>
+            <div class="campo-form">
+              <label for="recRol">Rol en el Hotel *</label>
+              <select id="recRol" style="width: 100%; padding: 9px 12px; border: 1px solid var(--borde); border-radius: 5px; font-size: 14px;">
+                <option value="recepcionista">Recepcionista (Turnos y Caja)</option>
+                <option value="administrador" id="optRolAdmin">Administrador (Gestión General)</option>
+              </select>
+            </div>
+            <div class="campo-form">
+              <label for="recCorreo">Correo Electrónico (Recuperación)</label>
+              <input type="email" id="recCorreo" placeholder="ejemplo@hotelvyc.com">
+            </div>
+            <div class="campo-form">
+              <label for="recTelefono">Teléfono</label>
+              <input type="tel" id="recTelefono" placeholder="Ej: 3123456789">
+            </div>
+            <div class="campo-form">
+              <label for="recPassword">Contraseña Inicial *</label>
+              <div class="contenedor-password-ojo">
+                <input type="password" id="recPassword" placeholder="Mínimo 6 caracteres" minlength="6" required autocomplete="new-password">
+                <button type="button" class="btn-ojo-rec" id="btnOjoRec" title="Ver u ocultar contraseña">
+                  <i class="fa-regular fa-eye" id="iconoOjoRec"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" id="btnGuardarRec" class="btn-guardar-recepcionista">
+            <i class="fa-solid fa-check"></i> Asignar y Guardar Usuario
+          </button>
+        </form>
+      </section>
+
+      <!-- TABLA DE PERSONAL REGISTRADO -->
+      <section>
+        <h3 style="font-size: 16px; margin: 0 0 12px; display: flex; align-items: center; justify-content: space-between;">
+          <span><i class="fa-solid fa-address-book" style="color: var(--amarillo);"></i> Personal Registrado (Administradores y Recepcionistas)</span>
+          <button type="button" id="btnRefrescarPersonal" class="btn-accion-sm" style="background: #f0f0f0;">
+            <i class="fa-solid fa-arrows-rotate"></i> Actualizar lista
+          </button>
+        </h3>
+
+        <div style="overflow-x: auto;">
+          <table class="tabla-recepcionistas">
+            <thead>
+              <tr>
+                <th>Nombre</th>
+                <th>Usuario</th>
+                <th>Contacto</th>
+                <th>Rol</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tablaPersonalBody">
+              <tr>
+                <td colspan="6" style="text-align: center; color: #888; padding: 20px;">
+                  Cargando personal...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- MODAL 2: TRANSFERIR / CAMBIAR PROPIETARIO SIN PERDER REGISTROS (SOLO PROPIETARIO) -->
+  <div id="modalTransferirPropietario" class="modal-overlay oculto">
+    <div class="modal-personal-card" style="max-width: 620px;">
+      <div class="modal-personal-header">
+        <h2><i class="fa-solid fa-crown" style="color: var(--amarillo);"></i> Cambiar o Transferir Propietario</h2>
+        <button type="button" class="btn-cerrar-modal" id="btnCerrarModalPropietario">&times;</button>
+      </div>
+
+      <p style="font-size: 14px; color: #555; margin-bottom: 18px; line-height: 1.5; background: #fff8e1; padding: 12px; border-left: 4px solid var(--amarillo); border-radius: 4px;">
+        <strong>Importante:</strong> Usa esta opción para entregar la cuenta principal al dueño del hotel o en caso de venta/cambio de propietario. <strong>Se conservarán intactos el 100% de los registros históricos</strong> (reservas, pagos, turnos, cuadres de caja e inventario).
+      </p>
+
+      <div id="alertaPropietario" class="mensaje" style="display: none; margin-bottom: 15px;"></div>
+
+      <form id="formTransferirPropietario" autocomplete="off">
+        <div class="grid-form-recepcionista">
+          <div class="campo-form">
+            <label for="propNombre">Nombre del Propietario *</label>
+            <input type="text" id="propNombre" placeholder="Nombre completo del dueño" required>
+          </div>
+          <div class="campo-form">
+            <label for="propUsuario">Usuario de Acceso *</label>
+            <input type="text" id="propUsuario" placeholder="Ej: luchovallejo" required>
+          </div>
+          <div class="campo-form">
+            <label for="propCorreo">Correo Electrónico (Recuperación)</label>
+            <input type="email" id="propCorreo" placeholder="correo@hotelvyc.com">
+          </div>
+          <div class="campo-form">
+            <label for="propTelefono">Teléfono del Propietario</label>
+            <input type="tel" id="propTelefono" placeholder="Ej: 3150000000">
+          </div>
+          <div class="campo-form">
+            <label for="propNuevaPassword">Nueva Contraseña (Opcional)</label>
+            <div class="contenedor-password-ojo">
+              <input type="password" id="propNuevaPassword" placeholder="Dejar vacío para conservar actual" autocomplete="new-password">
+              <button type="button" class="btn-ojo-rec" id="btnOjoPropNueva" title="Ver contraseña">
+                <i class="fa-regular fa-eye" id="iconoOjoPropNueva"></i>
+              </button>
+            </div>
+          </div>
+          <div class="campo-form">
+            <label for="propPasswordActual" style="color: #c62828;">Contraseña Actual (Autorización) *</label>
+            <div class="contenedor-password-ojo">
+              <input type="password" id="propPasswordActual" placeholder="Ingresa tu clave actual para confirmar" required autocomplete="new-password">
+              <button type="button" class="btn-ojo-rec" id="btnOjoPropActual" title="Ver contraseña">
+                <i class="fa-regular fa-eye" id="iconoOjoPropActual"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" id="btnConfirmarTransferencia" class="btn-guardar-recepcionista" style="width: 100%; justify-content: center; padding: 12px;">
+          <i class="fa-solid fa-shield-halved"></i> Confirmar y Actualizar Propietario
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: AUDITORÍA DE TURNOS DE CAJA Y GESTIÓN DE INVENTARIO (PROPIETARIO Y ADMINISTRADOR) -->
+  <div id="modalCajaInventario" class="modal-overlay oculto">
+    <div class="modal-personal-card" style="max-width: 980px;">
+      <div class="modal-personal-header">
+        <h2><i class="fa-solid fa-boxes-stacked" style="color: var(--amarillo);"></i> Auditoría de Turnos de Caja y Stock de Inventario</h2>
+        <button type="button" class="btn-cerrar-modal" id="btnCerrarModalCajaInv">&times;</button>
+      </div>
+
+      <div id="alertaCajaInv" class="mensaje" style="display: none; margin-bottom: 15px;"></div>
+
+      <!-- SECCIÓN A: GESTIÓN Y REABASTECIMIENTO DE INVENTARIO -->
+      <section class="form-crear-recepcionista" style="margin-bottom: 25px;">
+        <h3><i class="fa-solid fa-box-open" style="color: var(--amarillo);"></i> Agregar Nuevo Producto al Catálogo</h3>
+        <form id="formNuevoProductoAdmin" autocomplete="off">
+          <div class="grid-form-recepcionista" style="grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));">
+            <div class="campo-form">
+              <label for="prodNombre">Producto *</label>
+              <input type="text" id="prodNombre" placeholder="Ej: Gaseosa Personal" required>
+            </div>
+            <div class="campo-form">
+              <label for="prodCategoria">Categoría *</label>
+              <select id="prodCategoria" style="width: 100%; padding: 9px 12px; border: 1px solid var(--borde); border-radius: 5px; font-size: 14px;">
+                <option value="bebidas">Bebidas</option>
+                <option value="snacks">Snacks y Papas</option>
+                <option value="preservativos">Preservativos</option>
+                <option value="otros">Aseo y Otros</option>
+              </select>
+            </div>
+            <div class="campo-form">
+              <label for="prodPrecio">Precio Venta ($ COP) *</label>
+              <input type="number" id="prodPrecio" placeholder="Ej: 3500" min="0" step="100" required>
+            </div>
+            <div class="campo-form">
+              <label for="prodStock">Stock Inicial *</label>
+              <input type="number" id="prodStock" placeholder="Ej: 24" min="0" required>
+            </div>
+          </div>
+          <button type="submit" class="btn-guardar-recepcionista">
+            <i class="fa-solid fa-plus"></i> Agregar Producto al Inventario
+          </button>
+        </form>
+
+        <h3 style="margin-top: 22px; display: flex; justify-content: space-between; align-items: center;">
+          <span><i class="fa-solid fa-boxes-packing" style="color: var(--amarillo);"></i> Existencias Actuales (Recargar Stock o Cambiar Precio)</span>
+          <button type="button" id="btnRefrescarInvAdmin" class="btn-accion-sm" style="background: #eee;">
+            <i class="fa-solid fa-arrows-rotate"></i> Actualizar
+          </button>
+        </h3>
+        <div style="overflow-x: auto; max-height: 260px; overflow-y: auto;">
+          <table class="tabla-recepcionistas">
+            <thead>
+              <tr>
+                <th>Producto</th>
+                <th>Categoría</th>
+                <th>Precio Unitario</th>
+                <th>Stock Disponible</th>
+                <th>Acciones Rápidas</th>
+              </tr>
+            </thead>
+            <tbody id="tablaInventarioAdminBody">
+              <tr>
+                <td colspan="5" style="text-align: center; padding: 15px;">Cargando inventario...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SECCIÓN B: HISTORIAL DE TURNOS Y CUADRES DE CAJA DE RECEPCIONISTAS -->
+      <section>
+        <h3 style="font-size: 16px; margin: 0 0 12px; display: flex; align-items: center; justify-content: space-between;">
+          <span><i class="fa-solid fa-cash-register" style="color: var(--amarillo);"></i> Historial de Turnos y Arqueos de Caja (Recepcionistas)</span>
+          <button type="button" id="btnRefrescarTurnosAdmin" class="btn-accion-sm" style="background: #f0f0f0;">
+            <i class="fa-solid fa-arrows-rotate"></i> Actualizar turnos
+          </button>
+        </h3>
+        <div style="overflow-x: auto; max-height: 280px; overflow-y: auto;">
+          <table class="tabla-recepcionistas">
+            <thead>
+              <tr>
+                <th>Recepcionista</th>
+                <th>Apertura / Cierre</th>
+                <th>Base</th>
+                <th>Ventas Efectivo</th>
+                <th>Ventas Nequi</th>
+                <th>Esperado</th>
+                <th>Entregado</th>
+                <th>Estado / Cuadre</th>
+              </tr>
+            </thead>
+            <tbody id="tablaTurnosAdminBody">
+              <tr>
+                <td colspan="8" style="text-align: center; padding: 15px;">Cargando historial de turnos...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- MODAL DE FACTURA / COMPROBANTE DE RESERVA ELECTRÓNICO -->
+  <div id="modalFactura" class="modal-overlay oculto">
+    <div class="modal-contenido modal-factura-cuerpo">
+      <div class="modal-cabecera">
+        <h3><i class="fa-solid fa-receipt" style="color: var(--amarillo);"></i> Comprobante Oficial de Reserva</h3>
+        <button type="button" class="btn-cerrar-modal" id="btnCerrarModalFactura">&times;</button>
+      </div>
+
+      <!-- FORMATO TICKET IMPRESIÓN -->
+      <div id="contenedorTicketImpresion" class="ticket-impresion">
+        <div class="ticket-header">
+          <h2>HOTEL VYC</h2>
+          <p><strong>NIT: 12960993-0</strong></p>
+          <p><em>No Responsable de IVA · Régimen Simplificado</em></p>
+          <p>Cl. 10 #14-89, Frente al Parque de San Miguel</p>
+          <p>Pasto, Nariño - Colombia</p>
+          <p>Tel: 322 614 1304 - 314 658 4839</p>
+          <p>Email: hotelvycpasto@gmail.com</p>
+        </div>
+
+        <div class="ticket-seccion">
+          <div><strong>COMPROBANTE N°:</strong> <span id="facNumero">FAC-0000</span></div>
+          <div><strong>FECHA / HORA:</strong> <span id="facFecha">--/--/---- --:--</span></div>
+          <div><strong>ESTADO RESERVA:</strong> <span id="facEstadoReserva">CONFIRMADA</span></div>
+          <div><strong>ESTADO PAGO:</strong> <span id="facEstadoPago">PAGADO</span></div>
+          <div><strong>MÉTODO DE PAGO:</strong> <span id="facMetodo">Efectivo / Transferencia</span></div>
+        </div>
+
+        <div class="ticket-seccion">
+          <div style="font-weight: bold; margin-bottom: 3px;">DATOS DEL HUÉSPED / CLIENTE:</div>
+          <div><strong>Nombre / Razón:</strong> <span id="facClienteNombre">Consumidor Final</span></div>
+          <div><strong>Teléfono:</strong> <span id="facClienteTel">---</span></div>
+          <div><strong>Correo:</strong> <span id="facClienteCorreo">---</span></div>
+        </div>
+
+        <table class="ticket-tabla">
+          <thead>
+            <tr>
+              <th>Cant.</th>
+              <th>Descripción Estancia</th>
+              <th style="text-align: right;">Tarifa / Noche</th>
+              <th style="text-align: right;">Total</th>
+            </tr>
+          </thead>
+          <tbody id="facDetalleItems">
+            <!-- Items de estancia -->
+          </tbody>
+        </table>
+
+        <div class="ticket-totales">
+          <div style="display: flex; justify-content: space-between;">
+            <span>SUBTOTAL:</span>
+            <span id="facSubtotal">$0</span>
+          </div>
+          <div style="display: flex; justify-content: space-between;">
+            <span>IVA / IMPUESTOS:</span>
+            <span>$0</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 15px; margin-top: 5px;">
+            <span>TOTAL LIQUIDADO:</span>
+            <span id="facTotal">$0</span>
+          </div>
+        </div>
+
+        <div class="ticket-footer">
+          <p>*** No Responsable de IVA (Art. 437 E.T.) ***</p>
+          <p>Documento Equivalente / Soporte de Reserva y Pago</p>
+          <p>¡Gracias por hospedarse en HOTEL VYC!</p>
+          <p>Comodidad, Seguridad y Calidez en el centro de Pasto.</p>
+        </div>
+      </div>
+
+      <!-- BOTONES DE ACCIÓN (IMPRIMIR / WHATSAPP / CORREO) -->
+      <div class="acciones-factura">
+        <button type="button" class="btn-accion-fac btn-fac-imprimir" id="btnImprimirFactura">
+          <i class="fa-solid fa-print"></i> Imprimir / PDF
+        </button>
+        <button type="button" class="btn-accion-fac btn-fac-whatsapp" id="btnEnviarWhatsAppFac">
+          <i class="fa-brands fa-whatsapp"></i> WhatsApp
+        </button>
+        <button type="button" class="btn-accion-fac btn-fac-correo" id="btnEnviarCorreoFac">
+          <i class="fa-solid fa-envelope"></i> Enviar Correo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Hotel VYC · Sistema de administración de reservas
+  </footer>
+
+  <script>
+    "use strict";
+
+    // 1. VALIDAR AUTENTICACIÓN / SESIÓN
+    const token = sessionStorage.getItem("hotelVycToken");
+    if (!token) {
+      alert("Debes iniciar sesión para acceder al panel de administración.");
+      window.location.href = "login-admin.html";
+    }
+
+    // Mostrar nombre del usuario logueado
+    try {
+      const usuarioGuardado = sessionStorage.getItem("hotelVycUsuario");
+      if (usuarioGuardado) {
+        const u = JSON.parse(usuarioGuardado);
+        const el = document.getElementById("nombreUsuarioSesion");
+        if (el) {
+          el.innerHTML = `<i class="fa-solid fa-user-shield"></i> ${escapar(u.nombre || u.usuario)} (${escapar(u.rol || "admin")})`;
+        }
+      }
+    } catch (e) {
+      console.warn("No se pudo leer datos de usuario de sesión:", e);
+    }
+
+    // Botón Cerrar Sesión
+    document.getElementById("btnCerrarSesion").addEventListener("click", () => {
+      if (window.confirm("¿Seguro que deseas cerrar la sesión?")) {
+        sessionStorage.removeItem("hotelVycToken");
+        sessionStorage.removeItem("hotelVycUsuario");
+        window.location.href = "login-admin.html";
+      }
+    });
+
+    const API_ORIGEN = window.location.origin ? window.location.origin : "";
+    const API_RESERVAS = `${API_ORIGEN}/api/reservas`;
+
+    const tabla = document.getElementById("tablaReservas");
+    const mensaje = document.getElementById("mensaje");
+    const buscar = document.getElementById("buscar");
+    const filtroEstado = document.getElementById("filtroEstado");
+    const btnActualizar = document.getElementById("btnActualizar");
+    const btnLimpiar = document.getElementById("btnLimpiar");
+
+    let reservas = [];
+    let cargando = false;
+
+    function escapar(valor) {
+      return String(valor ?? "").replace(/[&<>"']/g, caracter => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[caracter]);
+    }
+
+    function dinero(valor) {
+      return new Intl.NumberFormat("es-CO", {
+        style: "currency",
+        currency: "COP",
+        maximumFractionDigits: 0
+      }).format(Number(valor) || 0);
+    }
+
+    function fecha(valor) {
+      if (!valor) return "No registrada";
+
+      const date = new Date(valor);
+
+      if (Number.isNaN(date.getTime())) {
+        return "Fecha inválida";
+      }
+
+      return date.toLocaleDateString("es-CO", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+        timeZone: "UTC"
+      });
+    }
+
+    function normalizarEstado(estado) {
+      return String(estado || "pendiente").toLowerCase().trim();
+    }
+
+    function estadoSeguro(estado) {
+      const permitidos = [
+        "pendiente",
+        "confirmada",
+        "cancelada",
+        "completada",
+        "pagado",
+        "fallido",
+        "reembolsado"
+      ];
+
+      const valor = normalizarEstado(estado);
+      return permitidos.includes(valor) ? valor : "pendiente";
+    }
+
+    function etiquetaEstado(estado) {
+      const valor = estadoSeguro(estado);
+
+      const nombres = {
+        pendiente: "Pendiente",
+        confirmada: "Confirmada",
+        cancelada: "Cancelada",
+        completada: "Completada",
+        pagado: "Pagado",
+        fallido: "Fallido",
+        reembolsado: "Reembolsado"
+      };
+
+      return `
+        <span class="estado ${valor}">
+          ${escapar(nombres[valor] || valor)}
+        </span>
+      `;
+    }
+
+    function habitaciones(reserva) {
+      if (
+        Array.isArray(reserva.habitacionNumeros) &&
+        reserva.habitacionNumeros.length
+      ) {
+        return reserva.habitacionNumeros.join(", ");
+      }
+
+      if (reserva.habitacionNumero) {
+        return String(reserva.habitacionNumero);
+      }
+
+      return "Sin asignar";
+    }
+
+    function actualizarEstadisticas() {
+      document.getElementById("totalReservas").textContent =
+        reservas.length;
+
+      document.getElementById("reservasPendientes").textContent =
+        reservas.filter(
+          reserva =>
+            normalizarEstado(reserva.estadoReserva) === "pendiente"
+        ).length;
+
+      document.getElementById("reservasConfirmadas").textContent =
+        reservas.filter(
+          reserva =>
+            normalizarEstado(reserva.estadoReserva) === "confirmada"
+        ).length;
+
+      document.getElementById("pagosPendientes").textContent =
+        reservas.filter(
+          reserva =>
+            normalizarEstado(reserva.estadoPago) === "pendiente"
+        ).length;
+    }
+
+    function mostrarMensaje(texto, tipo = "info") {
+      mensaje.textContent = texto;
+      mensaje.className = "mensaje " + tipo;
+    }
+
+    function mostrarReservas() {
+      const texto = buscar.value.trim().toLowerCase();
+      const estado = filtroEstado.value;
+
+      const filtradas = reservas.filter(reserva => {
+        const cliente = reserva.cliente || {};
+        const nombre = String(cliente.nombre || "").toLowerCase();
+        const correo = String(cliente.correo || "").toLowerCase();
+        const codigo = String(reserva.codigoReserva || "").toLowerCase();
+        const telefono = String(cliente.telefono || "").toLowerCase();
+
+        const coincideTexto =
+          nombre.includes(texto) ||
+          correo.includes(texto) ||
+          codigo.includes(texto) ||
+          telefono.includes(texto);
+
+        const estadoReserva = normalizarEstado(reserva.estadoReserva);
+        const coincideEstado =
+          estado === "todas" || estadoReserva === estado;
+
+        return coincideTexto && coincideEstado;
+      });
+
+      actualizarEstadisticas();
+
+      if (!filtradas.length) {
+        tabla.innerHTML = `
+          <tr>
+            <td colspan="9" class="sin-resultados">
+              No se encontraron reservas con esos filtros.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tabla.innerHTML = filtradas.map(reserva => {
+        const cliente = reserva.cliente || {};
+        const adultos = Number(reserva.cantidadAdultos ?? 0);
+        const ninos = Number(reserva.cantidadNinos ?? 0);
+        const noches = Number(reserva.numeroNoches ?? 0);
+        const estadoReserva = normalizarEstado(reserva.estadoReserva);
+        const estadoPago = normalizarEstado(reserva.estadoPago);
+        const id = escapar(reserva._id || "");
+
+        // Botones de acción dinámicos
+        const botonConfirmar =
+          estadoReserva === "pendiente"
+            ? `<button type="button" class="btn-accion btn-confirmar" data-accion="confirmar" data-id="${id}">Confirmar</button>`
+            : "";
+
+        const botonPago =
+          estadoPago !== "pagado" && estadoReserva !== "cancelada"
+            ? `<button type="button" class="btn-accion btn-pago" data-accion="pago" data-id="${id}">Registrar pago</button>`
+            : "";
+
+        const botonCancelar =
+          estadoReserva !== "cancelada" && estadoReserva !== "completada"
+            ? `<button type="button" class="btn-accion btn-cancelar" data-accion="cancelar" data-id="${id}">Cancelar</button>`
+            : "";
+
+        return `
+          <tr>
+            <td>
+              <strong>${escapar(reserva.codigoReserva || "Sin código")}</strong>
+              <small>Pago: ${escapar(reserva.metodoPago || "No indicado")}</small>
+            </td>
+
+            <td>
+              ${escapar(cliente.nombre || "Sin nombre")}
+              <small>${escapar(cliente.correo || cliente.email || "")}</small>
+              <small>${escapar(cliente.telefono || "")}</small>
+            </td>
+
+            <td>
+              Entrada: ${escapar(fecha(reserva.fechaEntrada))}
+              <small>Salida: ${escapar(fecha(reserva.fechaSalida))}</small>
+              <small>Noches: ${noches}</small>
+            </td>
+
+            <td>${escapar(habitaciones(reserva))}</td>
+
+            <td>
+              ${adultos} adulto(s)
+              <small>${ninos} niño(s)</small>
+            </td>
+
+            <td><strong>${escapar(dinero(reserva.precioTotal))}</strong></td>
+
+            <td>${etiquetaEstado(reserva.estadoReserva)}</td>
+
+            <td>${etiquetaEstado(reserva.estadoPago)}</td>
+
+            <td class="acciones-reserva">
+              ${botonConfirmar}
+              ${botonPago}
+              ${botonCancelar}
+              <button
+                type="button"
+                class="btn-factura-admin"
+                onclick="verFacturaReserva('${reserva._id}')"
+                title="Generar e imprimir comprobante / factura"
+              >
+                <i class="fa-solid fa-receipt"></i> Factura
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function cargarReservas() {
+      if (cargando) return;
+      cargando = true;
+
+      btnActualizar.disabled = true;
+      btnActualizar.textContent = "Consultando...";
+
+      tabla.innerHTML = `
+        <tr>
+          <td colspan="9" class="sin-resultados">
+            Consultando el servidor...
+          </td>
+        </tr>
+      `;
+
+      mostrarMensaje("Conectando con el backend del Hotel VYC…", "info");
+
+      try {
+        const respuesta = await fetch(API_RESERVAS, {
+          method: "GET",
+          headers: {
+            "Accept": "application/json",
+            "Authorization": `Bearer ${token}`
+          },
+          cache: "no-store"
+        });
+
+        if (respuesta.status === 401 || respuesta.status === 403) {
+          alert("Tu sesión ha expirado o no tienes permisos administrativos. Por favor inicia sesión.");
+          sessionStorage.removeItem("hotelVycToken");
+          sessionStorage.removeItem("hotelVycUsuario");
+          window.location.href = "login-admin.html";
+          return;
+        }
+
+        if (!respuesta.ok) {
+          throw new Error(
+            "El servidor respondió con código " + respuesta.status + "."
+          );
+        }
+
+        const datos = await respuesta.json();
+        const lista = Array.isArray(datos) ? datos : datos.reservas;
+
+        if (!Array.isArray(lista)) {
+          throw new Error(
+            "El servidor no devolvió una lista de reservas válida."
+          );
+        }
+
+        reservas = lista;
+        mostrarReservas();
+
+        mostrarMensaje(
+          "Se consultaron " + reservas.length + " reservas correctamente.",
+          "exito"
+        );
+
+      } catch (error) {
+        console.error("Error cargando reservas:", error);
+
+        reservas = [];
+        actualizarEstadisticas();
+
+        tabla.innerHTML = `
+          <tr>
+            <td colspan="9" class="sin-resultados">
+              No fue posible cargar las reservas.
+              Revise el mensaje superior y la consola del navegador.
+            </td>
+          </tr>
+        `;
+
+        mostrarMensaje(
+          "No se pudo cargar el listado. Compruebe que el backend esté " +
+          "activo y que su sesión sea válida. " +
+          "Detalle: " + error.message,
+          "error"
+        );
+
+      } finally {
+        cargando = false;
+        btnActualizar.disabled = false;
+        btnActualizar.textContent = "Actualizar listado";
+      }
+    }
+
+    // EJECUTAR ACCIÓN (CONFIRMAR, PAGO, CANCELAR)
+    async function ejecutarAccion(accion, id) {
+      const reserva = reservas.find(r => String(r._id) === String(id));
+      if (!reserva) {
+        mostrarMensaje("No se encontró la reserva seleccionada.", "error");
+        return;
+      }
+
+      let cambios = {};
+      let confirmacion = "";
+
+      if (accion === "confirmar") {
+        if (normalizarEstado(reserva.estadoReserva) !== "pendiente") {
+          mostrarMensaje("Solo se pueden confirmar reservas pendientes.", "error");
+          return;
+        }
+        confirmacion = `¿Confirmas la reserva de ${reserva.cliente?.nombre || "este cliente"}?`;
+        cambios = { estadoReserva: "confirmada" };
+      }
+
+      if (accion === "pago") {
+        if (normalizarEstado(reserva.estadoReserva) === "cancelada") {
+          mostrarMensaje("No se puede registrar un pago para una reserva cancelada.", "error");
+          return;
+        }
+
+        const metodo = String(reserva.metodoPago || "").toLowerCase();
+        if (metodo === "nequi") {
+          confirmacion = "¿Confirmas que verificaste el comprobante y la transferencia en Nequi?";
+        } else {
+          confirmacion = "¿Confirmas que el cliente realizó el pago en el hotel?";
+        }
+
+        if (!window.confirm(confirmacion)) return;
+
+        cambios = {
+          estadoPago: "pagado",
+          estadoReserva: "confirmada"
+        };
+      }
+
+      if (accion === "cancelar") {
+        confirmacion = `¿Seguro que deseas cancelar la reserva ${reserva.codigoReserva || ""}?`;
+        cambios = { estadoReserva: "cancelada" };
+      }
+
+      if (accion !== "pago" && !window.confirm(confirmacion)) {
+        return;
+      }
+
+      mostrarMensaje("Guardando cambios en el servidor...", "info");
+
+      try {
+        const respuesta = await fetch(`${API_RESERVAS}/${encodeURIComponent(id)}`, {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "Authorization": `Bearer ${token}`
+          },
+          body: JSON.stringify(cambios)
+        });
+
+        if (respuesta.status === 401 || respuesta.status === 403) {
+          alert("Tu sesión ha expirado. Por favor inicia sesión nuevamente.");
+          sessionStorage.removeItem("hotelVycToken");
+          sessionStorage.removeItem("hotelVycUsuario");
+          window.location.href = "login-admin.html";
+          return;
+        }
+
+        const resultado = await respuesta.json().catch(() => ({}));
+
+        if (!respuesta.ok) {
+          throw new Error(
+            resultado.mensaje || `El servidor respondió con código ${respuesta.status}.`
+          );
+        }
+
+        mostrarMensaje(
+          resultado.mensaje || "La reserva se actualizó correctamente.",
+          "exito"
+        );
+
+        await cargarReservas();
+
+      } catch (error) {
+        console.error("Error al actualizar reserva:", error);
+        mostrarMensaje(
+          "No se pudo actualizar la reserva: " + (error.message || "Error desconocido"),
+          "error"
+        );
+      }
+    }
+
+    // Delegación de eventos en la tabla para los botones de acción
+    tabla.addEventListener("click", event => {
+      const boton = event.target.closest("button[data-accion]");
+      if (!boton) return;
+
+      const accion = boton.dataset.accion;
+      const id = boton.dataset.id;
+      if (accion && id) {
+        ejecutarAccion(accion, id);
+      }
+    });
+
+    buscar.addEventListener("input", mostrarReservas);
+    filtroEstado.addEventListener("change", mostrarReservas);
+    btnActualizar.addEventListener("click", cargarReservas);
+
+    btnLimpiar.addEventListener("click", () => {
+      buscar.value = "";
+      filtroEstado.value = "todas";
+      mostrarReservas();
+    });
+
+    // Carga inicial
+    cargarReservas();
+
+    // ==========================================
+    // LÓGICA DEL COMPROBANTE / FACTURA DE RESERVA
+    // ==========================================
+    let facturaReservaActual = null;
+
+    window.verFacturaReserva = function(id) {
+      const r = reservas.find(item => String(item._id) === String(id));
+      if (!r) {
+        alert("No se encontró la reserva seleccionada.");
+        return;
+      }
+
+      facturaReservaActual = r;
+      const modal = document.getElementById("modalFactura");
+      const codReserva = r.codigoReserva || (r._id ? r._id.slice(-6).toUpperCase() : "VYC-0000");
+      const fechaCreacion = new Date(r.createdAt || Date.now());
+      const fechaStr = fechaCreacion.toLocaleDateString("es-CO") + " " + fechaCreacion.toLocaleTimeString("es-CO", { hour: '2-digit', minute: '2-digit' });
+
+      document.getElementById("facNumero").textContent = `FAC-${codReserva}`;
+      document.getElementById("facFecha").textContent = fechaStr;
+      document.getElementById("facEstadoReserva").textContent = String(r.estadoReserva || "confirmada").toUpperCase();
+      document.getElementById("facEstadoPago").textContent = String(r.estadoPago || "pendiente").toUpperCase();
+      document.getElementById("facMetodo").textContent = String(r.metodoPago || "Efectivo / Transferencia").toUpperCase();
+
+      // Datos del cliente
+      const c = r.cliente || {};
+      document.getElementById("facClienteNombre").textContent = c.nombre || "Consumidor Final";
+      document.getElementById("facClienteTel").textContent = c.telefono || "No registra";
+      document.getElementById("facClienteCorreo").textContent = c.correo || c.email || "No registra";
+
+      // Noches y habitaciones
+      const nochesNum = Number(r.numeroNoches) || 1;
+      const habsTexto = habitaciones(r);
+      const precioPorNoche = (r.precioTotal && nochesNum > 0) ? (r.precioTotal / nochesNum) : (r.precioPorNoche || 0);
+
+      document.getElementById("facDetalleItems").innerHTML = `
+        <tr>
+          <td>${nochesNum}</td>
+          <td>Alojamiento: ${escapar(habsTexto)} (${nochesNum} noche${nochesNum > 1 ? 's' : ''})<br>
+              <small>Entrada: ${fecha(r.fechaEntrada)} · Salida: ${fecha(r.fechaSalida)}</small>
+          </td>
+          <td style="text-align: right;">${dinero(precioPorNoche)}</td>
+          <td style="text-align: right;"><strong>${dinero(r.precioTotal)}</strong></td>
+        </tr>
+      `;
+
+      document.getElementById("facSubtotal").textContent = dinero(r.precioTotal);
+      document.getElementById("facTotal").textContent = dinero(r.precioTotal);
+
+      modal.classList.remove("oculto");
+    };
+
+    document.getElementById("btnCerrarModalFactura").addEventListener("click", () => {
+      document.getElementById("modalFactura").classList.add("oculto");
+    });
+
+    document.getElementById("btnImprimirFactura").addEventListener("click", () => {
+      window.print();
+    });
+
+    document.getElementById("btnEnviarWhatsAppFac").addEventListener("click", () => {
+      if (!facturaReservaActual) return;
+      const r = facturaReservaActual;
+      const c = r.cliente || {};
+      const cNombre = c.nombre || "Estimado Huésped";
+      const totalStr = dinero(r.precioTotal);
+      const tel = (c.telefono || "").replace(/[^0-9]/g, "");
+
+      const mensajeWA = encodeURIComponent(
+        `¡Hola ${cNombre}! 🏨 Te saludamos de *HOTEL VYC* (Pasto - Nariño, NIT: 12960993-0).\n\n` +
+        `Adjuntamos el resumen de tu comprobante de reserva *${r.codigoReserva || ''}*:\n` +
+        `• *Habitación:* ${habitaciones(r)}\n` +
+        `• *Estancia:* ${fecha(r.fechaEntrada)} hasta ${fecha(r.fechaSalida)} (${r.numeroNoches || 1} noches)\n` +
+        `• *Total Liquidado:* ${totalStr}\n` +
+        `• *Estado del Pago:* ${String(r.estadoPago || 'pendiente').toUpperCase()}\n\n` +
+        `¡Muchas gracias por elegir Hotel VYC! Cualquier inquietud con gusto te atendemos.`
+      );
+
+      const urlWA = tel.length >= 10 
+        ? `https://wa.me/57${tel.slice(-10)}?text=${mensajeWA}`
+        : `https://wa.me/?text=${mensajeWA}`;
+
+      window.open(urlWA, "_blank");
+    });
+
+    document.getElementById("btnEnviarCorreoFac").addEventListener("click", () => {
+      if (!facturaReservaActual) return;
+      const r = facturaReservaActual;
+      const c = r.cliente || {};
+      const correo = c.correo || c.email || "";
+      const cNombre = c.nombre || "Estimado Huésped";
+
+      if (!correo || !correo.includes("@")) {
+        const nuevoCorreo = prompt("Ingresa el correo electrónico del cliente para enviarle el comprobante:");
+        if (!nuevoCorreo) return;
+        abrirClienteCorreoReserva(nuevoCorreo, cNombre, r);
+      } else {
+        abrirClienteCorreoReserva(correo, cNombre, r);
+      }
+    });
+
+    function abrirClienteCorreoReserva(destinatario, cNombre, r) {
+      const asunto = encodeURIComponent(`Comprobante de Reserva ${r.codigoReserva || ''} - Hotel VYC Pasto`);
+      const cuerpo = encodeURIComponent(
+        `Estimado(a) ${cNombre},\n\n` +
+        `Le confirmamos la emisión de su comprobante en HOTEL VYC (Pasto - Nariño · NIT: 12960993-0).\n\n` +
+        `Detalle de la Reserva:\n` +
+        `- Código de Reserva: ${r.codigoReserva || ''}\n` +
+        `- Habitación: ${habitaciones(r)}\n` +
+        `- Entrada: ${fecha(r.fechaEntrada)} · Salida: ${fecha(r.fechaSalida)}\n` +
+        `- Total Liquidado: ${dinero(r.precioTotal)}\n` +
+        `- Estado de Pago: ${String(r.estadoPago || 'pendiente').toUpperCase()}\n\n` +
+        `Frente al Parque de San Miguel, Cl. 10 #14-89, Pasto, Nariño\n` +
+        `Teléfonos: 322 614 1304 - 314 658 4839\n` +
+        `hotelvycpasto@gmail.com\n\n` +
+        `Cordialmente,\nAdministración Hotel VYC`
+      );
+
+      window.location.href = `mailto:${destinatario}?subject=${asunto}&body=${cuerpo}`;
+    }
+
+    // ==========================================
+    // MÓDULOS DE GESTIÓN PARA PROPIETARIO Y ADMINISTRADOR
+    // 1. PERSONAL (RECEPCIONISTAS Y ADMINISTRADORES)
+    // 2. CAMBIAR / TRANSFERIR PROPIETARIO SIN PERDER REGISTROS
+    // 3. AUDITORÍA DE TURNOS DE CAJA E INVENTARIO
+    // ==========================================
+    const API_USUARIOS = `${API_ORIGEN}/api/usuarios`;
+    const API_INVENTARIO = `${API_ORIGEN}/api/inventario`;
+    const API_TURNOS = `${API_ORIGEN}/api/turnos`;
+
+    const btnTransferirPropietario = document.getElementById("btnTransferirPropietario");
+    const btnGestionPersonal = document.getElementById("btnGestionPersonal");
+    const btnAuditoriaCaja = document.getElementById("btnAuditoriaCaja");
+
+    const modalGestionPersonal = document.getElementById("modalGestionPersonal");
+    const btnCerrarModalPersonal = document.getElementById("btnCerrarModalPersonal");
+    const formNuevoRecepcionista = document.getElementById("formNuevoRecepcionista");
+    const tablaPersonalBody = document.getElementById("tablaPersonalBody");
+    const alertaPersonal = document.getElementById("alertaPersonal");
+    const btnRefrescarPersonal = document.getElementById("btnRefrescarPersonal");
+
+    const modalTransferirPropietario = document.getElementById("modalTransferirPropietario");
+    const btnCerrarModalPropietario = document.getElementById("btnCerrarModalPropietario");
+    const formTransferirPropietario = document.getElementById("formTransferirPropietario");
+    const alertaPropietario = document.getElementById("alertaPropietario");
+
+    const modalCajaInventario = document.getElementById("modalCajaInventario");
+    const btnCerrarModalCajaInv = document.getElementById("btnCerrarModalCajaInv");
+    const alertaCajaInv = document.getElementById("alertaCajaInv");
+
+    let rolUsuarioActual = "administrador";
+
+    // Verificar el rol del usuario en sesión para habilitar botones según jerarquía
+    try {
+      const uGuardado = sessionStorage.getItem("hotelVycUsuario");
+      if (uGuardado) {
+        const parsed = JSON.parse(uGuardado);
+        rolUsuarioActual = parsed.rol || "administrador";
+
+        // Propietario: acceso total (Cambiar Propietario, Personal, Caja e Inventario)
+        if (rolUsuarioActual === "propietario") {
+          if (btnTransferirPropietario) btnTransferirPropietario.classList.remove("oculto");
+          if (btnGestionPersonal) btnGestionPersonal.classList.remove("oculto");
+          if (btnAuditoriaCaja) btnAuditoriaCaja.classList.remove("oculto");
+        }
+        // Administrador: acceso a Personal (recepcionistas) y Caja e Inventario
+        else if (rolUsuarioActual === "administrador") {
+          if (btnGestionPersonal) btnGestionPersonal.classList.remove("oculto");
+          if (btnAuditoriaCaja) btnAuditoriaCaja.classList.remove("oculto");
+          const optRolAdmin = document.getElementById("optRolAdmin");
+          if (optRolAdmin) optRolAdmin.remove(); // El administrador solo crea recepcionistas
+        }
+      }
+    } catch (err) {
+      console.warn("Error leyendo rol para gestión:", err);
+    }
+
+    // Función auxiliar para botones de ojo (ver/ocultar contraseña)
+    function configurarBotonOjo(idBoton, idInput, idIcono) {
+      const btn = document.getElementById(idBoton);
+      const inp = document.getElementById(idInput);
+      const ico = document.getElementById(idIcono);
+      if (btn && inp && ico) {
+        btn.addEventListener("click", () => {
+          if (inp.type === "password") {
+            inp.type = "text";
+            ico.className = "fa-regular fa-eye-slash";
+          } else {
+            inp.type = "password";
+            ico.className = "fa-regular fa-eye";
+          }
+        });
+      }
+    }
+
+    configurarBotonOjo("btnOjoRec", "recPassword", "iconoOjoRec");
+    configurarBotonOjo("btnOjoPropNueva", "propNuevaPassword", "iconoOjoPropNueva");
+    configurarBotonOjo("btnOjoPropActual", "propPasswordActual", "iconoOjoPropActual");
+
+    function mostrarAlertaEnModal(elemento, texto, tipo = "exito") {
+      if (!elemento) return;
+      elemento.className = `mensaje ${tipo}`;
+      elemento.textContent = texto;
+      elemento.style.display = "block";
+      setTimeout(() => {
+        elemento.style.display = "none";
+      }, 6000);
+    }
+
+    // ---------------------------------------------------------
+    // 1. GESTIÓN DE PERSONAL (ADMINISTRADORES Y RECEPCIONISTAS)
+    // ---------------------------------------------------------
+    async function cargarRecepcionistas() {
+      if (!token) return;
+      tablaPersonalBody.innerHTML = `
+        <tr>
+          <td colspan="6" style="text-align: center; color: #888; padding: 15px;">
+            Consultando personal...
+          </td>
+        </tr>
+      `;
+
+      try {
+        const res = await fetch(API_USUARIOS, {
+          headers: { "Authorization": `Bearer ${token}` }
+        });
+
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.mensaje || "No se pudo obtener la lista de usuarios.");
+        }
+
+        const usuarios = await res.json();
+        const personal = usuarios.filter(u => u.rol === "recepcionista" || u.rol === "administrador");
+
+        if (personal.length === 0) {
+          tablaPersonalBody.innerHTML = `
+            <tr>
+              <td colspan="6" style="text-align: center; color: #666; padding: 25px;">
+                No hay personal registrado aún. Puedes asignar uno en el formulario de arriba.
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        tablaPersonalBody.innerHTML = personal.map(u => {
+          const esActivo = Boolean(u.activo);
+          const badgeClase = esActivo ? "badge-estado estado-activo" : "badge-estado estado-inactivo";
+          const textoEstado = esActivo ? "Activo" : "Inactivo / Bloqueado";
+
+          // Un administrador no puede modificar a otro administrador, solo el propietario puede
+          const puedeModificar = rolUsuarioActual === "propietario" || u.rol === "recepcionista";
+
+          return `
+            <tr>
+              <td><strong>${escapar(u.nombre)}</strong></td>
+              <td><code>${escapar(u.usuario)}</code></td>
+              <td>
+                <small>${escapar(u.correo || 'Sin correo')}</small><br>
+                <small style="color:#777;">${escapar(u.telefono || '')}</small>
+              </td>
+              <td><span style="text-transform: capitalize; font-weight: 600;">${escapar(u.rol)}</span></td>
+              <td><span class="${badgeClase}">${textoEstado}</span></td>
+              <td>
+                ${puedeModificar ? `
+                  <button
+                    type="button"
+                    class="btn-accion-sm ${esActivo ? 'btn-desactivar' : 'btn-activar'}"
+                    onclick="cambiarEstadoRecepcionista('${u._id}', ${!esActivo})"
+                    title="${esActivo ? 'Bloquear acceso' : 'Habilitar acceso'}"
+                  >
+                    <i class="fa-solid ${esActivo ? 'fa-user-slash' : 'fa-user-check'}"></i>
+                    ${esActivo ? 'Bloquear' : 'Activar'}
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-accion-sm btn-eliminar-rec"
+                    onclick="eliminarRecepcionista('${u._id}', '${escapar(u.nombre)}')"
+                    title="Eliminar permanentemente del sistema"
+                  >
+                    <i class="fa-solid fa-trash-can"></i> Quitar
+                  </button>
+                ` : `<small style="color:#888;">Solo propietario</small>`}
+              </td>
+            </tr>
+          `;
+        }).join("");
+
+      } catch (error) {
+        tablaPersonalBody.innerHTML = `
+          <tr>
+            <td colspan="6" style="color: red; text-align: center; padding: 15px;">
+              ${escapar(error.message)}
+            </td>
+          </tr>
+        `;
+      }
+    }
+
+    if (btnGestionPersonal) {
+      btnGestionPersonal.addEventListener("click", () => {
+        modalGestionPersonal.classList.remove("oculto");
+        cargarRecepcionistas();
+      });
+    }
+
+    if (btnCerrarModalPersonal) {
+      btnCerrarModalPersonal.addEventListener("click", () => {
+        modalGestionPersonal.classList.add("oculto");
+      });
+    }
+
+    if (btnRefrescarPersonal) {
+      btnRefrescarPersonal.addEventListener("click", cargarRecepcionistas);
+    }
+
+    if (formNuevoRecepcionista) {
+      formNuevoRecepcionista.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const nombre = document.getElementById("recNombre").value.trim();
+        const usuario = document.getElementById("recUsuario").value.trim();
+        const rol = document.getElementById("recRol") ? document.getElementById("recRol").value : "recepcionista";
+        const correo = document.getElementById("recCorreo").value.trim();
+        const telefono = document.getElementById("recTelefono").value.trim();
+        const password = document.getElementById("recPassword").value;
+
+        const btnGuardar = document.getElementById("btnGuardarRec");
+        btnGuardar.disabled = true;
+        btnGuardar.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Guardando...`;
+
+        try {
+          const res = await fetch(API_USUARIOS, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${token}`
+            },
+            body: JSON.stringify({
+              nombre,
+              usuario,
+              correo,
+              telefono,
+              password,
+              rol
+            })
+          });
+
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.mensaje || "Error al crear el usuario.");
+
+          mostrarAlertaEnModal(alertaPersonal, data.mensaje || "Usuario creado con éxito.", "exito");
+          formNuevoRecepcionista.reset();
+          await cargarRecepcionistas();
+
+        } catch (err) {
+          mostrarAlertaEnModal(alertaPersonal, err.message, "error");
+        } finally {
+          btnGuardar.disabled = false;
+          btnGuardar.innerHTML = `<i class="fa-solid fa-check"></i> Asignar y Guardar Usuario`;
+        }
+      });
+    }
+
+    window.cambiarEstadoRecepcionista = async function(id, nuevoEstado) {
+      const accionTexto = nuevoEstado ? "activar el acceso a" : "bloquear / revocar el acceso a";
+      if (!confirm(`¿Deseas ${accionTexto} este usuario?`)) return;
+
+      try {
+        const res = await fetch(`${API_USUARIOS}/${id}/estado`, {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+          },
+          body: JSON.stringify({ activo: nuevoEstado })
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.mensaje || "No se pudo actualizar el estado.");
+
+        mostrarAlertaEnModal(alertaPersonal, data.mensaje, "exito");
+        await cargarRecepcionistas();
+      } catch (err) {
+        mostrarAlertaEnModal(alertaPersonal, err.message, "error");
+      }
+    };
+
+    window.eliminarRecepcionista = async function(id, nombre) {
+      if (!confirm(`¿Estás seguro de que deseas QUITAR definitivamente a "${nombre}"?`)) {
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_USUARIOS}/${id}`, {
+          method: "DELETE",
+          headers: { "Authorization": `Bearer ${token}` }
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.mensaje || "No se pudo eliminar el usuario.");
+
+        mostrarAlertaEnModal(alertaPersonal, data.mensaje || "Usuario eliminado correctamente.", "exito");
+        await cargarRecepcionistas();
+      } catch (err) {
+        mostrarAlertaEnModal(alertaPersonal, err.message, "error");
+      }
+    };
+
+    // ---------------------------------------------------------
+    // 2. CAMBIAR O TRANSFERIR PROPIETARIO SIN PERDER REGISTROS
+    // ---------------------------------------------------------
+    async function cargarDatosPropietarioActual() {
+      try {
+        const res = await fetch(`${API_USUARIOS}/propietario`, {
+          headers: { "Authorization": `Bearer ${token}` }
+        });
+        const data = await res.json();
+        if (res.ok && data.propietario) {
+          document.getElementById("propNombre").value = data.propietario.nombre || "";
+          document.getElementById("propUsuario").value = data.propietario.usuario || "";
+          document.getElementById("propCorreo").value = data.propietario.correo || "";
+          document.getElementById("propTelefono").value = data.propietario.telefono || "";
+          document.getElementById("propNuevaPassword").value = "";
+          document.getElementById("propPasswordActual").value = "";
+        }
+      } catch (err) {
+        console.warn("Error al cargar datos del propietario:", err);
+      }
+    }
+
+    if (btnTransferirPropietario) {
+      btnTransferirPropietario.addEventListener("click", () => {
+        modalTransferirPropietario.classList.remove("oculto");
+        cargarDatosPropietarioActual();
+      });
+    }
+
+    if (btnCerrarModalPropietario) {
+      btnCerrarModalPropietario.addEventListener("click", () => {
+        modalTransferirPropietario.classList.add("oculto");
+      });
+    }
+
+    if (formTransferirPropietario) {
+      formTransferirPropietario.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        if (!confirm("¿Confirmas la actualización / transferencia de los datos del Propietario? Todos los registros del hotel se mantendrán intactos.")) {
+          return;
+        }
+
+        const nuevoNombre = document.getElementById("propNombre").value.trim();
+        const nuevoUsuario = document.getElementById("propUsuario").value.trim();
+        const nuevoCorreo = document.getElementById("propCorreo").value.trim();
+        const nuevoTelefono = document.getElementById("propTelefono").value.trim();
+        const nuevaPassword = document.getElementById("propNuevaPassword").value;
+        const passwordActual = document.getElementById("propPasswordActual").value;
+
+        const btn = document.getElementById("btnConfirmarTransferencia");
+        btn.disabled = true;
+        btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Actualizando Propietario...`;
+
+        try {
+          const res = await fetch(`${API_USUARIOS}/propietario/transferir`, {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${token}`
+            },
+            body: JSON.stringify({
+              passwordActual,
+              nuevoNombre,
+              nuevoUsuario,
+              nuevoCorreo,
+              nuevoTelefono,
+              nuevaPassword
+            })
+          });
+
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.mensaje || "No fue posible actualizar los datos del propietario.");
+
+          // Actualizar datos en la sesión activa
+          if (data.usuario) {
+            sessionStorage.setItem("hotelVycUsuario", JSON.stringify(data.usuario));
+            const elNombre = document.getElementById("nombreUsuarioSesion");
+            if (elNombre) {
+              elNombre.innerHTML = `<i class="fa-solid fa-user-shield"></i> ${escapar(data.usuario.nombre)} (${escapar(data.usuario.rol)})`;
+            }
+          }
+
+          mostrarAlertaEnModal(alertaPropietario, data.mensaje, "exito");
+          document.getElementById("propPasswordActual").value = "";
+          document.getElementById("propNuevaPassword").value = "";
+
+        } catch (err) {
+          mostrarAlertaEnModal(alertaPropietario, err.message, "error");
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = `<i class="fa-solid fa-shield-halved"></i> Confirmar y Actualizar Propietario`;
+        }
+      });
+    }
+
+    // ---------------------------------------------------------
+    // 3. AUDITORÍA DE TURNOS DE CAJA E INVENTARIO DE PRODUCTOS
+    // ---------------------------------------------------------
+    async function cargarInventarioAdmin() {
+      const tbody = document.getElementById("tablaInventarioAdminBody");
+      if (!tbody) return;
+
+      try {
+        const res = await fetch(API_INVENTARIO, {
+          headers: { "Authorization": `Bearer ${token}` }
+        });
+        const data = await res.json();
+        const prods = data.productos || [];
+
+        if (prods.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;">No hay productos registrados.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = prods.map(p => `
+          <tr>
+            <td><strong>${escapar(p.nombre)}</strong></td>
+            <td style="text-transform: capitalize;">${escapar(p.categoria)}</td>
+            <td>$${Number(p.precio || 0).toLocaleString("es-CO")}</td>
+            <td>
+              <span class="badge-estado ${p.stock > 3 ? 'estado-activo' : 'estado-inactivo'}">
+                ${p.stock} uds
+              </span>
+            </td>
+            <td>
+              <button type="button" class="btn-accion-sm btn-activar" onclick="recargarStockProducto('${p._id}', '${escapar(p.nombre)}')">
+                <i class="fa-solid fa-plus"></i> Sumar Stock
+              </button>
+              <button type="button" class="btn-accion-sm btn-desactivar" onclick="cambiarPrecioProducto('${p._id}', '${escapar(p.nombre)}', ${p.precio})">
+                <i class="fa-solid fa-pen"></i> Precio
+              </button>
+            </td>
+          </tr>
+        `).join("");
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="5" style="color:red; text-align:center;">Error al cargar inventario</td></tr>`;
+      }
+    }
+
+    window.recargarStockProducto = async function(id, nombre) {
+      const cantStr = prompt(`¿Cuántas unidades nuevas deseas SUMAR al stock de "${nombre}"?`, "12");
+      if (!cantStr) return;
+      const cantidad = Number(cantStr);
+      if (isNaN(cantidad) || cantidad === 0) {
+        alert("Ingresa un número válido.");
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_INVENTARIO}/${id}/stock`, {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+          },
+          body: JSON.stringify({ cantidad })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.mensaje || "Error al ajustar stock");
+        mostrarAlertaEnModal(alertaCajaInv, `Stock actualizado: ${nombre} ahora tiene ${data.producto.stock} unidades.`, "exito");
+        cargarInventarioAdmin();
+      } catch (err) {
+        mostrarAlertaEnModal(alertaCajaInv, err.message, "error");
+      }
+    };
+
+    window.cambiarPrecioProducto = async function(id, nombre, precioActual) {
+      const nuevoStr = prompt(`Nuevo precio unitario ($ COP) para "${nombre}":`, precioActual);
+      if (!nuevoStr) return;
+      const precio = Number(nuevoStr);
+      if (isNaN(precio) || precio < 0) {
+        alert("Ingresa un precio válido.");
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_INVENTARIO}/${id}`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+          },
+          body: JSON.stringify({ precio })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.mensaje || "Error al actualizar precio");
+        mostrarAlertaEnModal(alertaCajaInv, `Precio de ${nombre} actualizado a $${precio.toLocaleString("es-CO")}.`, "exito");
+        cargarInventarioAdmin();
+      } catch (err) {
+        mostrarAlertaEnModal(alertaCajaInv, err.message, "error");
+      }
+    };
+
+    const formNuevoProductoAdmin = document.getElementById("formNuevoProductoAdmin");
+    if (formNuevoProductoAdmin) {
+      formNuevoProductoAdmin.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const nombre = document.getElementById("prodNombre").value.trim();
+        const categoria = document.getElementById("prodCategoria").value;
+        const precio = Number(document.getElementById("prodPrecio").value);
+        const stock = Number(document.getElementById("prodStock").value);
+
+        try {
+          const res = await fetch(API_INVENTARIO, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${token}`
+            },
+            body: JSON.stringify({ nombre, categoria, precio, stock })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.mensaje || "No se pudo agregar el producto");
+
+          mostrarAlertaEnModal(alertaCajaInv, data.mensaje, "exito");
+          formNuevoProductoAdmin.reset();
+          cargarInventarioAdmin();
+        } catch (err) {
+          mostrarAlertaEnModal(alertaCajaInv, err.message, "error");
+        }
+      });
+    }
+
+    async function cargarHistorialTurnosAdmin() {
+      const tbody = document.getElementById("tablaTurnosAdminBody");
+      if (!tbody) return;
+
+      try {
+        const res = await fetch(`${API_TURNOS}/historial`, {
+          headers: { "Authorization": `Bearer ${token}` }
+        });
+        const data = await res.json();
+        const turnos = data.turnos || [];
+
+        if (turnos.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:15px;">Aún no se han registrado turnos de caja.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = turnos.map(t => {
+          const fAp = t.fechaApertura ? new Date(t.fechaApertura).toLocaleString("es-CO", { dateStyle: "short", timeStyle: "short" }) : "—";
+          const fCi = t.fechaCierre ? new Date(t.fechaCierre).toLocaleString("es-CO", { dateStyle: "short", timeStyle: "short" }) : "En curso";
+          const esperado = (t.baseEfectivo || 0) + (t.totalEfectivoVentas || 0);
+
+          let estadoBadge = "";
+          if (t.estado === "abierto") {
+            estadoBadge = `<span class="badge-estado estado-activo">Turno Abierto</span>`;
+          } else {
+            const diff = t.diferenciaCaja || 0;
+            if (diff === 0) {
+              estadoBadge = `<span class="badge-estado estado-activo">Cuadre Exacto ($0)</span>`;
+            } else if (diff > 0) {
+              estadoBadge = `<span class="badge-estado" style="background:#e3f2fd; color:#1565c0;">Sobrante +$${diff.toLocaleString("es-CO")}</span>`;
+            } else {
+              estadoBadge = `<span class="badge-estado estado-inactivo">Faltante -$${Math.abs(diff).toLocaleString("es-CO")}</span>`;
+            }
+          }
+
+          return `
+            <tr>
+              <td><strong>${escapar(t.nombreRecepcionista || 'Recepcionista')}</strong></td>
+              <td><small>Inició: ${fAp}<br>Cerró: ${fCi}</small></td>
+              <td>$${Number(t.baseEfectivo || 0).toLocaleString("es-CO")}</td>
+              <td style="color:#2e7d32; font-weight:600;">$${Number(t.totalEfectivoVentas || 0).toLocaleString("es-CO")}</td>
+              <td style="color:#7b1fa2;">$${Number(t.totalNequiVentas || 0).toLocaleString("es-CO")}</td>
+              <td><strong>$${Number(esperado).toLocaleString("es-CO")}</strong></td>
+              <td>${t.efectivoEntregado !== null && t.efectivoEntregado !== undefined ? '$' + Number(t.efectivoEntregado).toLocaleString("es-CO") : '—'}</td>
+              <td>${estadoBadge}</td>
+            </tr>
+          `;
+        }).join("");
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="8" style="color:red; text-align:center;">Error al consultar turnos</td></tr>`;
+      }
+    }
+
+    if (btnAuditoriaCaja) {
+      btnAuditoriaCaja.addEventListener("click", () => {
+        modalCajaInventario.classList.remove("oculto");
+        cargarInventarioAdmin();
+        cargarHistorialTurnosAdmin();
+      });
+    }
+
+    if (btnCerrarModalCajaInv) {
+      btnCerrarModalCajaInv.addEventListener("click", () => {
+        modalCajaInventario.classList.add("oculto");
+      });
+    }
+
+    const btnRefrescarInvAdmin = document.getElementById("btnRefrescarInvAdmin");
+    if (btnRefrescarInvAdmin) btnRefrescarInvAdmin.addEventListener("click", cargarInventarioAdmin);
+
+    const btnRefrescarTurnosAdmin = document.getElementById("btnRefrescarTurnosAdmin");
+    if (btnRefrescarTurnosAdmin) btnRefrescarTurnosAdmin.addEventListener("click", cargarHistorialTurnosAdmin);
+  </script>
+</body>
+</html>

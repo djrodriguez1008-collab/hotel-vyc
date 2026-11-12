@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+
+<html lang="es">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
+
+<meta name="description"
+      content="Términos, condiciones y políticas del Hotel VYC de Pasto, Nariño.">
+
+<title>Normas | Hotel VYC</title>
+
+<style>
+
+    /* =========================================================
+       CONFIGURACIÓN GENERAL
+    ========================================================= */
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    html {
+        scroll-behavior: smooth;
+    }
+
+    body {
+        font-family: Arial, Helvetica, sans-serif;
+        background: #f1f1f1;
+        color: #222;
+        line-height: 1.6;
+    }
+
+    /* =========================================================
+       ENCABEZADO - HOTEL VYC
+       ========================================================= */
+
+    header {
+        width: 100%;
+        background: #080808;
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+        border-bottom: 3px solid #d8b52b;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, .25);
+    }
+
+    .navbar {
+        width: min(94%, 1350px);
+        min-height: 100px;
+        margin: auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 25px;
+    }
+
+    /* =========================================================
+       LOGO - TAMAÑO UNIFICADO
+       ========================================================= */
+
+    .logo {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-shrink: 0;
+        text-decoration: none;
+    }
+
+    .logo a {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        text-decoration: none;
+    }
+
+    .logo img {
+        display: block;
+        width: 72px !important;
+        height: 72px !important;
+        min-width: 72px;
+        min-height: 72px;
+        max-width: none !important;
+        max-height: none !important;
+        object-fit: contain;
+        border-radius: 50%;
+        border: 2px solid #d8b52b;
+        flex-shrink: 0;
+    }
+
+    .logo h1 {
+        color: #ffffff;
+        font-size: 28px;
+        line-height: 1.2;
+        letter-spacing: 1px;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .logo span {
+        color: #d8b52b;
+        font-size: 14px;
+        letter-spacing: 2px;
+        margin-top: 3px;
+        display: block;
+    }
+
+    /* =========================================================
+       MENÚ
+       ========================================================= */
+
+    .menu {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 17px;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        flex-wrap: wrap;
+    }
+
+    .menu li {
+        display: flex;
+        align-items: center;
+        list-style: none;
+    }
+
+    .menu li a {
+        color: #ffffff !important;
+        font-size: .9rem;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 10px 6px;
+        text-decoration: none;
+        transition: color .25s ease, transform .25s ease;
+    }
+
+    .menu li a:hover {
+        color: #d8b52b !important;
+    }
+
+    .menu li a.activo {
+        color: #d8b52b !important;
+        position: relative;
+    }
+
+    .menu li a.activo::after {
+        content: "";
+        position: absolute;
+        bottom: -6px;
+        left: 0;
+        width: 100%;
+        height: 3px;
+        background-color: #d8b52b;
+        border-radius: 2px;
+    }
+
+    /* =========================================================
+       CINTA GRIS OSCURO - EXACTAMENTE 250 PX
+    ========================================================= */
+
+    .hero {
+        width: 100%;
+        height: 250px;
+        min-height: 250px;
+        max-height: 250px;
+
+        background: #292929;
+        color: #ffffff;
+
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+
+        text-align: center;
+
+        padding: 25px 20px;
+
+        overflow: hidden;
+    }
+
+    .hero .hotel {
+        color: #d4af37;
+
+        font-size: 14px;
+        font-weight: bold;
+
+        letter-spacing: 5px;
+
+        margin-bottom: 8px;
+    }
+
+    .hero h1 {
+        color: #ffffff;
+
+        font-size: clamp(32px, 5vw, 48px);
+
+        line-height: 1.1;
+
+        margin: 0 0 12px;
+
+        font-weight: 700;
+    }
+
+    .hero p {
+        width: 100%;
+        max-width: 800px;
+
+        margin: 0 auto;
+
+        color: #dddddd;
+
+        line-height: 1.6;
+
+        font-size: 16px;
+    }
+
+    /* =========================================================
+       CONTENEDOR GENERAL
+    ========================================================= */
+
+    .contenedor {
+        width: 100%;
+        max-width: 1200px;
+
+        margin: auto;
+
+        padding: 45px 20px 80px;
+    }
+
+    /* =========================================================
+       TARJETA INTRODUCCIÓN
+    ========================================================= */
+
+    .introduccion {
+        background: #ffffff;
+
+        border-left: 5px solid #d4af37;
+        border-radius: 10px;
+
+        padding: 25px 30px;
+
+        margin-bottom: 30px;
+
+        box-shadow: 0 5px 18px rgba(0,0,0,0.08);
+    }
+
+    .introduccion h2 {
+        color: #292929;
+
+        font-size: 25px;
+
+        margin-bottom: 10px;
+    }
+
+    .introduccion p {
+        color: #555;
+
+        font-size: 16px;
+
+        line-height: 1.8;
+    }
+
+    /* =========================================================
+       DOCUMENTO
+    ========================================================= */
+
+    .documento {
+        background: #dcdcdc;
+
+        padding: 35px 20px;
+
+        border-radius: 8px;
+
+        box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+    }
+
+    .pagina-documento {
+        width: 100%;
+        max-width: 900px;
+
+        margin: 0 auto 30px;
+
+        background: #ffffff;
+
+        padding: 65px 70px;
+
+        min-height: 1100px;
+
+        box-shadow: 0 4px 18px rgba(0,0,0,0.15);
+
+        position: relative;
+    }
+
+    /* =========================================================
+       ENCABEZADO DEL DOCUMENTO
+    ========================================================= */
+
+    .documento-header {
+        text-align: center;
+
+        border-bottom: 2px solid #d4af37;
+
+        padding-bottom: 20px;
+
+        margin-bottom: 30px;
+    }
+
+    .documento-header h2 {
+        color: #222;
+
+        font-size: 26px;
+
+        margin-bottom: 8px;
+    }
+
+    .documento-header h3 {
+        color: #555;
+
+        font-size: 18px;
+
+        margin-bottom: 5px;
+    }
+
+    .documento-header p {
+        color: #666;
+
+        font-size: 14px;
+
+        margin: 3px 0;
+    }
+
+    /* =========================================================
+       CONTENIDO DEL DOCUMENTO
+    ========================================================= */
+
+    .documento-contenido h2 {
+        color: #222;
+
+        font-size: 20px;
+
+        margin-top: 28px;
+        margin-bottom: 10px;
+
+        border-left: 4px solid #d4af37;
+
+        padding-left: 10px;
+    }
+
+    .documento-contenido h3 {
+        color: #333;
+
+        font-size: 17px;
+
+        margin-top: 18px;
+        margin-bottom: 8px;
+    }
+
+    .documento-contenido p {
+        color: #333;
+
+        font-size: 15px;
+
+        line-height: 1.75;
+
+        margin-bottom: 12px;
+
+        text-align: justify;
+    }
+
+    .documento-contenido ul {
+        margin: 8px 0 15px 25px;
+    }
+
+    .documento-contenido li {
+        margin-bottom: 6px;
+
+        font-size: 15px;
+
+        line-height: 1.6;
+    }
+
+    /* =========================================================
+       DATOS DEL HOTEL
+    ========================================================= */
+
+    .datos-hotel {
+        background: #f7f1e3;
+
+        border: 1px solid #d4af37;
+
+        border-radius: 8px;
+
+        padding: 18px 20px;
+
+        margin: 20px 0 25px;
+    }
+
+    .datos-hotel p {
+        margin-bottom: 5px;
+    }
+
+    .datos-hotel strong {
+        color: #292929;
+    }
+
+    /* =========================================================
+       COMPROMISO FINAL
+    ========================================================= */
+
+    .compromiso {
+        margin-top: 35px;
+
+        padding: 25px;
+
+        background: #292929;
+
+        color: #ffffff;
+
+        border-radius: 8px;
+
+        border-top: 4px solid #d4af37;
+    }
+
+    .compromiso h2 {
+        color: #d4af37;
+
+        border: none;
+
+        padding: 0;
+
+        margin-top: 0;
+    }
+
+    .compromiso p {
+        color: #eeeeee;
+    }
+
+    /* =========================================================
+       BOTONES
+    ========================================================= */
+
+    .acciones {
+        display: flex;
+
+        justify-content: center;
+        align-items: center;
+
+        gap: 15px;
+
+        flex-wrap: wrap;
+
+        margin-top: 25px;
+    }
+
+    .btn {
+        display: inline-flex;
+
+        align-items: center;
+        justify-content: center;
+
+        gap: 8px;
+
+        padding: 13px 22px;
+
+        border-radius: 7px;
+
+        text-decoration: none;
+
+        font-size: 15px;
+        font-weight: bold;
+
+        transition: all 0.3s ease;
+    }
+
+    .btn-dorado {
+        background: #d4af37;
+        color: #ffffff;
+    }
+
+    .btn-dorado:hover {
+        background: #b8941f;
+
+        transform: translateY(-2px);
+    }
+
+    .btn-negro {
+        background: #292929;
+        color: #ffffff;
+    }
+
+    .btn-negro:hover {
+        background: #444444;
+
+        transform: translateY(-2px);
+    }
+
+    /* =========================================================
+       BOTÓN ARRIBA
+    ========================================================= */
+
+    .arriba {
+        position: fixed;
+
+        right: 25px;
+        bottom: 95px;
+
+        width: 45px;
+        height: 45px;
+
+        border-radius: 50%;
+
+        background: #292929;
+
+        color: #d4af37;
+
+        display: flex;
+
+        align-items: center;
+        justify-content: center;
+
+        text-decoration: none;
+
+        font-size: 22px;
+
+        z-index: 2000;
+
+        box-shadow: 0 4px 15px rgba(0,0,0,0.25);
+
+        transition: all 0.3s ease;
+    }
+
+    .arriba:hover {
+        background: #111111;
+
+        transform: translateY(-2px);
+    }
+
+    /* =========================================================
+       WHATSAPP
+    ========================================================= */
+
+    .whatsapp {
+        position: fixed;
+
+        right: 25px;
+        bottom: 25px;
+
+        width: 58px;
+        height: 58px;
+
+        border-radius: 50%;
+
+        background: #25d366;
+
+        color: #ffffff;
+
+        display: flex;
+
+        align-items: center;
+        justify-content: center;
+
+        text-decoration: none;
+
+        font-size: 25px;
+
+        box-shadow: 0 5px 20px rgba(0,0,0,0.25);
+
+        z-index: 2000;
+
+        transition: transform 0.3s ease;
+    }
+
+    .whatsapp:hover {
+        transform: scale(1.1);
+    }
+
+    /* =========================================================
+       TABLET
+    ========================================================= */
+
+    @media (max-width: 1050px) {
+
+        .navbar {
+            flex-direction: column;
+            gap: 10px;
+            padding: 15px 20px;
+        }
+
+        .logo {
+            justify-content: center;
+        }
+
+        .menu {
+            flex-wrap: wrap;
+
+            justify-content: center;
+        }
+
+        .pagina-documento {
+            padding: 50px 45px;
+        }
+    }
+
+    /* =========================================================
+       CELULAR
+    ========================================================= */
+
+    @media (max-width: 700px) {
+
+        header {
+            position: relative;
+        }
+
+        .navbar {
+            padding: 15px 10px;
+        }
+
+        .menu {
+            gap: 2px;
+        }
+
+        .menu a {
+            padding: 8px 9px;
+
+            font-size: 12px;
+        }
+
+        /* CINTA GRIS OSCURO EN CELULAR */
+
+        .hero {
+            height: 250px;
+            min-height: 250px;
+            max-height: 250px;
+
+            padding: 25px 15px;
+        }
+
+        .hero .hotel {
+            font-size: 13px;
+
+            letter-spacing: 4px;
+
+            margin-bottom: 8px;
+        }
+
+        .hero h1 {
+            font-size: 31px;
+
+            margin-bottom: 12px;
+        }
+
+        .hero p {
+            font-size: 14px;
+
+            line-height: 1.55;
+        }
+
+        .contenedor {
+            padding: 25px 10px 60px;
+        }
+
+        .introduccion {
+            padding: 20px;
+        }
+
+        .documento {
+            padding: 15px 8px;
+        }
+
+        .pagina-documento {
+            padding: 35px 22px;
+
+            min-height: auto;
+
+            margin-bottom: 20px;
+        }
+
+        .documento-header h2 {
+            font-size: 21px;
+        }
+
+        .documento-header h3 {
+            font-size: 16px;
+        }
+
+        .documento-contenido h2 {
+            font-size: 18px;
+        }
+
+        .documento-contenido p,
+        .documento-contenido li {
+            font-size: 14px;
+        }
+
+        .whatsapp {
+            right: 18px;
+
+            bottom: 18px;
+        }
+
+        .arriba {
+            right: 18px;
+
+            bottom: 88px;
+        }
+    }
+
+    /* =========================================================
+       CELULARES PEQUEÑOS
+    ========================================================= */
+
+    @media (max-width: 480px) {
+
+        .logo img {
+            width: 60px !important;
+            height: 60px !important;
+            min-width: 60px;
+            min-height: 60px;
+        }
+
+        .logo h1 {
+            font-size: 23px;
+        }
+
+        .menu a {
+            padding: 7px 6px;
+
+            font-size: 11px;
+        }
+
+        .hero {
+            height: 250px;
+            min-height: 250px;
+            max-height: 250px;
+
+            padding: 20px 12px;
+        }
+
+        .hero .hotel {
+            font-size: 12px;
+
+            letter-spacing: 3px;
+        }
+
+        .hero h1 {
+            font-size: 28px;
+        }
+
+        .hero p {
+            font-size: 13px;
+
+            line-height: 1.5;
+        }
+
+        .introduccion h2 {
+            font-size: 22px;
+        }
+
+        .documento-header h2 {
+            font-size: 20px;
+        }
+
+        .documento-header h3 {
+            font-size: 15px;
+        }
+
+        .pagina-documento {
+            padding: 30px 18px;
+        }
+    }
+
+</style>
+
+    <!-- FONT AWESOME -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+
+<body id="inicio">
+
+<!-- =========================================================
+     CINTA NEGRA PRINCIPAL
+========================================================== -->
+
+    <header>
+
+        <nav
+            class="navbar"
+            aria-label="Navegación principal"
+        >
+
+            <!-- LOGO -->
+
+            <div class="logo">
+
+                <a
+                    href="index.html"
+                    aria-label="Ir al inicio del Hotel VYC"
+                >
+
+                    <img
+                        src="img/logo.jpg"
+                        alt="Logotipo del Hotel VYC"
+                    >
+
+                </a>
+
+
+                <div>
+
+                    <h1>
+                        HOTEL VYC
+                    </h1>
+
+                    <span>
+                        Pasto - Nariño
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- MENÚ -->
+
+            <ul class="menu">
+
+                <li>
+
+                    <a href="index.html">
+
+                        <i class="fa-solid fa-house"></i>
+
+                        Inicio
+
+                    </a>
+
+                </li>
+
+
+                <li>
+
+                    <a href="habitaciones.html">
+
+                        <i class="fa-solid fa-bed"></i>
+
+                        Habitaciones
+
+                    </a>
+
+                </li>
+
+
+                <li>
+
+                    <a href="servicios.html">
+
+                        <i class="fa-solid fa-concierge-bell"></i>
+
+                        Servicios
+
+                    </a>
+
+                </li>
+
+
+                <li>
+
+                    <a href="reservas.html">
+
+                        <i class="fa-solid fa-calendar-check"></i>
+
+                        Reservas
+
+                    </a>
+
+                </li>
+
+
+                <li>
+
+                    <a
+                        href="normas.html"
+                        class="activo"
+                        aria-current="page"
+                    >
+
+                        <i class="fa-solid fa-file-circle-check"></i>
+
+                        Normas
+
+                    </a>
+
+                </li>
+
+
+                <li>
+
+                    <a href="contacto.html">
+
+                        <i class="fa-solid fa-location-dot"></i>
+
+                        Contacto
+
+                    </a>
+
+                </li>
+
+            </ul>
+
+        </nav>
+
+    </header>
+
+<!-- =========================================================
+     CINTA GRIS OSCURO - 250 PX
+========================================================== -->
+
+<section class="hero">
+
+    <div class="hotel">
+        HOTEL VYC
+    </div>
+
+    <h1>
+        Normas del Hotel
+    </h1>
+
+    <p>
+        Conoce los términos, condiciones y políticas
+        establecidas para garantizar una estadía cómoda,
+        segura y agradable para todos nuestros huéspedes.
+    </p>
+
+</section>
+
+<!-- =====================================================
+     DOCUMENTO
+====================================================== -->
+
+<section class="documento">
+
+    <article class="pagina-documento">
+
+        <div class="documento-header">
+
+            <h2>
+                HOTEL VYC
+            </h2>
+
+            <h3>
+                TÉRMINOS, CONDICIONES Y POLÍTICAS
+                DEL SERVICIO DE ALOJAMIENTO
+            </h3>
+
+            <p>
+                Hotel VYC – Términos, Condiciones y Políticas | 2026
+            </p>
+
+            <p>
+                Pasto, Nariño – Colombia
+            </p>
+
+        </div>
+
+        <div class="datos-hotel">
+
+            <p>
+                <strong>Dirección:</strong>
+                Frente al Parque de San Miguel,
+                Cl. 10 #14-89, Pasto, Nariño, Colombia.
+            </p>
+
+            <p>
+                <strong>Teléfonos:</strong>
+                322 614 1304 – 314 658 4835
+            </p>
+
+            <p>
+                <strong>Check-in:</strong>
+                3:00 p. m.
+            </p>
+
+            <p>
+                <strong>Check-out:</strong>
+                1:00 p. m. del día siguiente
+            </p>
+
+        </div>
+
+        <div class="documento-contenido">
+
+            <h2>1. OBJETO</h2>
+
+            <p>
+                El presente documento establece los términos,
+                condiciones y normas que regulan la prestación
+                de los servicios de alojamiento ofrecidos por
+                HOTEL VYC, así como los derechos y obligaciones
+                de los huéspedes durante su estadía.
+            </p>
+
+            <p>
+                Estas condiciones tienen como finalidad garantizar
+                una experiencia cómoda, segura y agradable para
+                los huéspedes, así como promover el cuidado de
+                las instalaciones y la convivencia entre las
+                personas que utilizan los servicios del hotel.
+            </p>
+
+            <p>
+                Al realizar una reserva, registrarse o utilizar
+                las instalaciones del Hotel VYC, el huésped acepta
+                las condiciones establecidas en este documento,
+                sin perjuicio de los derechos que le correspondan
+                de acuerdo con la legislación colombiana.
+            </p>
+
+            <h2>2. SERVICIO DE ALOJAMIENTO</h2>
+
+            <p>
+                El Hotel VYC ofrece habitaciones confortables
+                destinadas al alojamiento y descanso de sus
+                huéspedes.
+            </p>
+
+            <p>
+                Las habitaciones pueden contar con diferentes
+                configuraciones de camas y capacidades, de acuerdo
+                con la categoría seleccionada y la disponibilidad
+                del establecimiento.
+            </p>
+
+            <p>
+                Entre las características y servicios disponibles
+                se encuentran:
+            </p>
+
+            <ul>
+                <li>Habitaciones confortables.</li>
+                <li>Camas sencillas y dobles.</li>
+                <li>Baño privado.</li>
+                <li>Ducha con agua caliente.</li>
+                <li>Televisión.</li>
+                <li>Wi-Fi.</li>
+                <li>Parqueadero.</li>
+                <li>Servicio de taxi.</li>
+                <li>Venta de mecato.</li>
+                <li>Venta de gaseosas.</li>
+            </ul>
+
+            <h2>3. RESERVAS</h2>
+
+            <p>
+                Las reservas podrán realizarse mediante los
+                canales habilitados por el Hotel VYC, incluyendo
+                el sitio web, WhatsApp, llamada telefónica,
+                atención directa en el establecimiento u otros
+                canales autorizados.
+            </p>
+
+            <p>
+                Para realizar una reserva se podrá solicitar
+                nombre completo, documento de identificación,
+                teléfono, correo electrónico, fechas de llegada
+                y salida, número de huéspedes, tipo de habitación
+                e información adicional necesaria.
+            </p>
+
+            <p>
+                La solicitud de reserva estará sujeta a la
+                disponibilidad del hotel.
+            </p>
+
+            <h2>4. CONFIRMACIÓN DE LA RESERVA</h2>
+
+            <p>
+                La solicitud realizada por el huésped deberá ser
+                verificada por el Hotel VYC antes de considerarse
+                una reserva confirmada. La confirmación podrá
+                realizarse mediante WhatsApp, llamada telefónica,
+                correo electrónico u otro medio de comunicación
+                suministrado por el huésped.
+            </p>
+
+            <p>
+                El huésped deberá verificar que los datos de su
+                reserva sean correctos, especialmente las fechas,
+                número de personas y tipo de habitación.
+            </p>
+
+            <h2>5. HORARIOS DE INGRESO Y SALIDA</h2>
+
+            <h3>CHECK-IN – INGRESO</h3>
+
+            <p>
+                El horario establecido para el ingreso al Hotel
+                VYC es a partir de las 3:00 p. m.
+            </p>
+
+            <h3>CHECK-OUT – SALIDA</h3>
+
+            <p>
+                El horario establecido para la salida es hasta
+                la 1:00 p. m. del día siguiente.
+            </p>
+
+            <h2>6. TARIFAS</h2>
+
+            <p>
+                Las tarifas del Hotel VYC dependen del tipo de
+                habitación, capacidad, temporada y disponibilidad.
+            </p>
+
+            <p>
+                Las tarifas de referencia se encuentran
+                aproximadamente entre $60.000 y $120.000 por noche.
+                El valor final será informado al huésped antes de
+                confirmar la reserva.
+            </p>
+
+            <h2>7. FORMAS Y CONDICIONES DE PAGO</h2>
+
+            <p>
+                El huésped deberá realizar el pago correspondiente
+                al servicio contratado de acuerdo con las
+                condiciones informadas por el Hotel VYC.
+            </p>
+
+            <h2>8. CANCELACIONES Y MODIFICACIONES</h2>
+
+            <p>
+                Las cancelaciones o modificaciones de las reservas
+                deberán comunicarse al Hotel VYC con la mayor
+                anticipación posible.
+            </p>
+
+            <h2>9. OBLIGACIONES DEL HOTEL VYC</h2>
+
+            <ul>
+                <li>Brindar el servicio de alojamiento contratado.</li>
+                <li>Entregar las habitaciones en condiciones adecuadas.</li>
+                <li>Mantener las habitaciones en condiciones apropiadas de limpieza.</li>
+                <li>Brindar atención a los huéspedes.</li>
+                <li>Informar las condiciones de los servicios.</li>
+                <li>Procurar un ambiente seguro y agradable.</li>
+            </ul>
+
+            <h2>10. OBLIGACIONES DEL HUÉSPED</h2>
+
+            <ul>
+                <li>Proporcionar información verdadera al realizar la reserva.</li>
+                <li>Presentar los documentos requeridos para el registro.</li>
+                <li>Respetar las normas del establecimiento.</li>
+                <li>Mantener un comportamiento adecuado.</li>
+                <li>Respetar el descanso de los demás huéspedes.</li>
+                <li>Cuidar las habitaciones e instalaciones.</li>
+                <li>Utilizar adecuadamente los servicios.</li>
+            </ul>
+
+            <h2>11. NORMAS DE CONVIVENCIA</h2>
+
+            <p>
+                El Hotel VYC busca mantener un ambiente tranquilo
+                y agradable. Los huéspedes deberán evitar ruidos
+                excesivos, música a alto volumen, conductas que
+                perturben el descanso, daños a las instalaciones
+                y comportamientos agresivos o irrespetuosos.
+            </p>
+
+            <h2>12. POLÍTICA DE MASCOTAS</h2>
+
+            <p>
+                El Hotel VYC permite el alojamiento de mascotas.
+            </p>
+
+            <p>
+                Los huéspedes que ingresen con animales de compañía
+                deberán garantizar su adecuado cuidado y supervisión
+                durante toda la estadía.
+            </p>
+
+            <h2>13. CUIDADO DE LAS HABITACIONES</h2>
+
+            <p>
+                Las habitaciones y los elementos que hacen parte
+                de ellas deberán ser utilizados adecuadamente.
+            </p>
+
+            <h2>14. OBJETOS PERSONALES</h2>
+
+            <p>
+                El huésped es responsable del cuidado de sus
+                objetos personales.
+            </p>
+
+            <h2>15. PARQUEADERO</h2>
+
+            <p>
+                El Hotel VYC dispone de servicio de parqueadero
+                para sus huéspedes, sujeto a disponibilidad.
+            </p>
+
+            <h2>16. SERVICIO DE WI-FI</h2>
+
+            <p>
+                El Hotel VYC ofrece servicio de Wi-Fi para sus
+                huéspedes.
+            </p>
+
+            <h2>17. SERVICIO DE TAXI</h2>
+
+            <p>
+                El Hotel VYC puede facilitar a sus huéspedes
+                el acceso al servicio de taxi dentro de la ciudad
+                de Pasto y hacia el aeropuerto.
+            </p>
+
+            <h2>18. VENTA DE PRODUCTOS</h2>
+
+            <p>
+                El Hotel VYC dispone de productos para facilitar
+                la estadía de sus huéspedes, incluyendo mecato,
+                gaseosas y otros productos disponibles en el
+                establecimiento.
+            </p>
+
+            <h2>19. BAÑO PRIVADO Y AGUA CALIENTE</h2>
+
+            <p>
+                Las habitaciones del Hotel VYC disponen de baño
+                privado y ducha con agua caliente.
+            </p>
+
+            <h2>20. TELEVISIÓN</h2>
+
+            <p>
+                Las habitaciones que dispongan de televisión
+                podrán utilizar este servicio durante la estadía.
+            </p>
+
+            <h2>21. MENORES DE EDAD</h2>
+
+            <p>
+                El Hotel VYC reconoce la importancia de proteger
+                los derechos de niños, niñas y adolescentes.
+            </p>
+
+            <h2>22. ESPACIOS LIBRES DE HUMO</h2>
+
+            <p>
+                Los huéspedes deberán respetar las áreas en las
+                que se encuentre restringido fumar.
+            </p>
+
+            <h2>23. SEGURIDAD</h2>
+
+            <p>
+                El Hotel VYC trabaja para proporcionar un ambiente
+                seguro a sus huéspedes.
+            </p>
+
+            <h2>24. OBJETOS OLVIDADOS</h2>
+
+            <p>
+                En caso de que un huésped olvide algún objeto
+                en las instalaciones del hotel, deberá comunicarse
+                con el Hotel VYC.
+            </p>
+
+            <h2>25. PROTECCIÓN DE DATOS PERSONALES</h2>
+
+            <p>
+                Los datos personales proporcionados por los
+                huéspedes podrán ser utilizados para gestionar
+                reservas, confirmar alojamientos, comunicarse
+                con el huésped, prestar los servicios contratados
+                y atender solicitudes o cumplir obligaciones
+                legales.
+            </p>
+
+            <h2>26. INCUMPLIMIENTO DE LAS NORMAS</h2>
+
+            <p>
+                El incumplimiento de las condiciones y normas del
+                Hotel VYC podrá dar lugar a las medidas
+                correspondientes de acuerdo con la gravedad de
+                la situación, las condiciones del servicio y la
+                legislación aplicable.
+            </p>
+
+            <h2>27. MODIFICACIÓN DE LOS TÉRMINOS</h2>
+
+            <p>
+                El Hotel VYC podrá actualizar estos términos y
+                condiciones cuando existan cambios en sus servicios,
+                funcionamiento o disposiciones legales aplicables.
+            </p>
+
+            <h2>28. ACEPTACIÓN DE LOS TÉRMINOS</h2>
+
+            <p>
+                Al realizar una reserva, registrarse en el hotel
+                o utilizar sus servicios, el huésped declara conocer
+                y aceptar los presentes términos, condiciones y
+                normas.
+            </p>
+
+            <h2>29. INFORMACIÓN DE CONTACTO</h2>
+
+            <div class="datos-hotel">
+
+                <p>
+                    <strong>HOTEL VYC</strong>
+                </p>
+
+                <p>
+                    <strong>Dirección:</strong>
+                    Frente al Parque de San Miguel,
+                    Cl. 10 #14-89, Pasto, Nariño, Colombia.
+                </p>
+
+                <p>
+                    <strong>Teléfonos:</strong>
+                    322 614 1304 – 314 658 4835.
+                </p>
+
+                <p>
+                    <strong>Check-in:</strong>
+                    3:00 p. m.
+                </p>
+
+                <p>
+                    <strong>Check-out:</strong>
+                    1:00 p. m. del día siguiente.
+                </p>
+
+            </div>
+
+            <div class="compromiso">
+
+                <h2>
+                    COMPROMISO DEL HOTEL VYC
+                </h2>
+
+                <p>
+                    En Hotel VYC trabajamos para ofrecer a
+                    nuestros huéspedes un espacio confortable,
+                    tranquilo y seguro durante su visita a la
+                    ciudad de Pasto. Nuestro compromiso es brindar
+                    buena atención, habitaciones confortables,
+                    servicios adecuados y una experiencia agradable,
+                    procurando siempre el respeto entre huéspedes,
+                    visitantes y personal del establecimiento.
+                </p>
+
+                <p>
+                    <strong>HOTEL VYC</strong>
+                </p>
+
+                <p>
+                    Pasto – Nariño – Colombia
+                </p>
+
+                <p>
+                    Última actualización: 2026
+                </p>
+
+            </div>
+
+        </div>
+
+    </article>
+
+    <!-- =====================================================
+     BOTÓN FLOTANTE WHATSAPP - HOTEL VYC
+     ===================================================== -->
+
+<style>
+
+    .whatsapp-vyc {
+        position: fixed;
+
+        right: 22px;
+        bottom: 22px;
+
+        width: 70px;
+        height: 70px;
+
+        background: #25D366;
+
+        border-radius: 50%;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        text-decoration: none;
+
+        box-shadow:
+            0 5px 15px rgba(0, 0, 0, 0.35);
+
+        z-index: 99999;
+
+        transition:
+            transform 0.25s ease,
+            box-shadow 0.25s ease;
+    }
+
+
+    /* EFECTO AL PASAR EL MOUSE */
+
+    .whatsapp-vyc:hover {
+        transform: scale(1.10);
+
+        box-shadow:
+            0 7px 20px rgba(0, 0, 0, 0.45);
+    }
+
+
+    /* ÍCONO WHATSAPP */
+
+    .whatsapp-vyc svg {
+        width: 44px;
+        height: 44px;
+    }
+
+
+    /* =====================================================
+       CELULARES
+       ===================================================== */
+
+    @media (max-width: 768px) {
+
+        .whatsapp-vyc {
+            width: 60px;
+            height: 60px;
+
+            right: 15px;
+            bottom: 15px;
+        }
+
+        .whatsapp-vyc svg {
+            width: 38px;
+            height: 38px;
+        }
+
+    }
+
+</style>
+
+
+<!-- =====================================================
+     BOTÓN WHATSAPP
+     ===================================================== -->
+
+<a
+    class="whatsapp-vyc"
+
+    href="https://wa.me/573226141304?text=%C2%A1Hola!%20%F0%9F%91%8B%20Te%20est%C3%A1s%20comunicando%20con%20el%20Hotel%20VYC.%20Ser%C3%A1%20un%20gusto%20atenderte%20y%20ayudarte%20con%20la%20informaci%C3%B3n%20sobre%20nuestras%20habitaciones%2C%20servicios%20y%20reservas.%20%C2%A1Bienvenido%20al%20Hotel%20VYC!%20%F0%9F%8F%A8"
+
+    target="_blank"
+
+    rel="noopener noreferrer"
+
+    aria-label="Contactar Hotel VYC por WhatsApp"
+
+    title="Escríbenos por WhatsApp"
+>
+
+    <!-- ÍCONO REAL DE WHATSAPP -->
+
+    <svg
+        viewBox="0 0 24 24"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+    >
+
+        <path
+            fill="#ffffff"
+            d="M20.52 3.48A11.82 11.82 0 0 0 12.08 0C5.55 0 .24 5.31.24 11.84c0 2.09.55 4.13 1.59 5.93L.14 24l6.37-1.67a11.84 11.84 0 0 0 5.57 1.42h.01c6.53 0 11.84-5.31 11.84-11.84 0-3.17-1.23-6.15-3.41-8.43ZM12.09 21.7h-.01a9.83 9.83 0 0 1-5.01-1.37l-.36-.21-3.78.99 1.01-3.68-.23-.38a9.83 9.83 0 0 1-1.5-5.21C2.21 6.42 6.63 2 12.09 2c2.65 0 5.14 1.03 7.01 2.91a9.84 9.84 0 0 1 2.9 7.01c0 5.46-4.44 9.78-9.91 9.78Zm5.4-7.34c-.3-.15-1.77-.87-2.05-.97-.28-.1-.48-.15-.68.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.27-.47-2.42-1.49-.9-.8-1.5-1.78-1.68-2.08-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.2-.5.1-.2.05-.37-.02-.52-.07-.15-.68-1.64-.94-2.25-.25-.6-.5-.52-.68-.53h-.58c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.49s1.07 2.89 1.22 3.09c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.08 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35Z"
+        />
+
+    </svg>
+
+</a>
+<!-- PIE DE PÁGINA DEL HOTEL -->
+<footer class="pie-pagina-vyc" style="background: #111111; color: #a0a0a0; text-align: center; padding: 25px 15px; font-size: 13px; border-top: 3px solid #e7b91b;">
+    <div style="max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 8px;">
+        <p style="margin: 0; color: #ffffff; font-weight: bold; font-size: 14px;">
+            <span style="color: #e7b91b;">HOTEL VYC</span> · Pasto, Nariño
+        </p>
+        <p style="margin: 0; font-size: 12px; color: #888888;">
+            Atención 24 Horas · Comodidad, Seguridad y Calidez en tu Estancia
+        </p>
+    </div>
+</footer>

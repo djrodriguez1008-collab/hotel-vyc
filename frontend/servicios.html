@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta
+        name="description"
+        content="Conoce los servicios del Hotel VYC en Pasto, Nariño. Comodidad, atención y espacios pensados para nuestros huéspedes."
+    >
+
+    <meta
+        name="keywords"
+        content="Hotel VYC, servicios hotel, hotel en Pasto, alojamiento Pasto, parqueadero, recepción"
+    >
+
+    <meta name="author" content="Hotel VYC">
+
+    <title>Servicios | Hotel VYC - Pasto, Nariño</title>
+
+
+    <!-- =====================================================
+         FONT AWESOME
+    ====================================================== -->
+
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    >
+
+
+    <!-- =====================================================
+         CSS DEL PROYECTO
+    ====================================================== -->
+
+    <link rel="stylesheet" href="css/estilo.css">
+
+    <link rel="stylesheet" href="css/responsive.css">
+
+
+    <!-- =====================================================
+         ESTILOS PROPIOS DE SERVICIOS
+    ====================================================== -->
+
+    <style>
+
+        /* =====================================================
+           VARIABLES
+        ====================================================== */
+
+        :root {
+
+            --dorado: #d4af37;
+            --dorado-hover: #b8941f;
+
+            --oscuro: #292929;
+            --oscuro-2: #1f1f1f;
+
+            --crema: #f8f3e7;
+
+            --blanco: #ffffff;
+
+            --gris: #666666;
+
+            --borde: #ded8ca;
+
+            --sombra:
+                0 10px 30px rgba(0, 0, 0, 0.08);
+        }
+
+
+        /* =====================================================
+           CINTA GRIS OSCURO - 250 PX
+        ====================================================== */
+
+        .banner-pagina {
+
+            width: 100%;
+
+            height: 250px;
+
+            min-height: 250px;
+
+            background: #292929;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            text-align: center;
+
+            padding: 30px 20px;
+
+            box-sizing: border-box;
+
+            overflow: hidden;
+        }
+
+
+        .banner-pagina-contenido {
+
+            width: 100%;
+
+            max-width: 1000px;
+
+            margin: 0 auto;
+        }
+
+
+        .banner-pagina .nombre-hotel {
+
+            display: block;
+
+            color: var(--dorado);
+
+            font-size: 16px;
+
+            font-weight: 700;
+
+            letter-spacing: 4px;
+
+            text-transform: uppercase;
+
+            margin-bottom: 10px;
+        }
+
+
+        .banner-pagina h1 {
+
+            margin: 0 0 12px;
+
+            color: var(--blanco);
+
+            font-size: 42px;
+
+            line-height: 1.1;
+
+            font-weight: 700;
+        }
+
+
+        .banner-pagina p {
+
+            max-width: 780px;
+
+            margin: 0 auto;
+
+            color: #eeeeee;
+
+            font-size: 16px;
+
+            line-height: 1.6;
+        }
+
+
+        /* =====================================================
+           SECCIÓN INTRODUCCIÓN
+        ====================================================== */
+
+        .servicios-seccion {
+
+            background: var(--crema);
+
+            padding: 75px 20px;
+        }
+
+
+        .servicios-contenedor {
+
+            width: 100%;
+
+            max-width: 1200px;
+
+            margin: 0 auto;
+        }
+
+
+        .servicios-titulo {
+
+            text-align: center;
+
+            margin-bottom: 50px;
+        }
+
+
+        .servicios-etiqueta {
+
+            display: block;
+
+            color: var(--dorado);
+
+            font-size: 15px;
+
+            font-weight: 700;
+
+            letter-spacing: 3px;
+
+            text-transform: uppercase;
+
+            margin-bottom: 10px;
+        }
+
+
+        .servicios-titulo h2 {
+
+            margin: 0 0 18px;
+
+            color: #191919;
+
+            font-size: clamp(32px, 5vw, 45px);
+
+            line-height: 1.2;
+        }
+
+
+        .servicios-linea {
+
+            width: 80px;
+
+            height: 4px;
+
+            background: var(--dorado);
+
+            margin: 0 auto 20px;
+        }
+
+
+        .servicios-titulo p {
+
+            max-width: 780px;
+
+            margin: 0 auto;
+
+            color: var(--gris);
+
+            font-size: 17px;
+
+            line-height: 1.7;
+        }
+
+
+        /* =====================================================
+           TARJETAS DE SERVICIOS
+        ====================================================== */
+
+        .contenedor-servicios {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(3, 1fr);
+
+            gap: 28px;
+        }
+
+
+        .servicio {
+
+            background: var(--blanco);
+
+            border: 1px solid var(--borde);
+
+            border-radius: 16px;
+
+            overflow: hidden;
+
+            box-shadow: var(--sombra);
+
+            transition:
+                transform 0.25s ease,
+                box-shadow 0.25s ease;
+        }
+
+
+        .servicio:hover {
+
+            transform: translateY(-6px);
+
+            box-shadow:
+                0 15px 35px rgba(0, 0, 0, 0.12);
+        }
+
+
+        /* =====================================================
+           IMÁGENES
+        ====================================================== */
+
+        .servicio img {
+
+            width: 100%;
+
+            height: 220px;
+
+            object-fit: cover;
+
+            display: block;
+        }
+
+
+        /* =====================================================
+           CONTENIDO TARJETA
+        ====================================================== */
+
+        .servicio-contenido {
+
+            padding: 25px;
+        }
+
+
+        .servicio-icono {
+
+            width: 50px;
+
+            height: 50px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            background: var(--dorado);
+
+            color: var(--blanco);
+
+            border-radius: 50%;
+
+            font-size: 21px;
+
+            margin-bottom: 17px;
+        }
+
+
+        .servicio h3 {
+
+            margin: 0 0 12px;
+
+            color: #202020;
+
+            font-size: 23px;
+        }
+
+
+        .servicio p {
+
+            margin: 0;
+
+            color: var(--gris);
+
+            font-size: 15px;
+
+            line-height: 1.7;
+        }
+
+
+        /* =====================================================
+           SECCIÓN INFORMACIÓN
+        ====================================================== */
+
+        .informacion-servicios {
+
+            background: var(--blanco);
+
+            padding: 75px 20px;
+        }
+
+
+        .informacion-contenedor {
+
+            width: 100%;
+
+            max-width: 1100px;
+
+            margin: 0 auto;
+
+            display: grid;
+
+            grid-template-columns:
+                1fr 1fr;
+
+            gap: 35px;
+
+            align-items: center;
+        }
+
+
+        .informacion-texto h2 {
+
+            margin: 0 0 18px;
+
+            color: #191919;
+
+            font-size: 34px;
+        }
+
+
+        .informacion-texto h2 span {
+
+            color: var(--dorado);
+        }
+
+
+        .informacion-texto p {
+
+            color: var(--gris);
+
+            font-size: 16px;
+
+            line-height: 1.8;
+
+            margin-bottom: 18px;
+        }
+
+
+        .lista-beneficios {
+
+            list-style: none;
+
+            padding: 0;
+
+            margin: 20px 0 0;
+        }
+
+
+        .lista-beneficios li {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 12px;
+
+            margin-bottom: 14px;
+
+            color: #444;
+
+            font-size: 15px;
+        }
+
+
+        .lista-beneficios i {
+
+            color: var(--dorado);
+
+            font-size: 17px;
+        }
+
+
+        /* =====================================================
+           TARJETA DESTACADA
+        ====================================================== */
+
+        .servicio-destacado {
+
+            background: var(--oscuro);
+
+            color: var(--blanco);
+
+            border-radius: 18px;
+
+            padding: 40px;
+
+            box-shadow: var(--sombra);
+        }
+
+
+        .servicio-destacado i {
+
+            color: var(--dorado);
+
+            font-size: 42px;
+
+            margin-bottom: 20px;
+        }
+
+
+        .servicio-destacado h3 {
+
+            margin: 0 0 15px;
+
+            font-size: 27px;
+
+            color: var(--blanco);
+        }
+
+
+        .servicio-destacado p {
+
+            margin: 0;
+
+            color: #eeeeee;
+
+            font-size: 16px;
+
+            line-height: 1.7;
+        }
+
+
+        /* =====================================================
+           LLAMADO A RESERVAR
+        ====================================================== */
+
+        .llamada-servicios {
+
+            background: var(--oscuro-2);
+
+            padding: 65px 20px;
+
+            text-align: center;
+        }
+
+
+        .llamada-servicios h2 {
+
+            margin: 0 0 15px;
+
+            color: var(--blanco);
+
+            font-size: 35px;
+        }
+
+
+        .llamada-servicios p {
+
+            max-width: 700px;
+
+            margin: 0 auto 25px;
+
+            color: #dddddd;
+
+            font-size: 16px;
+
+            line-height: 1.7;
+        }
+
+
+        .boton-servicios {
+
+            display: inline-flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            gap: 10px;
+
+            padding: 14px 28px;
+
+            background: var(--dorado);
+
+            color: var(--blanco);
+
+            text-decoration: none;
+
+            border-radius: 8px;
+
+            font-weight: 700;
+
+            font-size: 16px;
+
+            transition:
+                background 0.25s ease,
+                transform 0.25s ease;
+        }
+
+
+        .boton-servicios:hover {
+
+            background: var(--dorado-hover);
+
+            transform: translateY(-2px);
+        }
+
+
+        /* =====================================================
+           WHATSAPP FLOTANTE
+        ====================================================== */
+
+        .whatsapp-flotante {
+
+            position: fixed;
+
+            right: 25px;
+
+            bottom: 25px;
+
+            width: 58px;
+
+            height: 58px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            background: #25D366;
+
+            color: #ffffff;
+
+            border-radius: 50%;
+
+            text-decoration: none;
+
+            font-size: 29px;
+
+            box-shadow:
+                0 6px 20px rgba(0, 0, 0, 0.25);
+
+            z-index: 999;
+
+            transition:
+                transform 0.25s ease;
+        }
+
+
+        .whatsapp-flotante:hover {
+
+            transform: scale(1.08);
+        }
+
+
+        /* =====================================================
+           RESPONSIVE
+        ====================================================== */
+
+        @media (max-width: 900px) {
+
+            .contenedor-servicios {
+
+                grid-template-columns: 1fr 1fr;
+            }
+
+
+            .informacion-contenedor {
+
+                grid-template-columns: 1fr;
+            }
+        }
+
+
+        @media (max-width: 700px) {
+
+            .banner-pagina {
+
+                height: 250px;
+
+                min-height: 250px;
+
+                padding: 25px 18px;
+            }
+
+
+            .banner-pagina .nombre-hotel {
+
+                font-size: 14px;
+
+                letter-spacing: 3px;
+            }
+
+
+            .banner-pagina h1 {
+
+                font-size: 34px;
+            }
+
+
+            .banner-pagina p {
+
+                font-size: 15px;
+
+                line-height: 1.5;
+            }
+
+
+            .contenedor-servicios {
+
+                grid-template-columns: 1fr;
+            }
+
+
+            .servicios-seccion,
+            .informacion-servicios {
+
+                padding: 60px 18px;
+            }
+
+
+            .servicio-destacado {
+
+                padding: 30px;
+            }
+        }
+
+
+        @media (max-width: 480px) {
+
+            .banner-pagina {
+
+                height: 250px;
+
+                min-height: 250px;
+
+                padding: 20px 15px;
+            }
+
+
+            .banner-pagina .nombre-hotel {
+
+                font-size: 13px;
+
+                letter-spacing: 2px;
+            }
+
+
+            .banner-pagina h1 {
+
+                font-size: 29px;
+
+                margin-bottom: 10px;
+            }
+
+
+            .banner-pagina p {
+
+                font-size: 14px;
+
+                line-height: 1.45;
+            }
+
+
+            .servicio img {
+
+                height: 200px;
+            }
+
+
+            .servicio-contenido {
+
+                padding: 22px;
+            }
+
+
+            .informacion-texto h2 {
+
+                font-size: 29px;
+            }
+
+
+            .llamada-servicios {
+
+                padding: 55px 18px;
+            }
+
+
+            .llamada-servicios h2 {
+
+                font-size: 29px;
+            }
+
+
+            .whatsapp-flotante {
+
+                right: 18px;
+
+                bottom: 18px;
+            }
+
+
+            .volver-arriba {
+
+                right: 18px;
+
+                bottom: 88px;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body id="inicio">
+
+
+    <!-- =====================================================
+         ENCABEZADO
+    ====================================================== -->
+
+    <header>
+
+        <nav
+            class="navbar"
+            aria-label="Navegación principal"
+        >
+
+            <!-- LOGO -->
+
+            <div class="logo">
+
+                <a
+                    href="index.html"
+                    aria-label="Ir al inicio del Hotel VYC"
+                >
+
+                    <img
+                        src="img/logo.jpg"
+                        alt="Logotipo del Hotel VYC"
+                    >
+
+                </a>
+
+
+                <div>
+
+                    <h1>
+                        HOTEL VYC
+                    </h1>
+
+                    <span>
+                        Pasto - Nariño
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- MENÚ -->
+
+            <ul class="menu">
+
+                <li>
+
+                    <a href="index.html">
+
+                        <i class="fa-solid fa-house"></i>
+
+                        Inicio
+
+                    </a>
+
+                </li>
+
+
+                <li>
+
+                    <a href="habitaciones.html">
+
+                        <i class="fa-solid fa-bed"></i>
+
+                        Habitaciones
+
+                    </a>
+
+                </li>
+
+
+                <li>
+
+                    <a
+                        href="servicios.html"
+                        class="activo"
+                        aria-current="page"
+                    >
+
+                        <i class="fa-solid fa-concierge-bell"></i>
+
+                        Servicios
+
+                    </a>
+
+                </li>
+
+
+                <li>
+
+                    <a href="reservas.html">
+
+                        <i class="fa-solid fa-calendar-check"></i>
+
+                        Reservas
+
+                    </a>
+
+                </li>
+
+
+                <li>
+
+                    <a href="normas.html">
+
+                        <i class="fa-solid fa-file-lines"></i>
+
+                        Normas
+
+                    </a>
+
+                </li>
+
+
+                <li>
+
+                    <a href="contacto.html">
+
+                        <i class="fa-solid fa-location-dot"></i>
+
+                        Contacto
+
+                    </a>
+
+                </li>
+
+            </ul>
+
+        </nav>
+
+    </header>
+
+
+    <!-- =====================================================
+         CINTA GRIS OSCURO - 250 PX
+    ====================================================== -->
+
+    <section
+        class="banner-pagina"
+        aria-labelledby="titulo-banner-servicios"
+    >
+
+        <div class="banner-pagina-contenido">
+
+            <span class="nombre-hotel">
+                HOTEL VYC
+            </span>
+
+
+            <h1 id="titulo-banner-servicios">
+                Nuestros Servicios
+            </h1>
+
+
+            <p>
+                Disfruta de espacios y servicios pensados para ofrecerte
+                comodidad, tranquilidad y una agradable experiencia durante
+                tu estadía en Pasto, Nariño.
+            </p>
+
+        </div>
+
+    </section>
+
+</header>
+
+
+<!-- =====================================================
+     CONTENIDO PRINCIPAL
+====================================================== -->
+
+<main>
+
+    <!-- =================================================
+         INTRODUCCIÓN
+    ================================================== -->
+
+    <section
+        class="servicios-seccion"
+        aria-labelledby="titulo-servicios"
+    >
+
+        <div class="servicios-contenedor">
+
+            <div class="servicios-titulo">
+
+                <span class="servicios-etiqueta">
+                    HOTEL VYC
+                </span>
+
+                <h2 id="titulo-servicios">
+                    Servicios para tu comodidad
+                </h2>
+
+                <div class="servicios-linea"></div>
+
+                <p>
+                    En el Hotel VYC trabajamos para brindar a nuestros
+                    huéspedes una experiencia cómoda, tranquila y
+                    agradable. Conoce algunos de los servicios y espacios
+                    disponibles durante tu estadía.
+                </p>
+
+            </div>
+
+                <!-- =================================================
+                     TARJETAS
+                ================================================== -->
+
+                <div class="contenedor-servicios">
+
+
+                    <!-- RECEPCIÓN -->
+
+                    <article class="servicio">
+
+                        <img
+                            src="img/recepcion.jpg"
+                            alt="Recepción del Hotel VYC en Pasto"
+                            loading="lazy"
+                        >
+
+
+                        <div class="servicio-contenido">
+
+                            <div
+                                class="servicio-icono"
+                                aria-hidden="true"
+                            >
+
+                                <i class="fa-solid fa-bell-concierge"></i>
+
+                            </div>
+
+
+                            <h3>
+                                Recepción
+                            </h3>
+
+
+                            <p>
+                                Contamos con atención y orientación para
+                                nuestros huéspedes, brindando información
+                                y apoyo durante su estadía en el hotel.
+                            </p>
+
+                        </div>
+
+                    </article>
+
+
+                    <!-- PARQUEADERO -->
+
+                    <article class="servicio">
+
+                        <img
+                            src="img/parqueadero.jpg"
+                            alt="Parqueadero del Hotel VYC"
+                            loading="lazy"
+                        >
+
+
+                        <div class="servicio-contenido">
+
+                            <div
+                                class="servicio-icono"
+                                aria-hidden="true"
+                            >
+
+                                <i class="fa-solid fa-square-parking"></i>
+
+                            </div>
+
+
+                            <h3>
+                                Parqueadero
+                            </h3>
+
+
+                            <p>
+                                Espacio destinado para los vehículos de
+                                nuestros huéspedes, brindando mayor
+                                comodidad durante su visita.
+                            </p>
+
+                        </div>
+
+                    </article>
+
+
+                    <!-- BAÑO PRIVADO -->
+
+                    <article class="servicio">
+
+                        <img
+                            src="img/baño.jpg"
+                            alt="Baño privado de una habitación del Hotel VYC"
+                            loading="lazy"
+                        >
+
+
+                        <div class="servicio-contenido">
+
+                            <div
+                                class="servicio-icono"
+                                aria-hidden="true"
+                            >
+
+                                <i class="fa-solid fa-bath"></i>
+
+                            </div>
+
+
+                            <h3>
+                                Baño Privado
+                            </h3>
+
+
+                            <p>
+                                Nuestras habitaciones cuentan con baño
+                                privado para ofrecer mayor comodidad,
+                                privacidad y tranquilidad a nuestros
+                                huéspedes.
+                            </p>
+
+                        </div>
+
+                    </article>
+
+
+                    <!-- HABITACIONES -->
+
+                    <article class="servicio">
+
+                        <img
+                            src="img/habitacion1.jpg"
+                            alt="Habitación cómoda del Hotel VYC"
+                            loading="lazy"
+                        >
+
+
+                        <div class="servicio-contenido">
+
+                            <div
+                                class="servicio-icono"
+                                aria-hidden="true"
+                            >
+
+                                <i class="fa-solid fa-bed"></i>
+
+                            </div>
+
+
+                            <h3>
+                                Habitaciones Cómodas
+                            </h3>
+
+
+                            <p>
+                                Espacios preparados para brindar descanso
+                                y comodidad a personas que visitan Pasto
+                                por turismo, trabajo o motivos familiares.
+                            </p>
+
+                        </div>
+
+                    </article>
+
+
+                    <!-- ATENCIÓN -->
+
+                    <article class="servicio">
+
+                        <img
+                            src="img/recepcion.jpg"
+                            alt="Atención a huéspedes en el Hotel VYC"
+                            loading="lazy"
+                        >
+
+
+                        <div class="servicio-contenido">
+
+                            <div
+                                class="servicio-icono"
+                                aria-hidden="true"
+                            >
+
+                                <i class="fa-solid fa-user-tie"></i>
+
+                            </div>
+
+
+                            <h3>
+                                Atención al Huésped
+                            </h3>
+
+
+                            <p>
+                                Nuestro objetivo es ofrecer una atención
+                                amable y oportuna para que nuestros huéspedes
+                                disfruten una estadía agradable.
+                            </p>
+
+                        </div>
+
+                    </article>
+
+
+                    <!-- UBICACIÓN -->
+
+                    <article class="servicio">
+
+                        <img
+                            src="img/fachada.jpg"
+                            alt="Ubicación del Hotel VYC frente al Parque de San Miguel"
+                            loading="lazy"
+                        >
+
+
+                        <div class="servicio-contenido">
+
+                            <div
+                                class="servicio-icono"
+                                aria-hidden="true"
+                            >
+
+                                <i class="fa-solid fa-location-dot"></i>
+
+                            </div>
+
+
+                            <h3>
+                                Excelente Ubicación
+                            </h3>
+
+
+                            <p>
+                                Estamos ubicados frente al Parque de San
+                                Miguel, en la ciudad de Pasto, Nariño,
+                                facilitando el acceso de nuestros huéspedes.
+                            </p>
+
+                        </div>
+
+                    </article>
+
+                </div>
+
+            </div>
+
+        </section>
+
+<!-- =====================================================
+     BOTÓN FLOTANTE WHATSAPP - HOTEL VYC
+     ===================================================== -->
+
+<style>
+
+    .whatsapp-vyc {
+        position: fixed;
+
+        right: 22px;
+        bottom: 22px;
+
+        width: 70px;
+        height: 70px;
+
+        background: #25D366;
+
+        border-radius: 50%;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        text-decoration: none;
+
+        box-shadow:
+            0 5px 15px rgba(0, 0, 0, 0.35);
+
+        z-index: 99999;
+
+        transition:
+            transform 0.25s ease,
+            box-shadow 0.25s ease;
+    }
+
+
+    /* EFECTO AL PASAR EL MOUSE */
+
+    .whatsapp-vyc:hover {
+        transform: scale(1.10);
+
+        box-shadow:
+            0 7px 20px rgba(0, 0, 0, 0.45);
+    }
+
+
+    /* ÍCONO WHATSAPP */
+
+    .whatsapp-vyc svg {
+        width: 44px;
+        height: 44px;
+    }
+
+
+    /* =====================================================
+       CELULARES
+       ===================================================== */
+
+    @media (max-width: 768px) {
+
+        .whatsapp-vyc {
+            width: 60px;
+            height: 60px;
+
+            right: 15px;
+            bottom: 15px;
+        }
+
+        .whatsapp-vyc svg {
+            width: 38px;
+            height: 38px;
+        }
+
+    }
+
+</style>
+
+
+<!-- =====================================================
+     ENLACE WHATSAPP
+     ===================================================== -->
+
+<a
+    class="whatsapp-vyc"
+
+    href="https://wa.me/573226141304?text=%C2%A1Hola!%20%F0%9F%91%8B%20Te%20est%C3%A1s%20comunicando%20con%20el%20Hotel%20VYC.%20Ser%C3%A1%20un%20gusto%20atenderte%20y%20ayudarte%20con%20la%20informaci%C3%B3n%20sobre%20nuestras%20habitaciones%2C%20servicios%20y%20reservas.%20%C2%A1Bienvenido%20al%20Hotel%20VYC!%20%F0%9F%8F%A8"
+
+    target="_blank"
+
+    rel="noopener noreferrer"
+
+    aria-label="Contactar Hotel VYC por WhatsApp"
+
+    title="Escríbenos por WhatsApp"
+>
+
+
+    <!-- =================================================
+         ÍCONO REAL DE WHATSAPP
+         ================================================= -->
+
+    <svg
+        viewBox="0 0 24 24"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+    >
+
+        <path
+            fill="#ffffff"
+            d="M20.52 3.48A11.82 11.82 0 0 0 12.08 0C5.55 0 .24 5.31.24 11.84c0 2.09.55 4.13 1.59 5.93L.14 24l6.37-1.67a11.84 11.84 0 0 0 5.57 1.42h.01c6.53 0 11.84-5.31 11.84-11.84 0-3.17-1.23-6.15-3.41-8.43ZM12.09 21.7h-.01a9.83 9.83 0 0 1-5.01-1.37l-.36-.21-3.78.99 1.01-3.68-.23-.38a9.83 9.83 0 0 1-1.5-5.21C2.21 6.42 6.63 2 12.09 2c2.65 0 5.14 1.03 7.01 2.91a9.84 9.84 0 0 1 2.9 7.01c0 5.46-4.44 9.78-9.91 9.78Zm5.4-7.34c-.3-.15-1.77-.87-2.05-.97-.28-.1-.48-.15-.68.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.27-.47-2.42-1.49-.9-.8-1.5-1.78-1.68-2.08-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.2-.5.1-.2.05-.37-.02-.52-.07-.15-.68-1.64-.94-2.25-.25-.6-.5-.52-.68-.53h-.58c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.49s1.07 2.89 1.22 3.09c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.08 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35Z"
+        />
+
+    </svg>
+
+</a>
+<!-- PIE DE PÁGINA DEL HOTEL -->
+<footer class="pie-pagina-vyc" style="background: #111111; color: #a0a0a0; text-align: center; padding: 25px 15px; font-size: 13px; border-top: 3px solid #e7b91b;">
+    <div style="max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 8px;">
+        <p style="margin: 0; color: #ffffff; font-weight: bold; font-size: 14px;">
+            <span style="color: #e7b91b;">HOTEL VYC</span> · Pasto, Nariño
+        </p>
+        <p style="margin: 0; font-size: 12px; color: #888888;">
+            Atención 24 Horas · Comodidad, Seguridad y Calidez en tu Estancia
+        </p>
+    </div>
+</footer>
