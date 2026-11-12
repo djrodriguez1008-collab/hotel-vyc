@@ -22,12 +22,17 @@ app.use(cors());
 app.use(express.json());
 
 // ================================
-// RUTA PRINCIPAL DE PRUEBA
+// PÁGINA PRINCIPAL PÚBLICA (HOTEL VYC)
 // ================================
 
 app.get("/", (req, res) => {
+    res.sendFile(path.join(__dirname, "../frontend/index.html"));
+});
+
+app.get("/api/health", (req, res) => {
     res.json({
-        mensaje: "Backend Hotel VYC funcionando correctamente"
+        mensaje: "Backend Hotel VYC funcionando correctamente",
+        estado: "online"
     });
 });
 
