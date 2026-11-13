@@ -286,8 +286,25 @@ header {
     display: flex;
     align-items: center;
     justify-content: center;
+    flex-wrap: wrap;
 
     gap: 17px;
+}
+
+@media (max-width: 820px) {
+    .navbar,
+    .encabezado-contenido {
+        flex-direction: column;
+        gap: 15px;
+        padding: 15px 0;
+    }
+
+    .menu,
+    .menu-principal {
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
 }
 
 .menu li,

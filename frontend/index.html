@@ -113,24 +113,25 @@
 
 
         /* =====================================================
-           AJUSTE DEL LOGO PARA ESTA PÁGINA
+           RESPONSIVE DEL ENCABEZADO Y LA CINTA
         ====================================================== */
 
-        .navbar .logo img {
-            width: 55px;
-            height: 55px;
-
-            object-fit: contain;
-
-            border-radius: 50%;
+        .menu {
+            flex-wrap: wrap;
         }
 
-
-        /* =====================================================
-           RESPONSIVE DE LA CINTA
-        ====================================================== */
-
         @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 15px;
+                padding: 15px 0;
+            }
+
+            .menu {
+                gap: 10px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
 
             .cinta-pagina {
                 height: 250px;
@@ -465,6 +466,9 @@
             </p>
 
         </section>
+
+    </main>
+
 <!-- =====================================================
      BOTÓN FLOTANTE WHATSAPP - HOTEL VYC
      ===================================================== -->
@@ -592,3 +596,5 @@
         </p>
     </div>
 </footer>
+</body>
+</html>
