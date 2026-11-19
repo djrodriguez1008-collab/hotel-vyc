@@ -366,9 +366,92 @@ router.post("/venta", verificarToken, soloPersonal, async (req, res) => {
 
     } catch (error) {
         console.error("Error al registrar venta:", error.message);
+        res.status(400).json({
+            exito: false,
+            mensaje: error.message || "Error interno al registrar la venta."
+        });
+    }
+});
+
+// 3.5. Anular una venta registrada en el turno activo (revierte caja, devuelve stock y libera habitación)
+router.delete("/venta/:id", verificarToken, soloPersonal, async (req, res) => {
+    try {
+        const venta = await Venta.findById(req.params.id);
+        if (!venta) {
+            return res.status(404).json({
+                exito: false,
+                mensaje: "La venta que intentas anular no existe."
+            });
+        }
+
+        const turno = await Turno.findById(venta.turno);
+        if (!turno || turno.estado !== "abierto") {
+            return res.status(400).json({
+                exito: false,
+                mensaje: "Solo se pueden anular ventas pertenecientes a un turno que aún esté abierto."
+            });
+        }
+
+        // 1. Devolver stock al inventario si la venta tenía productos
+        let subtotalProductos = 0;
+        if (Array.isArray(venta.items) && venta.items.length > 0) {
+            for (const item of venta.items) {
+                const cant = Number(item.cantidad) || 0;
+                subtotalProductos += Number(item.subtotal) || 0;
+                if (item.producto && cant > 0) {
+                    await Producto.findByIdAndUpdate(item.producto, {
+                        $inc: { stock: cant }
+                    });
+                }
+            }
+        }
+
+        // 2. Liberar reserva presencial si la venta incluía habitación
+        if ((venta.tipo === "habitacion" || venta.tipo === "mixto") && venta.habitacion && venta.habitacion.numero) {
+            const numHab = Number(venta.habitacion.numero);
+            const reservaAsociada = await Reserva.findOne({
+                codigoReserva: /^VYC-REC-/,
+                estadoReserva: "confirmada",
+                $or: [
+                    { habitacionNumero: numHab },
+                    { habitacionNumeros: numHab }
+                ]
+            }).sort({ createdAt: -1 });
+
+            if (reservaAsociada) {
+                await Reserva.findByIdAndDelete(reservaAsociada._id);
+            }
+        }
+
+        // 3. Restar valores de los acumuladores del turno activo
+        const totalVenta = Number(venta.total) || 0;
+        const subtotalHabitacion = Math.max(0, totalVenta - subtotalProductos);
+
+        turno.totalVentasProductos = Math.max(0, (turno.totalVentasProductos || 0) - subtotalProductos);
+        turno.totalVentasHabitaciones = Math.max(0, (turno.totalVentasHabitaciones || 0) - subtotalHabitacion);
+
+        if (venta.metodoPago === "efectivo") {
+            turno.totalEfectivoVentas = Math.max(0, (turno.totalEfectivoVentas || 0) - totalVenta);
+            turno.efectivoEsperadoEnCaja = (turno.baseEfectivo || 0) + turno.totalEfectivoVentas;
+        } else {
+            turno.totalNequiVentas = Math.max(0, (turno.totalNequiVentas || 0) - totalVenta);
+        }
+
+        turno.totalGeneral = Math.max(0, (turno.totalGeneral || 0) - totalVenta);
+        await turno.save();
+
+        // 4. Eliminar el registro de la venta anulada
+        await Venta.findByIdAndDelete(venta._id);
+
+        res.status(200).json({
+            exito: true,
+            mensaje: `Venta por $${totalVenta.toLocaleString("es-CO")} anulada correctamente. Se descontó de caja y se restauró el inventario.`
+        });
+    } catch (error) {
+        console.error("Error al anular venta:", error.message);
         res.status(500).json({
             exito: false,
-            mensaje: "Error interno al registrar la venta."
+            mensaje: "No fue posible anular la venta."
         });
     }
 });

@@ -1340,7 +1340,7 @@
                 <th>Detalle</th>
                 <th>Método</th>
                 <th>Total</th>
-                <th>Factura</th>
+                <th>Factura / Acciones</th>
               </tr>
             </thead>
             <tbody id="tablaVentasTurno">
@@ -2378,14 +2378,50 @@
             <td><span class="badge-metodo ${claseMetodo}">${v.metodoPago}</span></td>
             <td><strong>${formatearDinero(v.total)}</strong></td>
             <td>
-              <button type="button" class="btn-factura-tabla" onclick="verFacturaVenta(${index})" title="Ver e imprimir comprobante">
-                <i class="fa-solid fa-receipt"></i> Factura
-              </button>
+              <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
+                <button type="button" class="btn-factura-tabla" onclick="verFacturaVenta(${index})" title="Ver e imprimir comprobante">
+                  <i class="fa-solid fa-receipt"></i> Factura
+                </button>
+                <button
+                  type="button"
+                  onclick="anularVentaTurno('${v._id}', ${index})"
+                  style="display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer;"
+                  title="Anular esta venta, descontar de caja y devolver stock al inventario"
+                >
+                  <i class="fa-solid fa-ban"></i> Anular
+                </button>
+              </div>
             </td>
           </tr>
         `;
       }).join("");
     }
+
+    // Función para anular una venta del turno activo
+    window.anularVentaTurno = async function(ventaId, index) {
+      const v = listaVentasCargadas[index];
+      const montoTxt = v ? formatearDinero(v.total) : "";
+      if (!confirm(`¿Estás seguro de que deseas ANULAR esta venta por ${montoTxt}?\n\n• Se descontará el dinero de la caja del turno.\n• Si incluye productos, las unidades se devolverán al stock disponible.\n• Si incluye habitación, quedará liberada.`)) {
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/turnos/venta/${ventaId}`, {
+          method: "DELETE",
+          headers: {
+            "Authorization": `Bearer ${token}`
+          }
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.mensaje || "No se pudo anular la venta.");
+
+        mostrarAlerta(data.mensaje || "Venta anulada correctamente.", false);
+        await cargarTurnoActivo();
+      } catch (err) {
+        mostrarAlerta(err.message, true);
+      }
+    };
 
     // Función para abrir modal de factura desde la tabla o tras cobro
     window.verFacturaVenta = function(index) {
