@@ -1207,20 +1207,12 @@
                 <span id="txtTotalCarrito" style="color: var(--verde);">$0</span>
               </div>
 
-              <!-- Opción para asociar a una habitación o cliente particular -->
-              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px;">
-                <div>
-                  <label style="font-size: 12px; font-weight: 600; display: block; margin-bottom: 4px;">
-                    Cargar a Habitación (Opcional):
-                  </label>
-                  <input type="number" id="ventaIndHabitacion" placeholder="Ej: 201">
-                </div>
-                <div>
-                  <label style="font-size: 12px; font-weight: 600; display: block; margin-bottom: 4px;">
-                    Nombre Huésped / Cliente:
-                  </label>
-                  <input type="text" id="ventaIndCliente" placeholder="Consumidor Final">
-                </div>
+              <!-- Nombre opcional del comprador en venta individual -->
+              <div style="margin-top: 4px;">
+                <label style="font-size: 12.5px; font-weight: 600; display: block; margin-bottom: 4px;">
+                  Nombre del Cliente (Opcional):
+                </label>
+                <input type="text" id="ventaIndCliente" placeholder="Consumidor Final">
               </div>
 
               <div>
@@ -1945,13 +1937,25 @@
       if (modo === "individual") {
         if (tabInd) tabInd.classList.add("activo");
         if (tabUni) tabUni.classList.remove("activo");
-        if (vistaInd) vistaInd.style.display = "block";
-        if (vistaUni) vistaUni.style.display = "none";
+        if (vistaInd) {
+          vistaInd.classList.remove("oculto");
+          vistaInd.style.display = "block";
+        }
+        if (vistaUni) {
+          vistaUni.classList.add("oculto");
+          vistaUni.style.display = "none";
+        }
       } else {
         if (tabUni) tabUni.classList.add("activo");
         if (tabInd) tabInd.classList.remove("activo");
-        if (vistaUni) vistaUni.style.display = "block";
-        if (vistaInd) vistaInd.style.display = "none";
+        if (vistaUni) {
+          vistaUni.classList.remove("oculto");
+          vistaUni.style.display = "block";
+        }
+        if (vistaInd) {
+          vistaInd.classList.add("oculto");
+          vistaInd.style.display = "none";
+        }
         actualizarDesgloseUnificado();
       }
     };
@@ -2039,12 +2043,23 @@
 
       // Actualizar vista previa en pestaña unificada
       if (listaConsumosUnificados) {
-        listaConsumosUnificados.innerHTML = carrito.map(item => {
+        listaConsumosUnificados.innerHTML = carrito.map((item, idx) => {
           const sub = item.precio * item.cantidad;
           return `
-            <div style="display:flex; justify-content:space-between; align-items:center; padding: 4px 0; border-bottom: 1px dashed #eee;">
-              <span>• ${item.cantidad}x ${escapar(item.nombre)}</span>
-              <span style="font-weight:600;">${formatearDinero(sub)}</span>
+            <div style="display:flex; justify-content:space-between; align-items:center; padding: 6px 0; border-bottom: 1px dashed #e5e7eb; gap: 8px;">
+              <div style="flex: 1;">
+                <strong>${escapar(item.nombre)}</strong><br>
+                <small style="color: #666;">${formatearDinero(item.precio)} c/u</small>
+              </div>
+              <div style="display: flex; align-items: center; gap: 5px;">
+                <button type="button" class="btn-cant-sm" onclick="cambiarCantidadCarrito('${item.productoId}', -1)" title="Restar">-</button>
+                <span style="font-weight: bold; min-width: 18px; text-align: center;">${item.cantidad}</span>
+                <button type="button" class="btn-cant-sm" onclick="cambiarCantidadCarrito('${item.productoId}', 1)" title="Sumar">+</button>
+              </div>
+              <span style="font-weight:bold; min-width: 65px; text-align: right; color: var(--verde);">${formatearDinero(sub)}</span>
+              <button type="button" class="btn-quitar" onclick="quitarDelCarrito(${idx})" title="Quitar producto">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
             </div>
           `;
         }).join("");
