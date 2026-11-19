@@ -44,6 +44,13 @@ router.get("/", verificarToken, soloPersonal, async (req, res) => {
 // 2. Crear un nuevo producto en el inventario
 router.post("/", verificarToken, soloPersonal, async (req, res) => {
     try {
+        if (req.usuario.rol === "recepcionista") {
+            return res.status(403).json({
+                exito: false,
+                mensaje: "Acceso no autorizado: Solo la administración o gerencia pueden ingresar nuevos productos al catálogo."
+            });
+        }
+
         const { nombre, categoria, precio, stock } = req.body;
 
         if (!nombre || precio === undefined || stock === undefined) {
@@ -79,6 +86,15 @@ router.post("/", verificarToken, soloPersonal, async (req, res) => {
 router.put("/:id", verificarToken, soloPersonal, async (req, res) => {
     try {
         const { nombre, categoria, precio, stock, activo } = req.body;
+
+        // RESTRICCIÓN DE SEGURIDAD: Solo propietario y administrador pueden modificar precios
+        if (precio !== undefined && req.usuario.rol === "recepcionista") {
+            return res.status(403).json({
+                exito: false,
+                mensaje: "Acceso denegado: El personal de recepción solo tiene acceso a vender productos, no a modificar los precios establecidos."
+            });
+        }
+
         const producto = await Producto.findById(req.params.id);
 
         if (!producto) {

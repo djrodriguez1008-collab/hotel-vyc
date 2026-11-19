@@ -88,7 +88,7 @@ const ventaSchema = new mongoose.Schema(
         },
         tipo: {
             type: String,
-            enum: ["producto", "habitacion"],
+            enum: ["producto", "habitacion", "mixto"],
             required: true
         },
         items: [itemVentaSchema],

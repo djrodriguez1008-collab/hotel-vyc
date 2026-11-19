@@ -140,43 +140,35 @@ router.post("/venta", verificarToken, soloPersonal, async (req, res) => {
         }
 
         let totalVenta = 0;
+        let totalProductos = 0;
+        let totalHabitacion = 0;
         let itemsProcesados = [];
         let detalleHabitacion = null;
 
-        // Caso A: Venta de productos del inventario (aguas, gaseosas, mecatos, preservativos, etc.)
-        if (tipo === "producto") {
-            if (!Array.isArray(items) || items.length === 0) {
-                return res.status(400).json({
-                    exito: false,
-                    mensaje: "Debes seleccionar al menos un producto para la venta."
-                });
-            }
+        // Función auxiliar para procesar y descontar stock de productos
+        const procesarProductos = async (listaItems) => {
+            let subtotalTotal = 0;
+            const procesados = [];
 
-            for (const item of items) {
+            for (const item of listaItems) {
                 const prod = await Producto.findById(item.productoId);
                 if (!prod || !prod.activo) {
-                    return res.status(404).json({
-                        exito: false,
-                        mensaje: `El producto con ID ${item.productoId} no está disponible.`
-                    });
+                    throw new Error(`El producto seleccionado "${item.nombre || item.productoId}" no está disponible.`);
                 }
 
                 const cant = Number(item.cantidad) || 1;
                 if (prod.stock < cant) {
-                    return res.status(400).json({
-                        exito: false,
-                        mensaje: `Stock insuficiente para "${prod.nombre}". Disponibles: ${prod.stock}, solicitados: ${cant}.`
-                    });
+                    throw new Error(`Stock insuficiente para "${prod.nombre}". Disponibles: ${prod.stock}, solicitados: ${cant}.`);
                 }
 
                 const subtotal = prod.precio * cant;
-                totalVenta += subtotal;
+                subtotalTotal += subtotal;
 
                 // Descontar del inventario
                 prod.stock -= cant;
                 await prod.save();
 
-                itemsProcesados.push({
+                procesados.push({
                     producto: prod._id,
                     nombre: prod.nombre,
                     cantidad: cant,
@@ -185,23 +177,21 @@ router.post("/venta", verificarToken, soloPersonal, async (req, res) => {
                 });
             }
 
-            turno.totalVentasProductos += totalVenta;
+            return { subtotalTotal, procesados };
+        };
 
-        // Caso B: Venta presencial de habitación
-        } else if (tipo === "habitacion") {
-            if (!habitacion || !habitacion.numero || !habitacion.huespedNombre || !habitacion.precioNoche) {
-                return res.status(400).json({
-                    exito: false,
-                    mensaje: "Debes completar el número de habitación, nombre del huésped y tarifa por noche."
-                });
+        // Función auxiliar para registrar la estancia de la habitación
+        const procesarHabitacion = async (habData) => {
+            if (!habData || !habData.numero || !habData.huespedNombre || !habData.precioNoche) {
+                throw new Error("Debes completar el número de habitación, nombre del huésped y tarifa por noche.");
             }
 
-            const numHab = Number(habitacion.numero);
-            const noches = Number(habitacion.noches) || 1;
-            const precioNoche = Number(habitacion.precioNoche);
-            totalVenta = precioNoche * noches;
+            const numHab = Number(habData.numero);
+            const noches = Number(habData.noches) || 1;
+            const precioNoche = Number(habData.precioNoche);
+            const subtotalHab = precioNoche * noches;
 
-            // Calcular fechas de estancia (desde hoy por el número de noches indicadas)
+            // Calcular fechas de estancia
             const hoyStr = new Date().toISOString().slice(0, 10);
             const fechaEntrada = new Date(`${hoyStr}T00:00:00.000Z`);
             const fechaSalida = new Date(fechaEntrada.getTime() + noches * 86400000);
@@ -218,53 +208,108 @@ router.post("/venta", verificarToken, soloPersonal, async (req, res) => {
             });
 
             if (conflictoReserva) {
-                return res.status(409).json({
-                    exito: false,
-                    mensaje: `La habitación #${numHab} ya aparece reservada u ocupada en esas fechas (Reserva ${conflictoReserva.codigoReserva}).`
-                });
+                throw new Error(`La habitación #${numHab} ya aparece reservada u ocupada en esas fechas (Reserva ${conflictoReserva.codigoReserva}).`);
             }
 
-            // Registrar automáticamente la estancia en el sistema general de Reservas para bloquear disponibilidad web
+            // Registrar automáticamente la estancia en Reservas para bloquear disponibilidad
             const codigoPresencial = `VYC-REC-${Date.now().toString(36).toUpperCase()}-${Math.floor(100 + Math.random() * 900)}`;
             await Reserva.create({
                 codigoReserva: codigoPresencial,
                 habitacionNumero: numHab,
                 habitacionNumeros: [numHab],
                 cliente: {
-                    nombre: habitacion.huespedNombre.trim(),
-                    correo: habitacion.correo ? habitacion.correo.trim().toLowerCase() : "recepcion@hotelvyc.com",
-                    telefono: habitacion.telefono ? habitacion.telefono.trim() : "Mostrador"
+                    nombre: habData.huespedNombre.trim(),
+                    correo: habData.correo ? habData.correo.trim().toLowerCase() : "recepcion@hotelvyc.com",
+                    telefono: habData.telefono ? habData.telefono.trim() : "Mostrador"
                 },
                 fechaEntrada,
                 fechaSalida,
-                cantidadHuespedes: Number(habitacion.huespedes) || 1,
-                cantidadAdultos: Number(habitacion.huespedes) || 1,
+                cantidadHuespedes: Number(habData.huespedes) || 1,
+                cantidadAdultos: Number(habData.huespedes) || 1,
                 cantidadNinos: 0,
                 precioPorNoche: precioNoche,
                 numeroNoches: noches,
-                precioTotal: totalVenta,
+                precioTotal: subtotalHab,
                 metodoPago: metodo === "nequi" ? "nequi" : "hotel",
                 estadoReserva: "confirmada",
                 estadoPago: "pagado",
                 observaciones: `Venta presencial en mostrador registrada por ${req.usuario.nombre}`
             });
 
-            detalleHabitacion = {
-                numero: numHab,
-                huespedNombre: habitacion.huespedNombre.trim(),
-                documentoCliente: (habitacion.documentoCliente || clienteDocumento || "").trim(),
-                telefonoCliente: (habitacion.telefono || clienteTelefono || "").trim(),
-                correoCliente: (habitacion.correo || clienteCorreo || "").trim(),
-                noches,
-                precioNoche
+            return {
+                subtotalHab,
+                detalle: {
+                    numero: numHab,
+                    huespedNombre: habData.huespedNombre.trim(),
+                    documentoCliente: (habData.documentoCliente || clienteDocumento || "").trim(),
+                    telefonoCliente: (habData.telefono || clienteTelefono || "").trim(),
+                    correoCliente: (habData.correo || clienteCorreo || "").trim(),
+                    noches,
+                    precioNoche
+                }
             };
+        };
 
-            turno.totalVentasHabitaciones += totalVenta;
+        // Caso A: Venta individual de productos del inventario (al paso / mostrador o cargado a hab)
+        if (tipo === "producto") {
+            if (!Array.isArray(items) || items.length === 0) {
+                return res.status(400).json({
+                    exito: false,
+                    mensaje: "Debes seleccionar al menos un producto para la venta."
+                });
+            }
+
+            const resProds = await procesarProductos(items);
+            totalProductos = resProds.subtotalTotal;
+            itemsProcesados = resProds.procesados;
+            totalVenta = totalProductos;
+
+            if (habitacion && habitacion.numero) {
+                detalleHabitacion = {
+                    numero: Number(habitacion.numero),
+                    huespedNombre: habitacion.huespedNombre ? habitacion.huespedNombre.trim() : (clienteNombre || "Huésped"),
+                    documentoCliente: (habitacion.documentoCliente || clienteDocumento || "").trim(),
+                    telefonoCliente: (habitacion.telefono || clienteTelefono || "").trim(),
+                    correoCliente: (habitacion.correo || clienteCorreo || "").trim(),
+                    noches: 0,
+                    precioNoche: 0
+                };
+            }
+
+            turno.totalVentasProductos += totalProductos;
+
+        // Caso B: Venta presencial de habitación sola (sin consumos)
+        } else if (tipo === "habitacion") {
+            const resHab = await procesarHabitacion(habitacion);
+            totalHabitacion = resHab.subtotalHab;
+            detalleHabitacion = resHab.detalle;
+            totalVenta = totalHabitacion;
+
+            turno.totalVentasHabitaciones += totalHabitacion;
+
+        // Caso C: FACTURA UNIFICADA (Habitación + Consumos de productos en la misma factura)
+        } else if (tipo === "mixto") {
+            // 1. Procesar habitación
+            const resHab = await procesarHabitacion(habitacion);
+            totalHabitacion = resHab.subtotalHab;
+            detalleHabitacion = resHab.detalle;
+
+            // 2. Procesar productos
+            if (Array.isArray(items) && items.length > 0) {
+                const resProds = await procesarProductos(items);
+                totalProductos = resProds.subtotalTotal;
+                itemsProcesados = resProds.procesados;
+            }
+
+            totalVenta = totalHabitacion + totalProductos;
+
+            turno.totalVentasHabitaciones += totalHabitacion;
+            turno.totalVentasProductos += totalProductos;
 
         } else {
             return res.status(400).json({
                 exito: false,
-                mensaje: "El tipo de venta debe ser 'producto' o 'habitacion'."
+                mensaje: "El tipo de venta debe ser 'producto', 'habitacion' o 'mixto'."
             });
         }
 

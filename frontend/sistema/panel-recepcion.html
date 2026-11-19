@@ -595,6 +595,44 @@
       color: #666;
     }
 
+    /* PESTAÑAS DE MODO DE FACTURACIÓN (INDIVIDUAL VS UNIFICADA) */
+    .tabs-modo-cobro {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 15px;
+      border-bottom: 2px solid var(--gris-claro);
+      padding-bottom: 10px;
+    }
+
+    .btn-tab-cobro {
+      flex: 1;
+      padding: 10px 12px;
+      background: var(--gris-claro);
+      border: 1px solid var(--gris-borde);
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: bold;
+      color: #555;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .btn-tab-cobro:hover {
+      background: #e4e7eb;
+      color: #000;
+    }
+
+    .btn-tab-cobro.activo {
+      background: var(--negro);
+      color: var(--amarillo);
+      border-color: var(--negro);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+
     /* CARRITO DE VENTA ACTIVA */
     .caja-cobro {
       background: #fafafa;
@@ -1111,9 +1149,6 @@
           <h2>
             <span><i class="fa-solid fa-boxes-stacked" style="color: var(--amarillo);"></i> Venta de Inventario Diario</span>
             <div style="display: flex; gap: 8px; align-items: center;">
-              <button type="button" id="btnAbrirModalNuevoProd" class="btn-dorado" style="padding: 6px 12px; font-size: 13px;" title="Ingresar un nuevo producto al catálogo">
-                <i class="fa-solid fa-plus"></i> Ingresar Producto
-              </button>
               <button type="button" id="btnActualizarStock" class="btn-header" style="color: #333; border-color: #ccc; padding: 6px 12px; font-size: 14px;" title="Refrescar catálogo y caja">
                 <i class="fa-solid fa-arrows-rotate" id="iconoRefrescarInv"></i>
               </button>
@@ -1137,16 +1172,28 @@
           </div>
         </div>
 
-        <!-- PANEL DERECHO: CARRITO DE COBRO Y HABITACIÓN PRESENCIAL -->
-        <div style="display: flex; flex-direction: column; gap: 20px;">
-          <!-- CAJA DE COBRO PRODUCTOS -->
-          <div class="panel-bloque">
-            <h2>
-              <span><i class="fa-solid fa-cart-shopping" style="color: var(--amarillo);"></i> Cobro de Productos</span>
+        <!-- PANEL DERECHO: FACTURACIÓN (VENTA INDIVIDUAL O UNIFICADA) -->
+        <div class="panel-bloque">
+          <!-- PESTAÑAS DE SELECCIÓN DE MODO -->
+          <div class="tabs-modo-cobro">
+            <button type="button" class="btn-tab-cobro activo" id="tabModoIndividual" onclick="seleccionarModoCobro('individual')">
+              <i class="fa-solid fa-basket-shopping"></i> Venta Individual (Tienda)
+            </button>
+            <button type="button" class="btn-tab-cobro" id="tabModoUnificado" onclick="seleccionarModoCobro('unificado')">
+              <i class="fa-solid fa-file-invoice-dollar"></i> Factura Unificada (Habitación + Consumos)
+            </button>
+          </div>
+
+          <!-- MODO 1: VENTA INDIVIDUAL / MOSTRADOR (AL PASO) -->
+          <div id="vistaCobroIndividual">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <span style="font-weight: 600; font-size: 13.5px; color: #333;">
+                <i class="fa-solid fa-cart-shopping" style="color: var(--amarillo);"></i> Carrito de Productos:
+              </span>
               <button type="button" id="btnVaciarCarrito" class="btn-quitar" style="font-size: 12px; color: #888; cursor: pointer;">
                 Vaciar
               </button>
-            </h2>
+            </div>
 
             <div class="caja-cobro">
               <div class="items-carrito" id="itemsCarrito">
@@ -1156,8 +1203,24 @@
               </div>
 
               <div class="total-carrito">
-                <span>Total:</span>
+                <span>Total a Cobrar:</span>
                 <span id="txtTotalCarrito" style="color: var(--verde);">$0</span>
+              </div>
+
+              <!-- Opción para asociar a una habitación o cliente particular -->
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px;">
+                <div>
+                  <label style="font-size: 12px; font-weight: 600; display: block; margin-bottom: 4px;">
+                    Cargar a Habitación (Opcional):
+                  </label>
+                  <input type="number" id="ventaIndHabitacion" placeholder="Ej: 201">
+                </div>
+                <div>
+                  <label style="font-size: 12px; font-weight: 600; display: block; margin-bottom: 4px;">
+                    Nombre Huésped / Cliente:
+                  </label>
+                  <input type="text" id="ventaIndCliente" placeholder="Consumidor Final">
+                </div>
               </div>
 
               <div>
@@ -1172,26 +1235,27 @@
               </div>
 
               <button type="button" id="btnConfirmarVentaProd" class="btn-principal" disabled>
-                <i class="fa-solid fa-check"></i> Cobrar y Descontar Stock
+                <i class="fa-solid fa-check"></i> Cobrar Venta Individual
               </button>
             </div>
           </div>
 
-          <!-- VENTA DE HABITACIÓN EN MOSTRADOR (WALK-IN) -->
-          <div class="panel-bloque">
-            <h2>
-              <span><i class="fa-solid fa-door-open" style="color: var(--amarillo);"></i> Habitación Presencial</span>
-            </h2>
+          <!-- MODO 2: FACTURA UNIFICADA (HABITACIÓN + PRODUCTOS EN UNA SOLA FACTURA) -->
+          <div id="vistaCobroUnificado" class="oculto">
+            <div style="background: #fff8e1; border: 1px solid #ffe082; padding: 10px 12px; border-radius: 6px; font-size: 12.5px; color: #795548; margin-bottom: 12px;">
+              <i class="fa-solid fa-receipt" style="color: #f57f17;"></i> <strong>Factura Unificada:</strong> Los mecatos, bebidas o productos que selecciones se liquidarán y cobrarán junto con el hospedaje en una sola factura oficial.
+            </div>
 
             <form id="formVentaHabitacion" autocomplete="off" style="display: flex; flex-direction: column; gap: 12px;">
-              <div>
-                <label style="font-size: 13px; font-weight: 600;">N° Habitación:</label>
-                <input type="number" id="habNumero" placeholder="Ej: 101, 202..." required>
-              </div>
-
-              <div>
-                <label style="font-size: 13px; font-weight: 600;">Nombre del Huésped:</label>
-                <input type="text" id="habHuesped" placeholder="Nombre completo" required>
+              <div style="display: grid; grid-template-columns: 1fr 1.5fr; gap: 10px;">
+                <div>
+                  <label style="font-size: 13px; font-weight: 600;">N° Habitación *:</label>
+                  <input type="number" id="habNumero" placeholder="Ej: 201" required>
+                </div>
+                <div>
+                  <label style="font-size: 13px; font-weight: 600;">Nombre del Huésped *:</label>
+                  <input type="text" id="habHuesped" placeholder="Nombre completo" required>
+                </div>
               </div>
 
               <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
@@ -1200,7 +1264,7 @@
                   <input type="number" id="habNoches" value="1" min="1" required>
                 </div>
                 <div>
-                  <label style="font-size: 13px; font-weight: 600;">Tarifa / Noche ($):</label>
+                  <label style="font-size: 13px; font-weight: 600;">Tarifa / Noche ($) *:</label>
                   <input type="number" id="habPrecioNoche" placeholder="Ej: 70000" min="0" step="1000" required>
                 </div>
               </div>
@@ -1208,7 +1272,7 @@
               <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
                 <div>
                   <label style="font-size: 13px; font-weight: 600;">Cédula / NIT Huésped:</label>
-                  <input type="text" id="habDocumento" placeholder="Opcional para factura">
+                  <input type="text" id="habDocumento" placeholder="Opcional">
                 </div>
                 <div>
                   <label style="font-size: 13px; font-weight: 600;">Teléfono / WhatsApp:</label>
@@ -1217,12 +1281,43 @@
               </div>
 
               <div>
-                <label style="font-size: 13px; font-weight: 600;">Correo Electrónico (Para envío de factura):</label>
+                <label style="font-size: 13px; font-weight: 600;">Correo Electrónico (Factura):</label>
                 <input type="email" id="habCorreo" placeholder="cliente@correo.com (opcional)">
               </div>
 
+              <!-- CONSUMOS DE TIENDA VINCULADOS -->
+              <div style="background: #fafafa; border: 1px solid var(--gris-borde); border-radius: 8px; padding: 12px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                  <span style="font-size: 13px; font-weight: 600; color: #333;">
+                    <i class="fa-solid fa-boxes-stacked" style="color: var(--amarillo);"></i> Consumos en Tienda incluidos:
+                  </span>
+                  <button type="button" class="btn-quitar" onclick="vaciarConsumosUnificados()" style="font-size: 11px; cursor: pointer;">
+                    Vaciar productos
+                  </button>
+                </div>
+                <div id="listaConsumosUnificados" style="font-size: 12.5px; color: #555; max-height: 110px; overflow-y: auto; padding-right: 4px;">
+                  <em style="color: #999;">Ningún producto seleccionado aún. Puedes agregar gaseosas o snacks desde el catálogo de la izquierda.</em>
+                </div>
+              </div>
+
+              <!-- LIQUIDACIÓN TOTAL CONSOLIDADA -->
+              <div style="background: #fdfdfd; border: 2px dashed #e0e0e0; border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 6px;">
+                <div style="display: flex; justify-content: space-between; font-size: 13px; color: #555;">
+                  <span>Subtotal Habitación:</span>
+                  <span id="txtSubtotalHabitacion" style="font-weight: 600; color: #222;">$0</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 13px; color: #555;">
+                  <span>Subtotal Consumos:</span>
+                  <span id="txtSubtotalConsumos" style="font-weight: 600; color: #222;">$0</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 18px; font-weight: bold; color: var(--negro); border-top: 1px solid #eee; padding-top: 8px;">
+                  <span>Total Factura Unificada:</span>
+                  <span id="txtTotalUnificado" style="color: var(--verde);">$0</span>
+                </div>
+              </div>
+
               <div>
-                <label style="font-size: 13px; font-weight: 600;">Método de Pago:</label>
+                <label style="font-size: 13px; font-weight: 600;">Método de Pago General:</label>
                 <select id="habMetodoPago">
                   <option value="efectivo">Efectivo en caja</option>
                   <option value="nequi">Nequi / Daviplata</option>
@@ -1230,8 +1325,8 @@
                 </select>
               </div>
 
-              <button type="submit" id="btnCobrarHabitacion" class="btn-dorado">
-                <i class="fa-solid fa-key"></i> Registrar y Cobrar Habitación
+              <button type="submit" id="btnCobrarHabitacion" class="btn-dorado" style="padding: 13px; font-size: 15px;">
+                <i class="fa-solid fa-file-invoice-dollar"></i> Generar Factura Unificada y Cobrar
               </button>
             </form>
           </div>
@@ -1479,12 +1574,18 @@
     }
 
     let usuario = null;
+    let esAdminOPropietario = false;
     try {
       if (usuarioRaw) {
         usuario = JSON.parse(usuarioRaw);
         document.getElementById("nombreUsuario").innerHTML = `
           <i class="fa-solid fa-user-circle"></i> ${usuario.nombre || usuario.usuario} (${usuario.rol || 'recepcionista'})
         `;
+        esAdminOPropietario = (usuario.rol === 'administrador' || usuario.rol === 'propietario');
+        if (!esAdminOPropietario) {
+          const btnNuevoProd = document.getElementById("btnAbrirModalNuevoProd");
+          if (btnNuevoProd) btnNuevoProd.style.display = "none";
+        }
       }
     } catch (e) {
       console.warn("Error leyendo usuario de sesión:", e);
@@ -1691,45 +1792,56 @@
           stockTexto = `¡Solo ${stockDisponible} disponibles!`;
         }
 
+        const subtotalEnCarrito = enCarrito * p.precio;
+
         return `
-          <div class="card-producto">
+          <div class="card-producto" style="${enCarrito > 0 ? 'border-color: var(--amarillo); background: #fffdf5;' : ''}">
             <div>
               <div class="categoria-prod">${escapar(p.categoria)}</div>
               <div class="nombre-prod">${escapar(p.nombre)}</div>
               <div class="precio-prod">${formatearDinero(p.precio)}</div>
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 6px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 8px;">
                 <span class="stock-badge ${stockClase}">${stockTexto}</span>
               </div>
 
-              <!-- Acciones rápidas para editar Stock total o Cambiar Precio -->
-              <div class="acciones-rapidas-prod">
-                <button
-                  type="button"
-                  class="btn-mini-ajuste"
-                  onclick="ajustarStockProducto('${p._id}', '${escapar(p.nombre)}', ${p.stock})"
-                  title="Ajustar cantidad total en inventario"
-                >
-                  <i class="fa-solid fa-boxes-stacked"></i> Cantidad (${p.stock})
-                </button>
-                <button
-                  type="button"
-                  class="btn-mini-ajuste"
-                  onclick="cambiarPrecioProducto('${p._id}', '${escapar(p.nombre)}', ${p.precio})"
-                  title="Modificar precio de venta"
-                >
-                  <i class="fa-solid fa-tag"></i> Precio
-                </button>
+              ${enCarrito > 0 ? `
+              <div style="background: #fff8dc; border: 1px solid #e7b91b; border-radius: 6px; padding: 6px 8px; margin-bottom: 8px; font-size: 12.5px; color: #222; display: flex; justify-content: space-between; align-items: center;">
+                <span><strong>${enCarrito}</strong> ${enCarrito === 1 ? 'unidad' : 'unidades'}</span>
+                <strong style="color: var(--verde);">${formatearDinero(subtotalEnCarrito)}</strong>
               </div>
+              ` : ''}
             </div>
 
+            ${enCarrito > 0 ? `
+            <div style="display: flex; gap: 6px; align-items: center;">
+              <button
+                type="button"
+                onclick="cambiarCantidadCarrito('${p._id}', -1)"
+                style="background: #f3f4f6; border: 1px solid #d1d5db; color: #111; font-weight: bold; border-radius: 6px; padding: 8px 12px; cursor: pointer; font-size: 14px;"
+                title="Restar 1 unidad"
+              >
+                <i class="fa-solid fa-minus"></i>
+              </button>
+              <button
+                type="button"
+                class="btn-agregar-prod"
+                style="flex: 1;"
+                onclick="agregarAlCarrito('${p._id}')"
+                ${deshabilitado}
+              >
+                <i class="fa-solid fa-plus"></i> ${deshabilitado ? 'Máx.' : `Agregar (+1)`}
+              </button>
+            </div>
+            ` : `
             <button
               type="button"
               class="btn-agregar-prod"
               onclick="agregarAlCarrito('${p._id}')"
               ${deshabilitado}
             >
-              <i class="fa-solid fa-plus"></i> ${deshabilitado ? (enCarrito > 0 ? 'En Carrito' : 'Sin existencias') : 'Agregar'}
+              <i class="fa-solid fa-plus"></i> ${deshabilitado ? 'Sin existencias' : 'Agregar'}
             </button>
+            `}
           </div>
         `;
       }).join("");
@@ -1823,7 +1935,62 @@
       renderizarCarrito();
     });
 
+    // PESTAÑAS MODO DE COBRO (INDIVIDUAL VS FACTURA UNIFICADA)
+    window.seleccionarModoCobro = function(modo) {
+      const tabInd = document.getElementById("tabModoIndividual");
+      const tabUni = document.getElementById("tabModoUnificado");
+      const vistaInd = document.getElementById("vistaCobroIndividual");
+      const vistaUni = document.getElementById("vistaCobroUnificado");
+
+      if (modo === "individual") {
+        if (tabInd) tabInd.classList.add("activo");
+        if (tabUni) tabUni.classList.remove("activo");
+        if (vistaInd) vistaInd.style.display = "block";
+        if (vistaUni) vistaUni.style.display = "none";
+      } else {
+        if (tabUni) tabUni.classList.add("activo");
+        if (tabInd) tabInd.classList.remove("activo");
+        if (vistaUni) vistaUni.style.display = "block";
+        if (vistaInd) vistaInd.style.display = "none";
+        actualizarDesgloseUnificado();
+      }
+    };
+
+    window.vaciarConsumosUnificados = function() {
+      carrito = [];
+      renderizarCarrito();
+      mostrarAlerta("Consumos de tienda removidos de la factura.", false);
+    };
+
+    function actualizarDesgloseUnificado() {
+      const habNoches = document.getElementById("habNoches");
+      const habPrecioNoche = document.getElementById("habPrecioNoche");
+      const txtSubtotalHab = document.getElementById("txtSubtotalHabitacion");
+      const txtSubtotalCons = document.getElementById("txtSubtotalConsumos");
+      const txtTotUni = document.getElementById("txtTotalUnificado");
+
+      if (!habNoches || !habPrecioNoche || !txtSubtotalHab) return;
+
+      const noches = Math.max(1, Number(habNoches.value) || 1);
+      const precioNoche = Math.max(0, Number(habPrecioNoche.value) || 0);
+      const subtotalHab = noches * precioNoche;
+
+      const subtotalCons = carrito.reduce((acc, it) => acc + (it.precio * it.cantidad), 0);
+      const totalUnificado = subtotalHab + subtotalCons;
+
+      txtSubtotalHab.textContent = formatearDinero(subtotalHab);
+      if (txtSubtotalCons) txtSubtotalCons.textContent = formatearDinero(subtotalCons);
+      if (txtTotUni) txtTotUni.textContent = formatearDinero(totalUnificado);
+    }
+
+    const habNochesInput = document.getElementById("habNoches");
+    const habPrecioNocheInput = document.getElementById("habPrecioNoche");
+    if (habNochesInput) habNochesInput.addEventListener("input", actualizarDesgloseUnificado);
+    if (habPrecioNocheInput) habPrecioNocheInput.addEventListener("input", actualizarDesgloseUnificado);
+
     function renderizarCarrito() {
+      const listaConsumosUnificados = document.getElementById("listaConsumosUnificados");
+
       if (carrito.length === 0) {
         itemsCarrito.innerHTML = `
           <p style="text-align: center; color: #999; font-size: 13px; padding: 15px;">
@@ -1832,6 +1999,13 @@
         `;
         txtTotalCarrito.textContent = "$0";
         btnConfirmarVentaProd.disabled = true;
+
+        if (listaConsumosUnificados) {
+          listaConsumosUnificados.innerHTML = `
+            <em style="color: #999;">Ningún producto seleccionado aún. Puedes agregar gaseosas, snacks o preservativos desde el catálogo de la izquierda.</em>
+          `;
+        }
+        actualizarDesgloseUnificado();
         // Re-renderizar las tarjetas para restaurar los stocks visuales
         renderizarProductos(catalogoProductos);
         return;
@@ -1863,6 +2037,20 @@
       txtTotalCarrito.textContent = formatearDinero(total);
       btnConfirmarVentaProd.disabled = false;
 
+      // Actualizar vista previa en pestaña unificada
+      if (listaConsumosUnificados) {
+        listaConsumosUnificados.innerHTML = carrito.map(item => {
+          const sub = item.precio * item.cantidad;
+          return `
+            <div style="display:flex; justify-content:space-between; align-items:center; padding: 4px 0; border-bottom: 1px dashed #eee;">
+              <span>• ${item.cantidad}x ${escapar(item.nombre)}</span>
+              <span style="font-weight:600;">${formatearDinero(sub)}</span>
+            </div>
+          `;
+        }).join("");
+      }
+
+      actualizarDesgloseUnificado();
       // Actualizar automáticamente los números en las tarjetas de productos para reflejar el descuento en vivo
       renderizarProductos(catalogoProductos);
     }
@@ -1987,11 +2175,16 @@
       });
     }
 
-    // Cobrar venta de productos
+    // Cobrar venta individual de productos (al paso / mostrador)
     btnConfirmarVentaProd.addEventListener("click", async () => {
       if (carrito.length === 0) return;
 
       const metodoPago = metodoPagoProducto.value;
+      const habInput = document.getElementById("ventaIndHabitacion");
+      const cliInput = document.getElementById("ventaIndCliente");
+      const numHab = habInput ? habInput.value.trim() : "";
+      const clienteNombre = (cliInput && cliInput.value.trim()) ? cliInput.value.trim() : "Consumidor Final";
+
       const itemsPayload = carrito.map(item => ({
         productoId: item.productoId,
         cantidad: item.cantidad
@@ -2001,18 +2194,23 @@
       btnConfirmarVentaProd.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Cobrando...`;
 
       try {
+        const bodyPayload = {
+          tipo: "producto",
+          items: itemsPayload,
+          metodoPago,
+          clienteNombre
+        };
+        if (numHab) {
+          bodyPayload.habitacion = { numero: numHab };
+        }
+
         const res = await fetch(`${API_BASE}/turnos/venta`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
             "Authorization": `Bearer ${token}`
           },
-          body: JSON.stringify({
-            tipo: "producto",
-            items: itemsPayload,
-            metodoPago,
-            clienteNombre: "Consumidor Final"
-          })
+          body: JSON.stringify(bodyPayload)
         });
 
         const data = await res.json();
@@ -2020,6 +2218,8 @@
 
         mostrarAlerta(data.mensaje);
         carrito = [];
+        if (habInput) habInput.value = "";
+        if (cliInput) cliInput.value = "";
         renderizarCarrito();
         await cargarTurnoActivo();
 
@@ -2031,11 +2231,11 @@
         mostrarAlerta(err.message, true);
       } finally {
         btnConfirmarVentaProd.disabled = false;
-        btnConfirmarVentaProd.innerHTML = `<i class="fa-solid fa-check"></i> Cobrar y Descontar Stock`;
+        btnConfirmarVentaProd.innerHTML = `<i class="fa-solid fa-check"></i> Cobrar Venta Individual`;
       }
     });
 
-    // 7. VENTA DE HABITACIÓN EN MOSTRADOR (WALK-IN)
+    // 7. VENTA DE HABITACIÓN EN MOSTRADOR (WALK-IN) / FACTURA UNIFICADA
     formVentaHabitacion.addEventListener("submit", async (e) => {
       e.preventDefault();
 
@@ -2048,30 +2248,48 @@
       const precioNoche = document.getElementById("habPrecioNoche").value;
       const metodoPago = document.getElementById("habMetodoPago").value;
 
+      const itemsPayload = carrito.map(item => ({
+        productoId: item.productoId,
+        cantidad: item.cantidad
+      }));
+
+      const tipoVenta = itemsPayload.length > 0 ? "mixto" : "habitacion";
+
+      const btnCobrarHab = document.getElementById("btnCobrarHabitacion");
+      const textoOrig = btnCobrarHab.innerHTML;
+      btnCobrarHab.disabled = true;
+      btnCobrarHab.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Procesando Factura...`;
+
       try {
+        const payload = {
+          tipo: tipoVenta,
+          habitacion: {
+            numero,
+            huespedNombre,
+            documentoCliente,
+            telefono: telefonoCliente,
+            correo: correoCliente,
+            noches,
+            precioNoche
+          },
+          clienteNombre: huespedNombre,
+          clienteDocumento: documentoCliente,
+          clienteTelefono: telefonoCliente,
+          clienteCorreo: correoCliente,
+          metodoPago
+        };
+
+        if (tipoVenta === "mixto") {
+          payload.items = itemsPayload;
+        }
+
         const res = await fetch(`${API_BASE}/turnos/venta`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
             "Authorization": `Bearer ${token}`
           },
-          body: JSON.stringify({
-            tipo: "habitacion",
-            habitacion: {
-              numero,
-              huespedNombre,
-              documentoCliente,
-              telefono: telefonoCliente,
-              correo: correoCliente,
-              noches,
-              precioNoche
-            },
-            clienteNombre: huespedNombre,
-            clienteDocumento: documentoCliente,
-            clienteTelefono: telefonoCliente,
-            clienteCorreo: correoCliente,
-            metodoPago
-          })
+          body: JSON.stringify(payload)
         });
 
         const data = await res.json();
@@ -2080,6 +2298,8 @@
         mostrarAlerta(data.mensaje);
         formVentaHabitacion.reset();
         document.getElementById("habNoches").value = "1";
+        carrito = [];
+        renderizarCarrito();
         await cargarTurnoActivo();
 
         // Abrir automáticamente el comprobante oficial
@@ -2088,6 +2308,9 @@
         }
       } catch (err) {
         mostrarAlerta(err.message, true);
+      } finally {
+        btnCobrarHab.disabled = false;
+        btnCobrarHab.innerHTML = textoOrig;
       }
     });
 
@@ -2117,7 +2340,13 @@
 
         if (v.tipo === "producto") {
           tipoIcono = `<i class="fa-solid fa-box" style="color: var(--amarillo);"></i> Producto`;
-          detalle = (v.items || []).map(i => `${i.cantidad}x ${i.nombre}`).join(", ");
+          const habEtiqueta = (v.habitacion && v.habitacion.numero) ? ` [Hab #${v.habitacion.numero}]` : "";
+          detalle = (v.items || []).map(i => `${i.cantidad}x ${i.nombre}`).join(", ") + habEtiqueta;
+        } else if (v.tipo === "mixto") {
+          tipoIcono = `<i class="fa-solid fa-file-invoice-dollar" style="color: #9c27b0;"></i> Factura Unificada`;
+          const h = v.habitacion || {};
+          const cantItems = (v.items || []).reduce((acc, it) => acc + (it.cantidad || 1), 0);
+          detalle = `Hab #${h.numero || '?'} (${h.noches || 1}n) + ${cantItems} producto(s)`;
         } else {
           tipoIcono = `<i class="fa-solid fa-bed" style="color: var(--azul);"></i> Habitación`;
           const h = v.habitacion || {};
@@ -2187,6 +2416,31 @@
             <td style="text-align: right;"><strong>${formatearDinero(it.subtotal)}</strong></td>
           </tr>
         `).join("");
+      } else if (v.tipo === "mixto") {
+        const numHab = h.numero || "?";
+        const nNoches = h.noches || 1;
+        const pNoche = h.precioNoche || 0;
+        const subtotalHab = nNoches * pNoche;
+
+        filasHtml = `
+          <tr style="background: #fdfaf0;">
+            <td>${nNoches}</td>
+            <td><strong>Alojamiento Habitación #${numHab}</strong> (${nNoches} noche${nNoches > 1 ? 's' : ''})</td>
+            <td style="text-align: right;">${formatearDinero(pNoche)}</td>
+            <td style="text-align: right;"><strong>${formatearDinero(subtotalHab)}</strong></td>
+          </tr>
+        `;
+
+        if (Array.isArray(v.items)) {
+          filasHtml += v.items.map(it => `
+            <tr>
+              <td>${it.cantidad}</td>
+              <td>Consumo: ${escapar(it.nombre)}</td>
+              <td style="text-align: right;">${formatearDinero(it.precioUnitario || (it.subtotal / it.cantidad))}</td>
+              <td style="text-align: right;"><strong>${formatearDinero(it.subtotal)}</strong></td>
+            </tr>
+          `).join("");
+        }
       } else {
         const numHab = h.numero || "?";
         const nNoches = h.noches || 1;
@@ -2225,10 +2479,17 @@
       const totalStr = formatearDinero(v.total);
       const tel = (v.clienteTelefono || h.telefonoCliente || "").replace(/[^0-9]/g, "");
 
+      let conceptoWA = 'Consumo Tienda / Inventario';
+      if (v.tipo === 'habitacion') {
+        conceptoWA = `Alojamiento Hab. #${h.numero || ''}`;
+      } else if (v.tipo === 'mixto') {
+        conceptoWA = `Alojamiento Hab. #${h.numero || ''} + Consumos de Tienda`;
+      }
+
       const mensajeWA = encodeURIComponent(
         `¡Hola ${cNombre}! 🏨 Te saludamos de *HOTEL VYC* (Pasto - Nariño, NIT: 12960993-0).\n\n` +
-        `Adjuntamos el resumen de tu comprobante de pago:\n` +
-        `• *Concepto:* ${v.tipo === 'habitacion' ? `Alojamiento Hab. #${h.numero || ''}` : 'Consumo Tienda / Inventario'}\n` +
+        `Adjuntamos el resumen de tu factura/comprobante de pago:\n` +
+        `• *Concepto:* ${conceptoWA}\n` +
         `• *Total Pagado:* ${totalStr}\n` +
         `• *Método:* ${String(v.metodoPago).toUpperCase()}\n` +
         `• *Atendido por:* ${v.nombreRecepcionista || 'Recepción'}\n\n` +
