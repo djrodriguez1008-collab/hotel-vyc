@@ -824,21 +824,76 @@
 
     .tabla-recepcionistas {
       width: 100%;
+      min-width: 100% !important;
       border-collapse: collapse;
-      font-size: 14px;
+      font-size: 13.5px;
       margin-top: 10px;
     }
 
     .tabla-recepcionistas th, .tabla-recepcionistas td {
-      padding: 10px 12px;
+      padding: 10px 10px;
       text-align: left;
       border-bottom: 1px solid #edf2f7;
+      vertical-align: middle;
     }
 
     .tabla-recepcionistas th {
       background: #f8fafc;
       color: var(--gris);
       font-weight: 600;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      box-shadow: 0 1px 0 #e2e8f0;
+    }
+
+    .kpis-inventario-admin {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .kpi-inv-card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-left: 4px solid var(--amarillo);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .kpi-inv-card span {
+      font-size: 11.5px;
+      color: #6b7280;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .kpi-inv-card strong {
+      font-size: 18px;
+      color: #111827;
+    }
+
+    .input-inline-inv {
+      width: 105px;
+      padding: 6px 8px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 13.5px;
+      font-weight: bold;
+      color: #111;
+      background: #fff;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .input-inline-inv:focus {
+      outline: none;
+      border-color: var(--amarillo);
+      box-shadow: 0 0 0 3px rgba(231, 185, 27, 0.2);
+      background: #fffdf5;
     }
 
     .badge-estado {
@@ -1185,7 +1240,7 @@
 
   <!-- MODAL 3: AUDITORÍA DE TURNOS DE CAJA Y GESTIÓN DE INVENTARIO (PROPIETARIO Y ADMINISTRADOR) -->
   <div id="modalCajaInventario" class="modal-overlay oculto">
-    <div class="modal-personal-card" style="max-width: 980px;">
+    <div class="modal-personal-card" style="max-width: 1060px;">
       <div class="modal-personal-header">
         <h2><i class="fa-solid fa-boxes-stacked" style="color: var(--amarillo);"></i> Auditoría de Turnos de Caja y Stock de Inventario</h2>
         <button type="button" class="btn-cerrar-modal" id="btnCerrarModalCajaInv">&times;</button>
@@ -1225,21 +1280,60 @@
           </button>
         </form>
 
-        <h3 style="margin-top: 22px; display: flex; justify-content: space-between; align-items: center;">
+        <!-- TARJETAS RESUMEN DE INVENTARIO (KPIs GERENCIA) -->
+        <div class="kpis-inventario-admin">
+          <div class="kpi-inv-card">
+            <span>Total Productos</span>
+            <strong id="kpiInvTotalProductos">0</strong>
+          </div>
+          <div class="kpi-inv-card" style="border-left-color: #2e7d32;">
+            <span>Unidades en Stock</span>
+            <strong id="kpiInvTotalUnidades" style="color: #2e7d32;">0 uds</strong>
+          </div>
+          <div class="kpi-inv-card" style="border-left-color: #1565c0;">
+            <span>Valor Total Inventario</span>
+            <strong id="kpiInvValorTotal" style="color: #1565c0;">$0</strong>
+          </div>
+          <div class="kpi-inv-card" style="border-left-color: #c62828;">
+            <span>Alerta Stock Bajo (≤ 5)</span>
+            <strong id="kpiInvStockBajo" style="color: #c62828;">0</strong>
+          </div>
+        </div>
+
+        <h3 style="margin-top: 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
           <span><i class="fa-solid fa-boxes-packing" style="color: var(--amarillo);"></i> Existencias Actuales (Recargar Stock o Cambiar Precio)</span>
-          <button type="button" id="btnRefrescarInvAdmin" class="btn-accion-sm" style="background: #eee;">
-            <i class="fa-solid fa-arrows-rotate"></i> Actualizar
-          </button>
+          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+            <input
+              type="text"
+              id="buscarProdAdmin"
+              placeholder="🔍 Buscar producto..."
+              style="padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px; width: 175px;"
+            >
+            <select
+              id="filtroCatAdmin"
+              style="padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px; background: #fff;"
+            >
+              <option value="todas">Todas las categorías</option>
+              <option value="bebidas">Bebidas</option>
+              <option value="snacks">Snacks y Papas</option>
+              <option value="preservativos">Preservativos</option>
+              <option value="otros">Aseo y Otros</option>
+            </select>
+            <button type="button" id="btnRefrescarInvAdmin" class="btn-accion-sm" style="background: #111; color: #e7b91b; border: 1px solid #111; padding: 6px 12px;">
+              <i class="fa-solid fa-arrows-rotate" id="iconoRefrescarInvAdmin"></i> Actualizar Lista
+            </button>
+          </div>
         </h3>
-        <div style="overflow-x: auto; max-height: 260px; overflow-y: auto;">
-          <table class="tabla-recepcionistas">
+
+        <div style="overflow-x: auto; max-height: 320px; overflow-y: auto; border: 1px solid #e5e7eb; border-radius: 8px; background: #fff;">
+          <table class="tabla-recepcionistas" style="margin-top: 0;">
             <thead>
               <tr>
                 <th>Producto</th>
                 <th>Categoría</th>
-                <th>Precio Unitario</th>
+                <th>Precio Unitario ($ COP)</th>
                 <th>Stock Disponible</th>
-                <th>Acciones Rápidas</th>
+                <th style="min-width: 245px;">Acciones (Guardar Precio / Stock)</th>
               </tr>
             </thead>
             <tbody id="tablaInventarioAdminBody">
@@ -2367,46 +2461,254 @@
     // ---------------------------------------------------------
     // 3. AUDITORÍA DE TURNOS DE CAJA E INVENTARIO DE PRODUCTOS
     // ---------------------------------------------------------
-    async function cargarInventarioAdmin() {
+    let catalogoAdminCache = [];
+
+    function actualizarKPIsInventario(prods) {
+      const elTotalProds = document.getElementById("kpiInvTotalProductos");
+      const elTotalUds = document.getElementById("kpiInvTotalUnidades");
+      const elValorTotal = document.getElementById("kpiInvValorTotal");
+      const elStockBajo = document.getElementById("kpiInvStockBajo");
+
+      const totalProds = prods.length;
+      const totalUds = prods.reduce((acc, p) => acc + Number(p.stock || 0), 0);
+      const valorTotal = prods.reduce((acc, p) => acc + (Number(p.precio || 0) * Number(p.stock || 0)), 0);
+      const stockBajo = prods.filter(p => Number(p.stock || 0) <= 5).length;
+
+      if (elTotalProds) elTotalProds.textContent = `${totalProds} productos`;
+      if (elTotalUds) elTotalUds.textContent = `${totalUds.toLocaleString("es-CO")} uds`;
+      if (elValorTotal) elValorTotal.textContent = `$${valorTotal.toLocaleString("es-CO")}`;
+      if (elStockBajo) elStockBajo.textContent = `${stockBajo} producto${stockBajo === 1 ? '' : 's'}`;
+    }
+
+    function renderizarTablaInventarioAdmin() {
       const tbody = document.getElementById("tablaInventarioAdminBody");
       if (!tbody) return;
 
+      const textoBusqueda = (document.getElementById("buscarProdAdmin")?.value || "").toLowerCase().trim();
+      const catFiltro = document.getElementById("filtroCatAdmin")?.value || "todas";
+
+      const filtrados = catalogoAdminCache.filter(p => {
+        const coincideNombre = !textoBusqueda || (p.nombre || "").toLowerCase().includes(textoBusqueda);
+        const coincideCat = catFiltro === "todas" || (p.categoria || "").toLowerCase() === catFiltro;
+        return coincideNombre && coincideCat;
+      });
+
+      if (filtrados.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding: 18px; color: #777;">No se encontraron productos con ese filtro.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtrados.map(p => `
+        <tr>
+          <td>
+            <strong>${escapar(p.nombre)}</strong>
+          </td>
+          <td>
+            <span style="text-transform: capitalize; background: #f3f4f6; padding: 3px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; color: #374151;">
+              ${escapar(p.categoria)}
+            </span>
+          </td>
+          <td>
+            <div style="display: flex; align-items: center; gap: 5px;">
+              <span style="font-weight: bold; color: #444;">$</span>
+              <input
+                type="number"
+                id="inputPrecio_${p._id}"
+                class="input-inline-inv"
+                value="${Number(p.precio || 0)}"
+                min="0"
+                step="100"
+                title="Edita el precio directamente aquí y haz clic en Guardar"
+              >
+            </div>
+          </td>
+          <td>
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <input
+                type="number"
+                id="inputStock_${p._id}"
+                class="input-inline-inv"
+                style="width: 72px;"
+                value="${Number(p.stock || 0)}"
+                min="0"
+                title="Edita la cantidad física total disponible"
+              >
+              <span class="badge-estado ${p.stock > 5 ? 'estado-activo' : 'estado-inactivo'}">
+                ${p.stock} uds
+              </span>
+            </div>
+          </td>
+          <td>
+            <div style="display: flex; gap: 5px; flex-wrap: wrap; align-items: center;">
+              <button
+                type="button"
+                class="btn-accion-sm"
+                style="background: #111; color: #e7b91b; border-color: #111;"
+                onclick="guardarFilaProductoAdmin('${p._id}', '${escapar(p.nombre)}')"
+                title="Guardar el nuevo precio y stock escritos en esta fila"
+              >
+                <i class="fa-solid fa-floppy-disk"></i> Guardar
+              </button>
+              <button
+                type="button"
+                class="btn-accion-sm btn-desactivar"
+                onclick="cambiarPrecioProducto('${p._id}', '${escapar(p.nombre)}', ${p.precio})"
+                title="Cambiar precio mediante ventana rápida"
+              >
+                <i class="fa-solid fa-tag"></i> Precio
+              </button>
+              <button
+                type="button"
+                class="btn-accion-sm btn-activar"
+                onclick="recargarStockProducto('${p._id}', '${escapar(p.nombre)}')"
+                title="Sumar unidades adicionales que ingresan al inventario"
+              >
+                <i class="fa-solid fa-plus"></i> Sumar
+              </button>
+              <button
+                type="button"
+                class="btn-accion-sm"
+                style="background: #fee2e2; color: #b91c1c; border-color: #fecaca;"
+                onclick="eliminarProductoAdmin('${p._id}', '${escapar(p.nombre)}')"
+                title="Retirar producto del catálogo"
+              >
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    async function cargarInventarioAdmin(mostrarNotificacion = false) {
+      const tbody = document.getElementById("tablaInventarioAdminBody");
+      const btnRef = document.getElementById("btnRefrescarInvAdmin");
+      const icoRef = document.getElementById("iconoRefrescarInvAdmin");
+      if (!tbody) return;
+
+      if (icoRef) icoRef.classList.add("fa-spin");
+      if (btnRef) btnRef.disabled = true;
+
       try {
-        const res = await fetch(API_INVENTARIO, {
+        // Si el usuario editó algún precio o stock en los inputs antes de darle a "Actualizar Lista", guardarlos primero
+        if (mostrarNotificacion && catalogoAdminCache.length > 0) {
+          let cambiosGuardados = 0;
+          for (const p of catalogoAdminCache) {
+            const inpP = document.getElementById(`inputPrecio_${p._id}`);
+            const inpS = document.getElementById(`inputStock_${p._id}`);
+            if (inpP && inpS) {
+              const nuevoP = Number(inpP.value);
+              const nuevoS = Number(inpS.value);
+              if ((!isNaN(nuevoP) && nuevoP >= 0 && nuevoP !== Number(p.precio)) ||
+                  (!isNaN(nuevoS) && nuevoS >= 0 && nuevoS !== Number(p.stock))) {
+                await fetch(`${API_INVENTARIO}/${p._id}`, {
+                  method: "PUT",
+                  headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
+                  },
+                  body: JSON.stringify({ precio: nuevoP, stock: nuevoS })
+                });
+                cambiosGuardados++;
+              }
+            }
+          }
+          if (cambiosGuardados > 0) {
+            mostrarAlertaEnModal(alertaCajaInv, `Se guardaron los cambios de precio/stock en ${cambiosGuardados} producto(s) y se actualizó la lista.`, "exito");
+            mostrarNotificacion = false;
+          }
+        }
+
+        const res = await fetch(`${API_INVENTARIO}?t=${Date.now()}`, {
           headers: { "Authorization": `Bearer ${token}` }
         });
         const data = await res.json();
-        const prods = data.productos || [];
+        catalogoAdminCache = data.productos || [];
 
-        if (prods.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;">No hay productos registrados.</td></tr>`;
-          return;
+        actualizarKPIsInventario(catalogoAdminCache);
+        renderizarTablaInventarioAdmin();
+
+        if (mostrarNotificacion) {
+          mostrarAlertaEnModal(alertaCajaInv, `Inventario actualizado correctamente (${catalogoAdminCache.length} productos en catálogo).`, "exito");
         }
-
-        tbody.innerHTML = prods.map(p => `
-          <tr>
-            <td><strong>${escapar(p.nombre)}</strong></td>
-            <td style="text-transform: capitalize;">${escapar(p.categoria)}</td>
-            <td>$${Number(p.precio || 0).toLocaleString("es-CO")}</td>
-            <td>
-              <span class="badge-estado ${p.stock > 3 ? 'estado-activo' : 'estado-inactivo'}">
-                ${p.stock} uds
-              </span>
-            </td>
-            <td>
-              <button type="button" class="btn-accion-sm btn-activar" onclick="recargarStockProducto('${p._id}', '${escapar(p.nombre)}')">
-                <i class="fa-solid fa-plus"></i> Sumar Stock
-              </button>
-              <button type="button" class="btn-accion-sm btn-desactivar" onclick="cambiarPrecioProducto('${p._id}', '${escapar(p.nombre)}', ${p.precio})">
-                <i class="fa-solid fa-pen"></i> Precio
-              </button>
-            </td>
-          </tr>
-        `).join("");
       } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="5" style="color:red; text-align:center;">Error al cargar inventario</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" style="color:red; text-align:center;">Error al cargar inventario: ${err.message}</td></tr>`;
+        if (mostrarNotificacion) {
+          mostrarAlertaEnModal(alertaCajaInv, "No fue posible actualizar el inventario.", "error");
+        }
+      } finally {
+        setTimeout(() => {
+          if (icoRef) icoRef.classList.remove("fa-spin");
+          if (btnRef) btnRef.disabled = false;
+        }, 400);
       }
     }
+
+    // Guardar directamente el precio y stock escritos en los cuadros de la fila
+    window.guardarFilaProductoAdmin = async function(id, nombre) {
+      const inpPrecio = document.getElementById(`inputPrecio_${id}`);
+      const inpStock = document.getElementById(`inputStock_${id}`);
+      if (!inpPrecio || !inpStock) return;
+
+      const precio = Number(inpPrecio.value);
+      const stock = Number(inpStock.value);
+
+      if (isNaN(precio) || precio < 0) {
+        alert("Por favor ingresa un precio válido ($ COP).");
+        return;
+      }
+      if (isNaN(stock) || stock < 0) {
+        alert("Por favor ingresa una cantidad de stock válida.");
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_INVENTARIO}/${id}`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+          },
+          body: JSON.stringify({ precio, stock })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.mensaje || "Error al guardar cambios del producto");
+
+        mostrarAlertaEnModal(
+          alertaCajaInv,
+          `Actualizado "${nombre}" — Nuevo Precio: $${precio.toLocaleString("es-CO")} | Stock: ${stock} uds.`,
+          "exito"
+        );
+        await cargarInventarioAdmin(false);
+      } catch (err) {
+        mostrarAlertaEnModal(alertaCajaInv, err.message, "error");
+      }
+    };
+
+    window.eliminarProductoAdmin = async function(id, nombre) {
+      if (!confirm(`¿Seguro que deseas retirar "${nombre}" del catálogo de inventario?`)) return;
+      try {
+        const res = await fetch(`${API_INVENTARIO}/${id}`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+          },
+          body: JSON.stringify({ activo: false })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.mensaje || "No se pudo retirar el producto");
+        mostrarAlertaEnModal(alertaCajaInv, `Producto "${nombre}" retirado del catálogo.`, "exito");
+        await cargarInventarioAdmin(false);
+      } catch (err) {
+        mostrarAlertaEnModal(alertaCajaInv, err.message, "error");
+      }
+    };
+
+    const buscarProdAdminEl = document.getElementById("buscarProdAdmin");
+    const filtroCatAdminEl = document.getElementById("filtroCatAdmin");
+    if (buscarProdAdminEl) buscarProdAdminEl.addEventListener("input", renderizarTablaInventarioAdmin);
+    if (filtroCatAdminEl) filtroCatAdminEl.addEventListener("change", renderizarTablaInventarioAdmin);
 
     window.recargarStockProducto = async function(id, nombre) {
       const cantStr = prompt(`¿Cuántas unidades nuevas deseas SUMAR al stock de "${nombre}"?`, "12");
@@ -2492,12 +2794,12 @@
       });
     }
 
-    async function cargarHistorialTurnosAdmin() {
+    async function cargarHistorialTurnosAdmin(mostrarNotificacion = false) {
       const tbody = document.getElementById("tablaTurnosAdminBody");
       if (!tbody) return;
 
       try {
-        const res = await fetch(`${API_TURNOS}/historial`, {
+        const res = await fetch(`${API_TURNOS}/historial?t=${Date.now()}`, {
           headers: { "Authorization": `Bearer ${token}` }
         });
         const data = await res.json();
@@ -2540,6 +2842,10 @@
             </tr>
           `;
         }).join("");
+
+        if (mostrarNotificacion) {
+          mostrarAlertaEnModal(alertaCajaInv, "Historial de turnos y arqueos de caja actualizado.", "exito");
+        }
       } catch (err) {
         tbody.innerHTML = `<tr><td colspan="8" style="color:red; text-align:center;">Error al consultar turnos</td></tr>`;
       }
@@ -2548,8 +2854,8 @@
     if (btnAuditoriaCaja) {
       btnAuditoriaCaja.addEventListener("click", () => {
         modalCajaInventario.classList.remove("oculto");
-        cargarInventarioAdmin();
-        cargarHistorialTurnosAdmin();
+        cargarInventarioAdmin(false);
+        cargarHistorialTurnosAdmin(false);
       });
     }
 
@@ -2560,10 +2866,10 @@
     }
 
     const btnRefrescarInvAdmin = document.getElementById("btnRefrescarInvAdmin");
-    if (btnRefrescarInvAdmin) btnRefrescarInvAdmin.addEventListener("click", cargarInventarioAdmin);
+    if (btnRefrescarInvAdmin) btnRefrescarInvAdmin.addEventListener("click", () => cargarInventarioAdmin(true));
 
     const btnRefrescarTurnosAdmin = document.getElementById("btnRefrescarTurnosAdmin");
-    if (btnRefrescarTurnosAdmin) btnRefrescarTurnosAdmin.addEventListener("click", cargarHistorialTurnosAdmin);
+    if (btnRefrescarTurnosAdmin) btnRefrescarTurnosAdmin.addEventListener("click", () => cargarHistorialTurnosAdmin(true));
   </script>
 </body>
 </html>
