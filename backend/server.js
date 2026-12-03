@@ -6,7 +6,9 @@ require("dotenv").config({ path: path.join(__dirname, ".env") });
 
 const app = express();
 
-mongoose.connect(process.env.MONGO_URI)
+const MONGO_URI = process.env.MONGO_URI || "mongodb://127.0.0.1:27017/hotel_vyc";
+
+mongoose.connect(MONGO_URI)
   .then(() => {
     console.log("MongoDB conectado correctamente");
   })
@@ -30,9 +32,11 @@ app.get("/", (req, res) => {
 });
 
 app.get("/api/health", (req, res) => {
+    const dbEstados = { 0: "desconectado", 1: "conectado", 2: "conectando", 3: "desconectando" };
     res.json({
         mensaje: "Backend Hotel VYC funcionando correctamente",
-        estado: "online"
+        estado: "online",
+        baseDeDatos: dbEstados[mongoose.connection.readyState] || "desconocido"
     });
 });
 

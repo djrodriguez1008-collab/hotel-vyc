@@ -2,8 +2,11 @@
 
 document.addEventListener("DOMContentLoaded", () => {
 
-    // API del backend Hotel VYC.
-    const API_RESERVAS = "http://localhost:3000/api/reservas";
+    // API del backend Hotel VYC (compatible local y producción).
+    const API_ORIGEN = window.location.protocol.startsWith("http")
+        ? window.location.origin
+        : "http://localhost:3000";
+    const API_RESERVAS = `${API_ORIGEN}/api/reservas`;
 
     // Habitaciones reales y tarifas definidas para el hotel.
     const habitaciones = [];
@@ -253,7 +256,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 ? elegidas.map(h => h.numero).join(", ")
                 : (fechasListas
                     ? `${disponiblesCount} de ${habitaciones.length} habitaciones disponibles`
-                    : "28 habitaciones para elegir");
+                    : `${habitaciones.length} habitaciones para elegir`);
         }
     }
 

@@ -1,6 +1,8 @@
+const path = require("path");
 const mongoose = require("mongoose");
 const readline = require("readline");
-require("dotenv").config();
+const bcrypt = require("bcryptjs");
+require("dotenv").config({ path: path.join(__dirname, ".env") });
 
 const Usuario = require("./models/Usuario");
 
@@ -15,113 +17,70 @@ function preguntar(texto) {
     });
 }
 
-async function actualizarDatosPropietario() {
+async function crearPropietario() {
     try {
-        if (!process.env.MONGO_URI) {
-            throw new Error("Falta configurar MONGO_URI en el archivo .env");
+        const mongoUri = process.env.MONGO_URI || "mongodb://127.0.0.1:27017/hotel_vyc";
+
+        console.log("\nConectando a MongoDB...");
+        await mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 5000 });
+
+        console.log("\n=== HOTEL VYC - CREAR CUENTA DE PROPIETARIO ===\n");
+
+        const nombre = (await preguntar("Nombre completo del propietario: ")).trim();
+        const usuario = (await preguntar("Usuario de acceso: ")).trim().toLowerCase();
+        const correo = (await preguntar("Correo electrónico (opcional): ")).trim().toLowerCase();
+        const telefono = (await preguntar("Teléfono (opcional): ")).trim() || null;
+
+        if (!nombre || !usuario) {
+            throw new Error("El nombre y el usuario son obligatorios.");
         }
 
-        await mongoose.connect(process.env.MONGO_URI);
-
-        console.log("\n=== ACTUALIZAR DATOS DEL PROPIETARIO ===\n");
-
-        const usuario = (
-            await preguntar("Usuario del propietario: ")
-        ).trim().toLowerCase();
-
-        const propietario = await Usuario.findOne({
-            usuario,
-            rol: "propietario"
-        });
-
-        if (!propietario) {
-            throw new Error(
-                "No se encontró al propietario. Verifica el usuario y el rol."
-            );
-        }
-
-        console.log("\nDatos actuales:");
-        console.log("Nombre:", propietario.nombre);
-        console.log("Usuario:", propietario.usuario);
-        console.log("Correo:", propietario.correo || "No registrado");
-        console.log("Teléfono:", propietario.telefono || "No registrado");
-
-        console.log("\nDeja un campo vacío si no deseas modificarlo.\n");
-
-        const nuevoNombre = (
-            await preguntar("Nuevo nombre completo: ")
-        ).trim();
-
-        const nuevoCorreo = (
-            await preguntar("Nuevo correo electrónico: ")
-        ).trim().toLowerCase();
-
-        const nuevoTelefono = (
-            await preguntar("Nuevo teléfono: ")
-        ).trim();
-
-        if (nuevoNombre) {
-            propietario.nombre = nuevoNombre;
-        }
-
-        if (nuevoCorreo) {
-            const correoValido =
-                /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nuevoCorreo);
-
-            if (!correoValido) {
-                throw new Error("El correo electrónico no es válido.");
+        let password = "";
+        while (!password || password.length < 6) {
+            password = (await preguntar("Contraseña (mínimo 6 caracteres): ")).trim();
+            if (password.length < 6) {
+                console.log("La contraseña debe tener al menos 6 caracteres.");
             }
+        }
 
-            const correoEnUso = await Usuario.findOne({
-                correo: nuevoCorreo,
-                _id: { $ne: propietario._id }
-            });
+        const existente = await Usuario.findOne({ usuario });
+        const passwordHash = await bcrypt.hash(password, 12);
 
-            if (correoEnUso) {
-                throw new Error(
-                    "Ese correo ya está registrado en otra cuenta."
-                );
+        if (existente) {
+            const confirmar = (await preguntar(`El usuario "${usuario}" ya existe. ¿Actualizar clave y rol a propietario? (S/N): `)).trim().toLowerCase();
+            if (confirmar !== "s" && confirmar !== "si") {
+                console.log("Operación cancelada.");
+                return;
             }
-
-            propietario.correo = nuevoCorreo;
-        }
-
-        if (nuevoTelefono) {
-            propietario.telefono = nuevoTelefono;
-        }
-
-        console.log("\nDatos que se van a guardar:");
-        console.log("Nombre:", propietario.nombre);
-        console.log("Usuario:", propietario.usuario);
-        console.log("Correo:", propietario.correo || "No registrado");
-        console.log("Teléfono:", propietario.telefono || "No registrado");
-
-        const confirmar = (
-            await preguntar("\n¿Deseas guardar estos cambios? (S/N): ")
-        ).trim().toLowerCase();
-
-        if (confirmar !== "s") {
-            console.log("\nOperación cancelada.");
+            existente.nombre = nombre;
+            existente.password = passwordHash;
+            existente.rol = "propietario";
+            existente.activo = true;
+            if (correo) existente.correo = correo;
+            if (telefono) existente.telefono = telefono;
+            await existente.save();
+            console.log(`\nPropietario "${usuario}" actualizado correctamente.`);
             return;
         }
 
-        await propietario.save();
+        await Usuario.create({
+            nombre,
+            usuario,
+            correo: correo || null,
+            telefono,
+            password: passwordHash,
+            rol: "propietario",
+            activo: true
+        });
 
-        console.log("\n¡Datos del propietario actualizados correctamente!");
-        console.log("La contraseña y el rol no se modificaron.");
-
+        console.log(`\nPropietario "${usuario}" creado correctamente. Ya puede ingresar en /gerencia.`);
     } catch (error) {
-        console.error(
-            "\nNo fue posible actualizar los datos:",
-            error.message
-        );
-
+        console.error("\n[ERROR]", error.message);
         process.exitCode = 1;
-
     } finally {
         rl.close();
         await mongoose.disconnect().catch(() => {});
     }
 }
 
-actualizarDatosPropietario();
+crearPropietario();

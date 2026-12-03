@@ -30,7 +30,10 @@
       }
     });
 
-    const API_RESERVAS = "http://localhost:3000/api/reservas";
+    const API_ORIGEN = window.location.protocol.startsWith("http")
+      ? window.location.origin
+      : "http://localhost:3000";
+    const API_RESERVAS = `${API_ORIGEN}/api/reservas`;
 
     const tabla = document.getElementById("tablaReservas");
     const mensaje = document.getElementById("mensaje");
