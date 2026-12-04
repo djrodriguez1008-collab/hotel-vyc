@@ -299,7 +299,19 @@
                 >
 
                 <button type="submit" id="btnRecuperar" class="btn-submit">
-                    <i class="fa-solid fa-paper-plane"></i> Enviar instrucciones al correo
+                    <i class="fa-solid fa-paper-plane"></i> Generar token de recuperación
+                </button>
+            </form>
+
+            <form id="formRestablecer" style="margin-top:18px;padding-top:16px;border-top:1px solid #e2e8f0;">
+                <label for="tokenRecuperar">Código / Token de recuperación</label>
+                <input type="text" id="tokenRecuperar" name="tokenRecuperar" placeholder="Pega aquí el token recibido" required>
+
+                <label for="nuevaPassword">Nueva contraseña (mínimo 6 caracteres)</label>
+                <input type="password" id="nuevaPassword" name="nuevaPassword" placeholder="Nueva contraseña" minlength="6" required>
+
+                <button type="submit" id="btnRestablecer" class="btn-submit">
+                    <i class="fa-solid fa-key"></i> Restablecer contraseña
                 </button>
             </form>
 
@@ -451,9 +463,38 @@
                 formRecuperar.reset();
             } finally {
                 btnRecuperar.disabled = false;
-                btnRecuperar.innerHTML = `<i class="fa-solid fa-paper-plane"></i> Enviar instrucciones al correo`;
+                btnRecuperar.innerHTML = `<i class="fa-solid fa-paper-plane"></i> Generar token de recuperación`;
             }
         });
+
+        const formRestablecer = document.getElementById("formRestablecer");
+        if (formRestablecer) {
+            formRestablecer.addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const token = document.getElementById("tokenRecuperar").value.trim();
+                const nuevaPassword = document.getElementById("nuevaPassword").value;
+                const btnRest = document.getElementById("btnRestablecer");
+                mensajeRecuperar.textContent = "";
+                btnRest.disabled = true;
+                try {
+                    const res = await fetch("/api/auth/restablecer-password", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ token, nuevaPassword })
+                    });
+                    const data = await res.json().catch(() => ({}));
+                    if (!res.ok) throw new Error(data.mensaje || "No se pudo restablecer la contraseña.");
+                    mensajeRecuperar.style.color = "#16a34a";
+                    mensajeRecuperar.textContent = data.mensaje;
+                    formRestablecer.reset();
+                } catch (err) {
+                    mensajeRecuperar.style.color = "#dc2626";
+                    mensajeRecuperar.textContent = err.message;
+                } finally {
+                    btnRest.disabled = false;
+                }
+            });
+        }
 
         window.addEventListener("pageshow", () => { if (formLogin) formLogin.reset(); });
         window.addEventListener("DOMContentLoaded", () => { if (formLogin) formLogin.reset(); });

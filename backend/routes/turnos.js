@@ -1,14 +1,21 @@
+"use strict";
+
 const express = require("express");
+const mongoose = require("mongoose");
 const Turno = require("../models/Turno");
 const Venta = require("../models/Venta");
 const Producto = require("../models/Producto");
 const Reserva = require("../models/Reserva");
 const verificarToken = require("../middleware/verificarToken");
+const {
+    obtenerHabitacion,
+    verificarConflictoHabitaciones
+} = require("../config/habitaciones");
 
 const router = express.Router();
 
 const soloPersonal = (req, res, next) => {
-    if (!["propietario", "administrador", "recepcionista"].includes(req.usuario.rol)) {
+    if (!req.usuario || !["propietario", "administrador", "recepcionista"].includes(req.usuario.rol)) {
         return res.status(403).json({
             exito: false,
             mensaje: "Acceso no autorizado para gestionar turnos y caja."
@@ -33,10 +40,9 @@ router.get("/activo", verificarToken, soloPersonal, async (req, res) => {
             });
         }
 
-        // Consultar ventas registradas durante este turno
         const ventas = await Venta.find({ turno: turno._id }).sort({ createdAt: -1 });
 
-        res.status(200).json({
+        return res.status(200).json({
             exito: true,
             turnoActivo: true,
             turno,
@@ -44,7 +50,7 @@ router.get("/activo", verificarToken, soloPersonal, async (req, res) => {
         });
     } catch (error) {
         console.error("Error al consultar turno activo:", error.message);
-        res.status(500).json({
+        return res.status(500).json({
             exito: false,
             mensaje: "Error al consultar el turno activo."
         });
@@ -54,16 +60,16 @@ router.get("/activo", verificarToken, soloPersonal, async (req, res) => {
 // 2. Abrir turno (ingreso de base de efectivo en caja)
 router.post("/abrir", verificarToken, soloPersonal, async (req, res) => {
     try {
-        const { baseEfectivo } = req.body;
+        const { baseEfectivo } = req.body || {};
+        const base = Number(baseEfectivo);
 
-        if (baseEfectivo === undefined || isNaN(Number(baseEfectivo)) || Number(baseEfectivo) < 0) {
+        if (baseEfectivo === undefined || baseEfectivo === "" || !Number.isFinite(base) || base < 0) {
             return res.status(400).json({
                 exito: false,
                 mensaje: "Debes ingresar una base inicial de efectivo válida (mayor o igual a 0)."
             });
         }
 
-        // Verificar si ya tiene un turno abierto
         const turnoExistente = await Turno.findOne({
             recepcionista: req.usuario.id,
             estado: "abierto"
@@ -76,8 +82,6 @@ router.post("/abrir", verificarToken, soloPersonal, async (req, res) => {
             });
         }
 
-        const base = Number(baseEfectivo);
-
         const nuevoTurno = await Turno.create({
             recepcionista: req.usuario.id,
             nombreRecepcionista: req.usuario.nombre,
@@ -85,26 +89,44 @@ router.post("/abrir", verificarToken, soloPersonal, async (req, res) => {
             efectivoEsperadoEnCaja: base,
             totalEfectivoVentas: 0,
             totalNequiVentas: 0,
+            totalVentasHabitaciones: 0,
+            totalVentasProductos: 0,
             totalGeneral: 0,
             estado: "abierto"
         });
 
-        res.status(201).json({
+        return res.status(201).json({
             exito: true,
             mensaje: `Turno abierto con éxito. Base inicial en caja: $${base.toLocaleString("es-CO")}.`,
             turno: nuevoTurno
         });
     } catch (error) {
         console.error("Error al abrir turno:", error.message);
-        res.status(500).json({
+        return res.status(500).json({
             exito: false,
             mensaje: "Error al abrir el turno."
         });
     }
 });
 
-// 3. Registrar venta durante el turno (productos del inventario o habitación presencial)
+// 3. Registrar venta durante el turno (CON VALIDACIÓN PREVIA Y ROLLBACK ATÓMICO)
 router.post("/venta", verificarToken, soloPersonal, async (req, res) => {
+    const descuentosAplicados = [];
+    let reservaCreada = null;
+
+    const revertirCambios = async () => {
+        for (const d of descuentosAplicados) {
+            await Producto.findByIdAndUpdate(d.productoId, {
+                $inc: { stock: d.cantidad }
+            }).catch((err) => console.error("Error al revertir stock:", err.message));
+        }
+        if (reservaCreada && reservaCreada._id) {
+            await Reserva.findByIdAndDelete(reservaCreada._id).catch((err) =>
+                console.error("Error al revertir reserva presencial:", err.message)
+            );
+        }
+    };
+
     try {
         const {
             tipo,
@@ -116,9 +138,9 @@ router.post("/venta", verificarToken, soloPersonal, async (req, res) => {
             clienteDocumento,
             clienteTelefono,
             clienteCorreo
-        } = req.body;
+        } = req.body || {};
 
-        // 1. Validar que tenga un turno abierto
+        // 1. Validar turno abierto
         const turno = await Turno.findOne({
             recepcionista: req.usuario.id,
             estado: "abierto"
@@ -131,7 +153,15 @@ router.post("/venta", verificarToken, soloPersonal, async (req, res) => {
             });
         }
 
-        const metodo = metodoPago ? metodoPago.toLowerCase().trim() : "efectivo";
+        // 2. Validar tipo de venta y método de pago
+        if (!["producto", "habitacion", "mixto"].includes(tipo)) {
+            return res.status(400).json({
+                exito: false,
+                mensaje: "El tipo de venta debe ser 'producto', 'habitacion' o 'mixto'."
+            });
+        }
+
+        const metodo = metodoPago ? String(metodoPago).toLowerCase().trim() : "efectivo";
         if (!["efectivo", "nequi", "tarjeta"].includes(metodo)) {
             return res.status(400).json({
                 exito: false,
@@ -139,192 +169,271 @@ router.post("/venta", verificarToken, soloPersonal, async (req, res) => {
             });
         }
 
-        let totalVenta = 0;
-        let totalProductos = 0;
-        let totalHabitacion = 0;
-        let itemsProcesados = [];
-        let detalleHabitacion = null;
+        // 3. PRE-VALIDAR PRODUCTOS COMPLETAMENTE ANTES DE MODIFICAR INVENTARIO
+        const planProductos = [];
+        const requiereProductos = tipo === "producto" || (tipo === "mixto" && Array.isArray(items) && items.length > 0);
 
-        // Función auxiliar para procesar y descontar stock de productos
-        const procesarProductos = async (listaItems) => {
-            let subtotalTotal = 0;
-            const procesados = [];
+        if (tipo === "producto" && (!Array.isArray(items) || items.length === 0)) {
+            return res.status(400).json({
+                exito: false,
+                mensaje: "Debes seleccionar al menos un producto para la venta."
+            });
+        }
 
-            for (const item of listaItems) {
-                const prod = await Producto.findById(item.productoId);
+        if (requiereProductos) {
+            // Consolidar cantidades por productoId para evitar bypass con ítems duplicados
+            const acumuladoPorProducto = new Map();
+
+            for (const item of items) {
+                if (!item || !mongoose.Types.ObjectId.isValid(item.productoId)) {
+                    return res.status(400).json({
+                        exito: false,
+                        mensaje: "Uno de los productos seleccionados no tiene un identificador válido."
+                    });
+                }
+
+                const cant = Number(item.cantidad);
+                if (!Number.isInteger(cant) || cant < 1) {
+                    return res.status(400).json({
+                        exito: false,
+                        mensaje: "La cantidad de cada producto debe ser un número entero mayor o igual a 1."
+                    });
+                }
+
+                const key = String(item.productoId);
+                acumuladoPorProducto.set(key, (acumuladoPorProducto.get(key) || 0) + cant);
+            }
+
+            for (const [prodId, cantTotal] of acumuladoPorProducto.entries()) {
+                const prod = await Producto.findById(prodId).lean();
                 if (!prod || !prod.activo) {
-                    throw new Error(`El producto seleccionado "${item.nombre || item.productoId}" no está disponible.`);
+                    return res.status(400).json({
+                        exito: false,
+                        mensaje: `El producto seleccionado (${prodId}) no existe o está inactivo.`
+                    });
                 }
 
-                const cant = Number(item.cantidad) || 1;
-                if (prod.stock < cant) {
-                    throw new Error(`Stock insuficiente para "${prod.nombre}". Disponibles: ${prod.stock}, solicitados: ${cant}.`);
+                if (!Number.isFinite(prod.precio) || prod.precio < 0) {
+                    return res.status(400).json({
+                        exito: false,
+                        mensaje: `El producto "${prod.nombre}" tiene un precio inválido.`
+                    });
                 }
 
-                const subtotal = prod.precio * cant;
-                subtotalTotal += subtotal;
+                if (prod.stock < cantTotal) {
+                    return res.status(400).json({
+                        exito: false,
+                        mensaje: `Stock insuficiente para "${prod.nombre}". Disponibles: ${prod.stock}, solicitados: ${cantTotal}.`
+                    });
+                }
 
-                // Descontar del inventario
-                prod.stock -= cant;
-                await prod.save();
-
-                procesados.push({
-                    producto: prod._id,
+                planProductos.push({
+                    productoId: prod._id,
                     nombre: prod.nombre,
-                    cantidad: cant,
+                    cantidad: cantTotal,
                     precioUnitario: prod.precio,
-                    subtotal
+                    subtotal: prod.precio * cantTotal
+                });
+            }
+        }
+
+        // 4. PRE-VALIDAR HABITACIÓN (EXISTENCIA, CAPACIDAD, TARIFA, NOCHES Y DISPONIBILIDAD)
+        let planHabitacion = null;
+        let detalleHabitacionSoloConsumo = null;
+
+        if (tipo === "habitacion" || tipo === "mixto") {
+            if (!habitacion || typeof habitacion !== "object") {
+                return res.status(400).json({
+                    exito: false,
+                    mensaje: "Debes proporcionar los datos de la habitación."
                 });
             }
 
-            return { subtotalTotal, procesados };
-        };
-
-        // Función auxiliar para registrar la estancia de la habitación
-        const procesarHabitacion = async (habData) => {
-            if (!habData || !habData.numero || !habData.huespedNombre || !habData.precioNoche) {
-                throw new Error("Debes completar el número de habitación, nombre del huésped y tarifa por noche.");
+            const numHab = Number(habitacion.numero);
+            const configHab = obtenerHabitacion(numHab);
+            if (!configHab) {
+                return res.status(400).json({
+                    exito: false,
+                    mensaje: `La habitación #${habitacion.numero} no existe en el catálogo oficial del Hotel VYC.`
+                });
             }
 
-            const numHab = Number(habData.numero);
-            const noches = Number(habData.noches) || 1;
-            const precioNoche = Number(habData.precioNoche);
-            const subtotalHab = precioNoche * noches;
+            if (!habitacion.huespedNombre || !String(habitacion.huespedNombre).trim()) {
+                return res.status(400).json({
+                    exito: false,
+                    mensaje: "Debes ingresar el nombre completo del huésped."
+                });
+            }
 
-            // Calcular fechas de estancia
+            const noches = Number(habitacion.noches === undefined ? 1 : habitacion.noches);
+            if (!Number.isInteger(noches) || noches < 1 || noches > 365) {
+                return res.status(400).json({
+                    exito: false,
+                    mensaje: "El número de noches debe ser un número entero entre 1 y 365."
+                });
+            }
+
+            const huespedes = Number(habitacion.huespedes === undefined ? 1 : habitacion.huespedes);
+            if (!Number.isInteger(huespedes) || huespedes < 1) {
+                return res.status(400).json({
+                    exito: false,
+                    mensaje: "La cantidad de huéspedes debe ser un número entero mayor o igual a 1."
+                });
+            }
+
+            if (huespedes > configHab.capacidad) {
+                return res.status(400).json({
+                    exito: false,
+                    mensaje: `La habitación #${numHab} (${configHab.tipo}) admite máximo ${configHab.capacidad} huéspedes; ingresaste ${huespedes}.`
+                });
+            }
+
+            const precioNoche = habitacion.precioNoche !== undefined && habitacion.precioNoche !== ""
+                ? Number(habitacion.precioNoche)
+                : configHab.precio;
+
+            if (!Number.isFinite(precioNoche) || precioNoche <= 0) {
+                return res.status(400).json({
+                    exito: false,
+                    mensaje: "La tarifa por noche debe ser un valor numérico válido mayor a 0."
+                });
+            }
+
             const hoyStr = new Date().toISOString().slice(0, 10);
             const fechaEntrada = new Date(`${hoyStr}T00:00:00.000Z`);
             const fechaSalida = new Date(fechaEntrada.getTime() + noches * 86400000);
 
-            // Verificar si la habitación ya está ocupada/reservada en esas fechas
-            const conflictoReserva = await Reserva.findOne({
-                estadoReserva: { $in: ["pendiente", "confirmada"] },
-                $or: [
-                    { habitacionNumero: numHab },
-                    { habitacionNumeros: numHab }
-                ],
-                fechaEntrada: { $lt: fechaSalida },
-                fechaSalida: { $gt: fechaEntrada }
-            });
+            const conflictos = await verificarConflictoHabitaciones(
+                Reserva,
+                [numHab],
+                fechaEntrada,
+                fechaSalida
+            );
 
-            if (conflictoReserva) {
-                throw new Error(`La habitación #${numHab} ya aparece reservada u ocupada en esas fechas (Reserva ${conflictoReserva.codigoReserva}).`);
+            if (conflictos.length > 0) {
+                return res.status(409).json({
+                    exito: false,
+                    codigo: "HABITACIONES_NO_DISPONIBLES",
+                    mensaje: `La habitación #${numHab} ya aparece reservada u ocupada en esas fechas.`
+                });
             }
 
-            // Registrar automáticamente la estancia en Reservas para bloquear disponibilidad
-            const codigoPresencial = `VYC-REC-${Date.now().toString(36).toUpperCase()}-${Math.floor(100 + Math.random() * 900)}`;
-            await Reserva.create({
-                codigoReserva: codigoPresencial,
-                habitacionNumero: numHab,
-                habitacionNumeros: [numHab],
-                cliente: {
-                    nombre: habData.huespedNombre.trim(),
-                    correo: habData.correo ? habData.correo.trim().toLowerCase() : "recepcion@hotelvyc.com",
-                    telefono: habData.telefono ? habData.telefono.trim() : "Mostrador"
-                },
+            planHabitacion = {
+                numHab,
+                configHab,
+                huespedNombre: String(habitacion.huespedNombre).trim(),
+                documentoCliente: String(habitacion.documentoCliente || clienteDocumento || "").trim(),
+                telefonoCliente: String(habitacion.telefono || clienteTelefono || "").trim(),
+                correoCliente: String(habitacion.correo || clienteCorreo || "").trim(),
+                noches,
+                huespedes,
+                precioNoche,
+                subtotalHab: precioNoche * noches,
                 fechaEntrada,
-                fechaSalida,
-                cantidadHuespedes: Number(habData.huespedes) || 1,
-                cantidadAdultos: Number(habData.huespedes) || 1,
+                fechaSalida
+            };
+        } else if (tipo === "producto" && habitacion && habitacion.numero !== undefined && habitacion.numero !== "") {
+            const numHab = Number(habitacion.numero);
+            if (!obtenerHabitacion(numHab)) {
+                return res.status(400).json({
+                    exito: false,
+                    mensaje: `La habitación #${habitacion.numero} indicada para el cargo no existe en el Hotel VYC.`
+                });
+            }
+            detalleHabitacionSoloConsumo = {
+                numero: numHab,
+                huespedNombre: habitacion.huespedNombre ? String(habitacion.huespedNombre).trim() : (clienteNombre || "Huésped"),
+                documentoCliente: String(habitacion.documentoCliente || clienteDocumento || "").trim(),
+                telefonoCliente: String(habitacion.telefono || clienteTelefono || "").trim(),
+                correoCliente: String(habitacion.correo || clienteCorreo || "").trim(),
+                noches: 0,
+                precioNoche: 0
+            };
+        }
+
+        // 5. APLICAR DESCUENTOS ATÓMICOS DE STOCK (SI UNO FALLA, SE REVIERTE TODO)
+        const itemsProcesados = [];
+        let totalProductos = 0;
+
+        for (const p of planProductos) {
+            const actualizado = await Producto.findOneAndUpdate(
+                { _id: p.productoId, activo: true, stock: { $gte: p.cantidad } },
+                { $inc: { stock: -p.cantidad } },
+                { new: true }
+            );
+
+            if (!actualizado) {
+                throw new Error(`Stock insuficiente o producto no disponible para "${p.nombre}". Operación revertida sin cambios.`);
+            }
+
+            descuentosAplicados.push({ productoId: p.productoId, cantidad: p.cantidad });
+            totalProductos += p.subtotal;
+            itemsProcesados.push({
+                producto: p.productoId,
+                nombre: p.nombre,
+                cantidad: p.cantidad,
+                precioUnitario: p.precioUnitario,
+                subtotal: p.subtotal
+            });
+        }
+
+        // 6. REGISTRAR RESERVA PRESENCIAL SI APLICA (VINCULADA 1 A 1 CON LA VENTA)
+        let totalHabitacion = 0;
+        let detalleHabitacion = detalleHabitacionSoloConsumo;
+
+        if (planHabitacion) {
+            const codigoPresencial = `VYC-REC-${Date.now().toString(36).toUpperCase()}-${Math.floor(100 + Math.random() * 900)}`;
+
+            reservaCreada = await Reserva.create({
+                codigoReserva: codigoPresencial,
+                habitacionNumero: planHabitacion.numHab,
+                habitacionNumeros: [planHabitacion.numHab],
+                cliente: {
+                    nombre: planHabitacion.huespedNombre,
+                    correo: planHabitacion.correoCliente
+                        ? planHabitacion.correoCliente.toLowerCase()
+                        : "recepcion@hotelvyc.com",
+                    telefono: planHabitacion.telefonoCliente || "Mostrador"
+                },
+                fechaEntrada: planHabitacion.fechaEntrada,
+                fechaSalida: planHabitacion.fechaSalida,
+                cantidadHuespedes: planHabitacion.huespedes,
+                cantidadAdultos: planHabitacion.huespedes,
                 cantidadNinos: 0,
-                precioPorNoche: precioNoche,
-                numeroNoches: noches,
-                precioTotal: subtotalHab,
+                precioPorNoche: planHabitacion.precioNoche,
+                numeroNoches: planHabitacion.noches,
+                precioTotal: planHabitacion.subtotalHab,
                 metodoPago: metodo === "nequi" ? "nequi" : "hotel",
                 estadoReserva: "confirmada",
                 estadoPago: "pagado",
                 observaciones: `Venta presencial en mostrador registrada por ${req.usuario.nombre}`
             });
 
-            return {
-                subtotalHab,
-                detalle: {
-                    numero: numHab,
-                    huespedNombre: habData.huespedNombre.trim(),
-                    documentoCliente: (habData.documentoCliente || clienteDocumento || "").trim(),
-                    telefonoCliente: (habData.telefono || clienteTelefono || "").trim(),
-                    correoCliente: (habData.correo || clienteCorreo || "").trim(),
-                    noches,
-                    precioNoche
-                }
+            totalHabitacion = planHabitacion.subtotalHab;
+            detalleHabitacion = {
+                numero: planHabitacion.numHab,
+                huespedNombre: planHabitacion.huespedNombre,
+                documentoCliente: planHabitacion.documentoCliente,
+                telefonoCliente: planHabitacion.telefonoCliente,
+                correoCliente: planHabitacion.correoCliente,
+                noches: planHabitacion.noches,
+                precioNoche: planHabitacion.precioNoche
             };
-        };
-
-        // Caso A: Venta individual de productos del inventario (al paso / mostrador o cargado a hab)
-        if (tipo === "producto") {
-            if (!Array.isArray(items) || items.length === 0) {
-                return res.status(400).json({
-                    exito: false,
-                    mensaje: "Debes seleccionar al menos un producto para la venta."
-                });
-            }
-
-            const resProds = await procesarProductos(items);
-            totalProductos = resProds.subtotalTotal;
-            itemsProcesados = resProds.procesados;
-            totalVenta = totalProductos;
-
-            if (habitacion && habitacion.numero) {
-                detalleHabitacion = {
-                    numero: Number(habitacion.numero),
-                    huespedNombre: habitacion.huespedNombre ? habitacion.huespedNombre.trim() : (clienteNombre || "Huésped"),
-                    documentoCliente: (habitacion.documentoCliente || clienteDocumento || "").trim(),
-                    telefonoCliente: (habitacion.telefono || clienteTelefono || "").trim(),
-                    correoCliente: (habitacion.correo || clienteCorreo || "").trim(),
-                    noches: 0,
-                    precioNoche: 0
-                };
-            }
-
-            turno.totalVentasProductos += totalProductos;
-
-        // Caso B: Venta presencial de habitación sola (sin consumos)
-        } else if (tipo === "habitacion") {
-            const resHab = await procesarHabitacion(habitacion);
-            totalHabitacion = resHab.subtotalHab;
-            detalleHabitacion = resHab.detalle;
-            totalVenta = totalHabitacion;
-
-            turno.totalVentasHabitaciones += totalHabitacion;
-
-        // Caso C: FACTURA UNIFICADA (Habitación + Consumos de productos en la misma factura)
-        } else if (tipo === "mixto") {
-            // 1. Procesar habitación
-            const resHab = await procesarHabitacion(habitacion);
-            totalHabitacion = resHab.subtotalHab;
-            detalleHabitacion = resHab.detalle;
-
-            // 2. Procesar productos
-            if (Array.isArray(items) && items.length > 0) {
-                const resProds = await procesarProductos(items);
-                totalProductos = resProds.subtotalTotal;
-                itemsProcesados = resProds.procesados;
-            }
-
-            totalVenta = totalHabitacion + totalProductos;
-
-            turno.totalVentasHabitaciones += totalHabitacion;
-            turno.totalVentasProductos += totalProductos;
-
-        } else {
-            return res.status(400).json({
-                exito: false,
-                mensaje: "El tipo de venta debe ser 'producto', 'habitacion' o 'mixto'."
-            });
         }
 
-        // Determinar datos del cliente
-        let finalClienteNombre = clienteNombre ? clienteNombre.trim() : "";
-        if (!finalClienteNombre && habitacion && habitacion.huespedNombre) {
-            finalClienteNombre = habitacion.huespedNombre.trim();
+        const totalVenta = totalHabitacion + totalProductos;
+
+        let finalClienteNombre = clienteNombre ? String(clienteNombre).trim() : "";
+        if (!finalClienteNombre && detalleHabitacion?.huespedNombre) {
+            finalClienteNombre = detalleHabitacion.huespedNombre;
         }
         if (!finalClienteNombre) finalClienteNombre = "Consumidor Final";
 
-        const finalClienteDoc = clienteDocumento ? clienteDocumento.trim() : (habitacion?.documentoCliente || "");
-        const finalClienteTel = clienteTelefono ? clienteTelefono.trim() : (habitacion?.telefono || "");
-        const finalClienteCor = clienteCorreo ? clienteCorreo.trim() : (habitacion?.correo || "");
+        const finalClienteDoc = clienteDocumento ? String(clienteDocumento).trim() : (detalleHabitacion?.documentoCliente || "");
+        const finalClienteTel = clienteTelefono ? String(clienteTelefono).trim() : (detalleHabitacion?.telefonoCliente || "");
+        const finalClienteCor = clienteCorreo ? String(clienteCorreo).trim() : (detalleHabitacion?.correoCliente || "");
 
-        // Crear registro de la venta
+        // 7. GUARDAR LA VENTA Y ACTUALIZAR CAJA DEL TURNO
         const nuevaVenta = await Venta.create({
             turno: turno._id,
             recepcionista: req.usuario.id,
@@ -332,27 +441,31 @@ router.post("/venta", verificarToken, soloPersonal, async (req, res) => {
             tipo,
             items: itemsProcesados,
             habitacion: detalleHabitacion,
+            reserva: reservaCreada ? reservaCreada._id : null,
+            codigoReserva: reservaCreada ? reservaCreada.codigoReserva : null,
             clienteNombre: finalClienteNombre,
             clienteDocumento: finalClienteDoc,
             clienteTelefono: finalClienteTel,
             clienteCorreo: finalClienteCor,
             metodoPago: metodo,
             total: totalVenta,
-            observaciones: observaciones ? observaciones.trim() : ""
+            observaciones: observaciones ? String(observaciones).trim() : ""
         });
 
-        // Actualizar acumuladores del turno
+        turno.totalVentasProductos = (turno.totalVentasProductos || 0) + totalProductos;
+        turno.totalVentasHabitaciones = (turno.totalVentasHabitaciones || 0) + totalHabitacion;
+
         if (metodo === "efectivo") {
-            turno.totalEfectivoVentas += totalVenta;
-            turno.efectivoEsperadoEnCaja = turno.baseEfectivo + turno.totalEfectivoVentas;
-        } else if (metodo === "nequi" || metodo === "tarjeta") {
-            turno.totalNequiVentas += totalVenta;
+            turno.totalEfectivoVentas = (turno.totalEfectivoVentas || 0) + totalVenta;
+            turno.efectivoEsperadoEnCaja = (turno.baseEfectivo || 0) + turno.totalEfectivoVentas;
+        } else {
+            turno.totalNequiVentas = (turno.totalNequiVentas || 0) + totalVenta;
         }
 
-        turno.totalGeneral += totalVenta;
+        turno.totalGeneral = (turno.totalGeneral || 0) + totalVenta;
         await turno.save();
 
-        res.status(201).json({
+        return res.status(201).json({
             exito: true,
             mensaje: `Venta registrada por $${totalVenta.toLocaleString("es-CO")} (${metodo}).`,
             venta: nuevaVenta,
@@ -363,24 +476,31 @@ router.post("/venta", verificarToken, soloPersonal, async (req, res) => {
                 efectivoEsperadoEnCaja: turno.efectivoEsperadoEnCaja
             }
         });
-
     } catch (error) {
-        console.error("Error al registrar venta:", error.message);
-        res.status(400).json({
+        await revertirCambios();
+        console.error("Error al registrar venta (cambios revertidos):", error.message);
+        return res.status(400).json({
             exito: false,
             mensaje: error.message || "Error interno al registrar la venta."
         });
     }
 });
 
-// 3.5. Anular una venta registrada en el turno activo (revierte caja, devuelve stock y libera habitación)
+// 3.5. Anular una venta específica del turno activo (1 a 1: solo afecta esa venta, su stock, su reserva y su caja)
 router.delete("/venta/:id", verificarToken, soloPersonal, async (req, res) => {
     try {
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+            return res.status(400).json({
+                exito: false,
+                mensaje: "Identificador de venta inválido."
+            });
+        }
+
         const venta = await Venta.findById(req.params.id);
         if (!venta) {
             return res.status(404).json({
                 exito: false,
-                mensaje: "La venta que intentas anular no existe."
+                mensaje: "La venta que intentas anular no existe o ya fue anulada."
             });
         }
 
@@ -392,10 +512,34 @@ router.delete("/venta/:id", verificarToken, soloPersonal, async (req, res) => {
             });
         }
 
-        // 1. Devolver stock al inventario si la venta tenía productos
+        // Control por rol: un recepcionista solo puede anular ventas de su propio turno abierto
+        if (
+            req.usuario.rol === "recepcionista" &&
+            String(turno.recepcionista) !== String(req.usuario.id)
+        ) {
+            return res.status(403).json({
+                exito: false,
+                mensaje: "Solo puedes anular ventas registradas en tu propio turno abierto."
+            });
+        }
+
+        // Eliminar atómicamente primero para impedir doble anulación concurrente
+        const ventaEliminada = await Venta.findOneAndDelete({
+            _id: venta._id,
+            turno: turno._id
+        });
+
+        if (!ventaEliminada) {
+            return res.status(404).json({
+                exito: false,
+                mensaje: "Esta venta ya fue anulada previamente."
+            });
+        }
+
+        // 1. Devolver exactamente el stock de los ítems de ESTA venta
         let subtotalProductos = 0;
-        if (Array.isArray(venta.items) && venta.items.length > 0) {
-            for (const item of venta.items) {
+        if (Array.isArray(ventaEliminada.items) && ventaEliminada.items.length > 0) {
+            for (const item of ventaEliminada.items) {
                 const cant = Number(item.cantidad) || 0;
                 subtotalProductos += Number(item.subtotal) || 0;
                 if (item.producto && cant > 0) {
@@ -406,31 +550,21 @@ router.delete("/venta/:id", verificarToken, soloPersonal, async (req, res) => {
             }
         }
 
-        // 2. Liberar reserva presencial si la venta incluía habitación
-        if ((venta.tipo === "habitacion" || venta.tipo === "mixto") && venta.habitacion && venta.habitacion.numero) {
-            const numHab = Number(venta.habitacion.numero);
-            const reservaAsociada = await Reserva.findOne({
-                codigoReserva: /^VYC-REC-/,
-                estadoReserva: "confirmada",
-                $or: [
-                    { habitacionNumero: numHab },
-                    { habitacionNumeros: numHab }
-                ]
-            }).sort({ createdAt: -1 });
-
-            if (reservaAsociada) {
-                await Reserva.findByIdAndDelete(reservaAsociada._id);
-            }
+        // 2. Liberar ÚNICAMENTE la reserva vinculada exactamente a esta venta
+        if (ventaEliminada.reserva) {
+            await Reserva.findByIdAndDelete(ventaEliminada.reserva);
+        } else if (ventaEliminada.codigoReserva) {
+            await Reserva.findOneAndDelete({ codigoReserva: ventaEliminada.codigoReserva });
         }
 
-        // 3. Restar valores de los acumuladores del turno activo
-        const totalVenta = Number(venta.total) || 0;
+        // 3. Restar exactamente los valores de ESTA venta en los acumuladores del turno
+        const totalVenta = Number(ventaEliminada.total) || 0;
         const subtotalHabitacion = Math.max(0, totalVenta - subtotalProductos);
 
         turno.totalVentasProductos = Math.max(0, (turno.totalVentasProductos || 0) - subtotalProductos);
         turno.totalVentasHabitaciones = Math.max(0, (turno.totalVentasHabitaciones || 0) - subtotalHabitacion);
 
-        if (venta.metodoPago === "efectivo") {
+        if (ventaEliminada.metodoPago === "efectivo") {
             turno.totalEfectivoVentas = Math.max(0, (turno.totalEfectivoVentas || 0) - totalVenta);
             turno.efectivoEsperadoEnCaja = (turno.baseEfectivo || 0) + turno.totalEfectivoVentas;
         } else {
@@ -440,16 +574,20 @@ router.delete("/venta/:id", verificarToken, soloPersonal, async (req, res) => {
         turno.totalGeneral = Math.max(0, (turno.totalGeneral || 0) - totalVenta);
         await turno.save();
 
-        // 4. Eliminar el registro de la venta anulada
-        await Venta.findByIdAndDelete(venta._id);
-
-        res.status(200).json({
+        return res.status(200).json({
             exito: true,
-            mensaje: `Venta por $${totalVenta.toLocaleString("es-CO")} anulada correctamente. Se descontó de caja y se restauró el inventario.`
+            mensaje: `Venta por $${totalVenta.toLocaleString("es-CO")} anulada correctamente. Se actualizó la caja y se restituyó el inventario.`,
+            cajaActual: {
+                baseEfectivo: turno.baseEfectivo,
+                totalEfectivo: turno.totalEfectivoVentas,
+                totalNequi: turno.totalNequiVentas,
+                efectivoEsperadoEnCaja: turno.efectivoEsperadoEnCaja,
+                totalGeneral: turno.totalGeneral
+            }
         });
     } catch (error) {
         console.error("Error al anular venta:", error.message);
-        res.status(500).json({
+        return res.status(500).json({
             exito: false,
             mensaje: "No fue posible anular la venta."
         });
@@ -459,7 +597,7 @@ router.delete("/venta/:id", verificarToken, soloPersonal, async (req, res) => {
 // 4. Cerrar turno con arqueo y cuadre de caja
 router.post("/cerrar", verificarToken, soloPersonal, async (req, res) => {
     try {
-        const { efectivoEntregado, observaciones } = req.body;
+        const { efectivoEntregado, observaciones } = req.body || {};
 
         const turno = await Turno.findOne({
             recepcionista: req.usuario.id,
@@ -473,14 +611,14 @@ router.post("/cerrar", verificarToken, soloPersonal, async (req, res) => {
             });
         }
 
-        if (efectivoEntregado === undefined || isNaN(Number(efectivoEntregado)) || Number(efectivoEntregado) < 0) {
+        const contado = Number(efectivoEntregado);
+        if (efectivoEntregado === undefined || efectivoEntregado === "" || !Number.isFinite(contado) || contado < 0) {
             return res.status(400).json({
                 exito: false,
                 mensaje: "Debes ingresar el valor total de efectivo físico contado en caja."
             });
         }
 
-        const contado = Number(efectivoEntregado);
         const esperado = turno.baseEfectivo + turno.totalEfectivoVentas;
         const diferencia = contado - esperado;
 
@@ -489,7 +627,7 @@ router.post("/cerrar", verificarToken, soloPersonal, async (req, res) => {
         turno.diferenciaCaja = diferencia;
         turno.fechaCierre = new Date();
         turno.estado = "cerrado";
-        if (observaciones) turno.observaciones = observaciones.trim();
+        if (observaciones) turno.observaciones = String(observaciones).trim();
 
         await turno.save();
 
@@ -500,7 +638,7 @@ router.post("/cerrar", verificarToken, soloPersonal, async (req, res) => {
             diagnosticoCuadre = `Faltante en caja de -$${Math.abs(diferencia).toLocaleString("es-CO")}.`;
         }
 
-        res.status(200).json({
+        return res.status(200).json({
             exito: true,
             mensaje: `Turno cerrado con éxito. ${diagnosticoCuadre}`,
             resumenCuadre: {
@@ -517,17 +655,16 @@ router.post("/cerrar", verificarToken, soloPersonal, async (req, res) => {
                 diagnosticoCuadre
             }
         });
-
     } catch (error) {
         console.error("Error al cerrar turno:", error.message);
-        res.status(500).json({
+        return res.status(500).json({
             exito: false,
             mensaje: "Error interno al cerrar el turno."
         });
     }
 });
 
-// 5. Historial de turnos y arqueos (propietario ve todos, recepcionista ve los suyos)
+// 5. Historial de turnos y arqueos (propietario/admin ven todos, recepcionista ve solo los suyos)
 router.get("/historial", verificarToken, soloPersonal, async (req, res) => {
     try {
         const filtro = {};
@@ -540,14 +677,14 @@ router.get("/historial", verificarToken, soloPersonal, async (req, res) => {
             .limit(50)
             .lean();
 
-        res.status(200).json({
+        return res.status(200).json({
             exito: true,
             total: turnos.length,
             turnos
         });
     } catch (error) {
         console.error("Error al consultar historial de turnos:", error.message);
-        res.status(500).json({
+        return res.status(500).json({
             exito: false,
             mensaje: "Error al consultar el historial de turnos."
         });
@@ -555,4 +692,3 @@ router.get("/historial", verificarToken, soloPersonal, async (req, res) => {
 });
 
 module.exports = router;
-

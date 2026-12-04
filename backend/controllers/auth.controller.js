@@ -134,4 +134,60 @@ const solicitarRecuperacion = async (req, res) => {
     }
 };
 
-module.exports = { login, solicitarRecuperacion };
+// Restablecer contraseña usando el token de recuperación vigente
+const restablecerPassword = async (req, res) => {
+    try {
+        const { token, nuevaPassword } = req.body || {};
+
+        if (!token || !String(token).trim()) {
+            return res.status(400).json({
+                exito: false,
+                mensaje: "Debes proporcionar un token de recuperación válido."
+            });
+        }
+
+        if (!nuevaPassword || String(nuevaPassword).length < 6) {
+            return res.status(400).json({
+                exito: false,
+                mensaje: "La nueva contraseña debe tener al menos 6 caracteres."
+            });
+        }
+
+        const usuarioEncontrado = await Usuario.findOne({
+            tokenRecuperacion: String(token).trim(),
+            expiracionTokenRecuperacion: { $gt: new Date() }
+        }).select("+password +tokenRecuperacion +expiracionTokenRecuperacion");
+
+        if (!usuarioEncontrado) {
+            return res.status(400).json({
+                exito: false,
+                mensaje: "El token de recuperación es inválido o ya expiró."
+            });
+        }
+
+        if (!usuarioEncontrado.activo) {
+            return res.status(403).json({
+                exito: false,
+                mensaje: "Esta cuenta está desactivada. Contacta al propietario."
+            });
+        }
+
+        usuarioEncontrado.password = await bcrypt.hash(String(nuevaPassword), 12);
+        usuarioEncontrado.tokenRecuperacion = undefined;
+        usuarioEncontrado.expiracionTokenRecuperacion = undefined;
+        await usuarioEncontrado.save();
+
+        return res.status(200).json({
+            exito: true,
+            mensaje: "Contraseña restablecida correctamente. Ya puedes iniciar sesión."
+        });
+    } catch (error) {
+        console.error("Error al restablecer contraseña:", error);
+        return res.status(500).json({
+            exito: false,
+            mensaje: "Error interno al restablecer la contraseña."
+        });
+    }
+};
+
+module.exports = { login, solicitarRecuperacion, restablecerPassword };

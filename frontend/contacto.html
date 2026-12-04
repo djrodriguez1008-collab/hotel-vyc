@@ -1489,38 +1489,50 @@
     ====================================================== -->
 
     <script>
-
-        const formulario =
-            document.getElementById("formularioContacto");
-
+        const formulario = document.getElementById("formularioContacto");
 
         if (formulario) {
+            formulario.addEventListener("submit", async function(event) {
+                event.preventDefault();
 
-            formulario.addEventListener(
-                "submit",
-                function(event) {
+                const btnSubmit = formulario.querySelector('button[type="submit"]');
+                const nombre = document.getElementById("nombre").value.trim();
+                const email = document.getElementById("email").value.trim();
+                const telefono = document.getElementById("telefono") ? document.getElementById("telefono").value.trim() : "";
+                const motivo = document.getElementById("motivo") ? document.getElementById("motivo").value : "Consulta general";
+                const mensaje = document.getElementById("mensaje").value.trim();
 
-                    event.preventDefault();
+                const apiOrigen = window.location.protocol.startsWith("http")
+                    ? window.location.origin
+                    : "http://localhost:3000";
 
-
-                    const nombre =
-                        document.getElementById("nombre").value.trim();
-
-
-                    alert(
-                        "Gracias por contactarnos, " +
-                        nombre +
-                        ". En breve podremos atender tu solicitud."
-                    );
-
-
-                    formulario.reset();
-
+                if (btnSubmit) {
+                    btnSubmit.disabled = true;
+                    btnSubmit.textContent = "Enviando...";
                 }
-            );
 
+                try {
+                    const res = await fetch(`${apiOrigen}/api/contacto`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ nombre, email, telefono, motivo, mensaje })
+                    });
+                    const data = await res.json().catch(() => ({}));
+                    if (!res.ok) {
+                        throw new Error(data.mensaje || "No se pudo enviar tu mensaje.");
+                    }
+                    alert(data.mensaje || `Gracias por contactarnos, ${nombre}. Tu solicitud fue registrada.`);
+                    formulario.reset();
+                } catch (err) {
+                    alert("Error al enviar el mensaje: " + (err.message || "Intenta nuevamente."));
+                } finally {
+                    if (btnSubmit) {
+                        btnSubmit.disabled = false;
+                        btnSubmit.textContent = "Enviar mensaje";
+                    }
+                }
+            });
         }
-
     </script>
 
 
@@ -1528,7 +1540,7 @@
          JAVASCRIPT GENERAL
     ====================================================== -->
 
-    <script src="app.js"></script>
+    <script src="js/app.js"></script>
 
 
 <!-- PIE DE PÁGINA DEL HOTEL -->

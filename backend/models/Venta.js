@@ -93,6 +93,16 @@ const ventaSchema = new mongoose.Schema(
         },
         items: [itemVentaSchema],
         habitacion: detalleHabitacionSchema,
+        reserva: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Reserva",
+            default: null
+        },
+        codigoReserva: {
+            type: String,
+            trim: true,
+            default: null
+        },
         clienteNombre: {
             type: String,
             trim: true,

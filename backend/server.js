@@ -62,32 +62,38 @@ app.use("/api/inventario", inventarioRoutes);
 const turnosRoutes = require("./routes/turnos");
 app.use("/api/turnos", turnosRoutes);
 
+const contactoRoutes = require("./routes/contacto");
+app.use("/api/contacto", contactoRoutes);
+
+const { listarHabitaciones } = require("./config/habitaciones");
+app.get("/api/habitaciones", (req, res) => {
+    const habitaciones = listarHabitaciones();
+    res.json({ exito: true, total: habitaciones.length, habitaciones });
+});
+
 // ================================
-// RUTAS PRIVADAS DEL SISTEMA INTERNO (Carpeta frontend/sistema)
+// RUTAS PRIVADAS DEL SISTEMA INTERNO (Única fuente: frontend/sistema)
 // ================================
-app.get("/sistema", (req, res) => {
-    res.sendFile(path.join(__dirname, "../frontend/sistema/login-admin.html"));
+const SISTEMA_DIR = path.join(__dirname, "../frontend/sistema");
+
+app.get(["/sistema", "/login-admin.html", "/sistema/login-admin.html"], (req, res) => {
+    res.sendFile(path.join(SISTEMA_DIR, "login-admin.html"));
 });
 
-// Portal exclusivo para recepción (apertura de turno y caja)
-app.get("/recepcion", (req, res) => {
-    res.sendFile(path.join(__dirname, "../frontend/sistema/login-recepcion.html"));
+app.get(["/recepcion", "/login-recepcion.html", "/sistema/login-recepcion.html"], (req, res) => {
+    res.sendFile(path.join(SISTEMA_DIR, "login-recepcion.html"));
 });
 
-// Portal exclusivo para gerencia (propietario y administración)
-app.get("/gerencia", (req, res) => {
-    res.sendFile(path.join(__dirname, "../frontend/sistema/login-gerencia.html"));
-});
-app.get("/administracion", (req, res) => {
-    res.sendFile(path.join(__dirname, "../frontend/sistema/login-gerencia.html"));
+app.get(["/gerencia", "/administracion", "/login-gerencia.html", "/sistema/login-gerencia.html"], (req, res) => {
+    res.sendFile(path.join(SISTEMA_DIR, "login-gerencia.html"));
 });
 
-// Acceso directo a los paneles dentro de /sistema
-app.get("/sistema/panel-recepcion.html", (req, res) => {
-    res.sendFile(path.join(__dirname, "../frontend/sistema/panel-recepcion.html"));
+app.get(["/panel-recepcion.html", "/sistema/panel-recepcion.html"], (req, res) => {
+    res.sendFile(path.join(SISTEMA_DIR, "panel-recepcion.html"));
 });
-app.get("/sistema/admin-reservas.html", (req, res) => {
-    res.sendFile(path.join(__dirname, "../frontend/sistema/admin-reservas.html"));
+
+app.get(["/admin-reservas.html", "/sistema/admin-reservas.html"], (req, res) => {
+    res.sendFile(path.join(SISTEMA_DIR, "admin-reservas.html"));
 });
 
 // Servir archivos estáticos del frontend para acceso directo en http://localhost:3000/index.html
