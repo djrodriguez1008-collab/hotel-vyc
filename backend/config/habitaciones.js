@@ -1,13 +1,12 @@
 "use strict";
 
-// Catálogo oficial centralizado de las 30 habitaciones del Hotel VYC (Pasto, Nariño)
+// Catálogo oficial centralizado de las 28 habitaciones del Hotel VYC (Pasto, Nariño)
 const HABITACIONES = Object.freeze({
     101: { numero: 101, tipo: "doble", capacidad: 4, precio: 80000 },
     102: { numero: 102, tipo: "sencilla", capacidad: 2, precio: 40000 },
     103: { numero: 103, tipo: "sencilla", capacidad: 2, precio: 40000 },
     104: { numero: 104, tipo: "sencilla", capacidad: 2, precio: 40000 },
     105: { numero: 105, tipo: "sencilla", capacidad: 2, precio: 40000 },
-    106: { numero: 106, tipo: "sencilla", capacidad: 2, precio: 40000 },
 
     201: { numero: 201, tipo: "doble", capacidad: 4, precio: 80000 },
     202: { numero: 202, tipo: "sencilla", capacidad: 2, precio: 40000 },
@@ -33,8 +32,7 @@ const HABITACIONES = Object.freeze({
     404: { numero: 404, tipo: "sencilla", capacidad: 2, precio: 40000 },
     405: { numero: 405, tipo: "sencilla", capacidad: 2, precio: 40000 },
     406: { numero: 406, tipo: "sencilla", capacidad: 2, precio: 40000 },
-    407: { numero: 407, tipo: "sencilla", capacidad: 2, precio: 40000 },
-    408: { numero: 408, tipo: "sencilla", capacidad: 2, precio: 40000 }
+    407: { numero: 407, tipo: "sencilla", capacidad: 2, precio: 40000 }
 });
 
 function obtenerHabitacion(numero) {

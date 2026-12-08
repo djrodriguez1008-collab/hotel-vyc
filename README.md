@@ -2,7 +2,7 @@
 
 Sistema web full-stack para el **Hotel VYC** (frente al Parque de San Miguel, Pasto, Nariño, Colombia), desarrollado como proyecto productivo del SENA (Técnico en Programación de Software).
 
-Permite a los huéspedes conocer el hotel, consultar disponibilidad real de sus **30 habitaciones**, solicitar reservas y enviar mensajes de contacto; y al personal interno gestionar **reservas, usuarios por rol, inventario, ventas de mostrador y turnos con arqueo de caja**.
+Permite a los huéspedes conocer el hotel, consultar disponibilidad real de sus **28 habitaciones**, solicitar reservas y enviar mensajes de contacto; y al personal interno gestionar **reservas, usuarios por rol, inventario, ventas de mostrador y turnos con arqueo de caja**.
 
 ---
 
@@ -17,7 +17,7 @@ Permite a los huéspedes conocer el hotel, consultar disponibilidad real de sus 
 hotel-vyc/
 ├── backend/
 │   ├── config/
-│   │   └── habitaciones.js       # Catálogo oficial de 30 habitaciones y validación de conflictos
+│   │   └── habitaciones.js       # Catálogo oficial de 28 habitaciones y validación de conflictos
 │   ├── controllers/
 │   │   └── auth.controller.js    # Login, recuperación y restablecimiento de contraseña
 │   ├── middleware/

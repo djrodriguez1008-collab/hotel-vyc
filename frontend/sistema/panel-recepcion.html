@@ -1187,7 +1187,7 @@
 
             <!-- Filtros de habitaciones -->
             <div class="filtros-categoria" id="filtrosHabitacionesRecepcion">
-              <button type="button" class="btn-filtro btn-filtro-hab activo" data-filtro-hab="todas">Todas (30)</button>
+              <button type="button" class="btn-filtro btn-filtro-hab activo" id="btnFiltroHabTodas" data-filtro-hab="todas">Todas (28)</button>
               <button type="button" class="btn-filtro btn-filtro-hab" data-filtro-hab="disponibles">Solo Disponibles</button>
               <button type="button" class="btn-filtro btn-filtro-hab" data-filtro-hab="doble">Dobles</button>
               <button type="button" class="btn-filtro btn-filtro-hab" data-filtro-hab="sencilla">Sencillas</button>
@@ -1998,6 +1998,9 @@
         const total = catalogoHabitaciones.length;
         const libres = habitacionesDisponiblesSet.size;
         const ocupadas = Math.max(0, total - libres);
+
+        const btnTodas = document.getElementById("btnFiltroHabTodas");
+        if (btnTodas) btnTodas.textContent = `Todas (${total})`;
 
         if (resumenHabs) {
           resumenHabs.innerHTML = `

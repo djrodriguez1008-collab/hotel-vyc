@@ -116,7 +116,7 @@ async function ejecutarPruebas() {
 
             const habs = await api("/api/habitaciones");
             assert.strictEqual(habs.status, 200);
-            assert.strictEqual(habs.data.total, 30);
+            assert.strictEqual(habs.data.total, 28);
             return `MongoDB=${h.data.baseDeDatos}, habitaciones=${habs.data.total}`;
         });
 
@@ -142,11 +142,11 @@ async function ejecutarPruebas() {
 
         // 3. Reservas: creación, bloqueo por doble reserva y bloqueo al reactivar cancelada
         await prueba("3. Gestión de reservas: crear, bloquear doble reserva y bloquear reactivación conflictiva", async () => {
-            // 3a. Crear Reserva A en habitación 408
+            // 3a. Crear Reserva A en habitación 406
             const resA = await api("/api/reservas", {
                 method: "POST",
                 body: {
-                    habitacionNumeros: [408],
+                    habitacionNumeros: [406],
                     cliente: { nombre: "Cliente A Prueba", correo: "clientea@test.com", telefono: "3001112233" },
                     fechaEntrada: fEntrada,
                     fechaSalida: fSalida,
@@ -159,11 +159,11 @@ async function ejecutarPruebas() {
             const idA = resA.data.reserva._id;
             idsLimpiar.reservas.push(idA);
 
-            // 3b. Intentar doble reserva en 408 mismas fechas -> debe devolver 409
+            // 3b. Intentar doble reserva en 406 mismas fechas -> debe devolver 409
             const resDup = await api("/api/reservas", {
                 method: "POST",
                 body: {
-                    habitacionNumeros: [408],
+                    habitacionNumeros: [406],
                     cliente: { nombre: "Cliente Duplicado", correo: "dup@test.com", telefono: "3004445566" },
                     fechaEntrada: fEntrada,
                     fechaSalida: fSalida,
@@ -182,11 +182,11 @@ async function ejecutarPruebas() {
             });
             assert.strictEqual(cancA.status, 200);
 
-            // 3d. Crear Reserva B en 408 (ahora disponible)
+            // 3d. Crear Reserva B en 406 (ahora disponible)
             const resB = await api("/api/reservas", {
                 method: "POST",
                 body: {
-                    habitacionNumeros: [408],
+                    habitacionNumeros: [406],
                     cliente: { nombre: "Cliente B Prueba", correo: "clienteb@test.com", telefono: "3007778899" },
                     fechaEntrada: fEntrada,
                     fechaSalida: fSalida,
@@ -198,7 +198,7 @@ async function ejecutarPruebas() {
             assert.strictEqual(resB.status, 201, resB.data.mensaje);
             idsLimpiar.reservas.push(resB.data.reserva._id);
 
-            // 3e. Intentar REACTIVAR Reserva A (cancelada -> confirmada) mientras B ocupa 408 -> DEBE BLOQUEARSE (409)
+            // 3e. Intentar REACTIVAR Reserva A (cancelada -> confirmada) mientras B ocupa 406 -> DEBE BLOQUEARSE (409)
             const reactivar = await api(`/api/reservas/${idA}/estado`, {
                 method: "PATCH",
                 token: tokenAdmin,

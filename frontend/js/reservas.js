@@ -15,7 +15,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const inicio = piso * 100;
 
-        const ultimaHabitacion = piso === 1 ? 106 : inicio + 8;
+        const ultimaHabitacion = piso === 1 ? 105 : (piso === 4 ? 407 : inicio + 8);
 
         for (let numero = inicio + 1; numero <= ultimaHabitacion; numero++) {
 
