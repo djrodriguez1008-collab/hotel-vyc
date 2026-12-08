@@ -609,7 +609,7 @@
         padding: 0;
         background: #fff;
       }
-      .acciones-factura, .btn-cerrar-modal, .modal-cabecera {
+      .acciones-factura, .btn-cerrar-modal, .modal-cabecera, .no-imprimir {
         display: none !important;
       }
       .modal-contenido {
@@ -1386,6 +1386,29 @@
         <button type="button" class="btn-cerrar-modal" id="btnCerrarModalFactura">&times;</button>
       </div>
 
+      <!-- REGISTRO RÁPIDO DE NIT / CÉDULA DEL CLIENTE PARA FACTURACIÓN (NO SE IMPRIME) -->
+      <div class="no-imprimir" style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px;">
+        <label for="inputFacDocGerencia" style="display: block; font-size: 12.5px; font-weight: 700; color: #78350f; margin-bottom: 6px;">
+          <i class="fa-solid fa-id-card" style="color: #d97706;"></i> Registro de NIT o N° de Cédula del Cliente:
+        </label>
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <input
+            type="text"
+            id="inputFacDocGerencia"
+            placeholder="Ej: 1085234567 o 900123456-1"
+            style="flex: 1; padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13.5px;"
+          >
+          <button
+            type="button"
+            id="btnGuardarDocGerencia"
+            style="padding: 8px 14px; background: #111; color: #e7b91b; border: none; border-radius: 6px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap;"
+          >
+            <i class="fa-solid fa-floppy-disk"></i> Guardar NIT / Cédula
+          </button>
+        </div>
+        <div id="msgDocGerencia" style="font-size: 12px; margin-top: 5px; display: none;"></div>
+      </div>
+
       <!-- FORMATO TICKET IMPRESIÓN -->
       <div id="contenedorTicketImpresion" class="ticket-impresion">
         <div class="ticket-header">
@@ -1409,6 +1432,7 @@
         <div class="ticket-seccion">
           <div style="font-weight: bold; margin-bottom: 3px;">DATOS DEL HUÉSPED / CLIENTE:</div>
           <div><strong>Nombre / Razón:</strong> <span id="facClienteNombre">Consumidor Final</span></div>
+          <div><strong>NIT / Cédula:</strong> <span id="facClienteDoc">No registra</span></div>
           <div><strong>Teléfono:</strong> <span id="facClienteTel">---</span></div>
           <div><strong>Correo:</strong> <span id="facClienteCorreo">---</span></div>
         </div>
@@ -1639,12 +1663,14 @@
       const filtradas = reservas.filter(reserva => {
         const cliente = reserva.cliente || {};
         const nombre = String(cliente.nombre || "").toLowerCase();
+        const documento = String(cliente.documento || "").toLowerCase();
         const correo = String(cliente.correo || "").toLowerCase();
         const codigo = String(reserva.codigoReserva || "").toLowerCase();
         const telefono = String(cliente.telefono || "").toLowerCase();
 
         const coincideTexto =
           nombre.includes(texto) ||
+          documento.includes(texto) ||
           correo.includes(texto) ||
           codigo.includes(texto) ||
           telefono.includes(texto);
@@ -1703,6 +1729,7 @@
 
             <td>
               ${escapar(cliente.nombre || "Sin nombre")}
+              ${cliente.documento ? `<small style="color: #111; font-weight: 600;">NIT / CC: ${escapar(cliente.documento)}</small>` : ""}
               <small>${escapar(cliente.correo || cliente.email || "")}</small>
               <small>${escapar(cliente.telefono || "")}</small>
             </td>
@@ -1977,9 +2004,16 @@
 
       // Datos del cliente
       const c = r.cliente || {};
+      const cDoc = c.documento || "";
       document.getElementById("facClienteNombre").textContent = c.nombre || "Consumidor Final";
+      document.getElementById("facClienteDoc").textContent = cDoc || "No registra";
       document.getElementById("facClienteTel").textContent = c.telefono || "No registra";
       document.getElementById("facClienteCorreo").textContent = c.correo || c.email || "No registra";
+
+      const inpDoc = document.getElementById("inputFacDocGerencia");
+      const msgDoc = document.getElementById("msgDocGerencia");
+      if (inpDoc) inpDoc.value = cDoc;
+      if (msgDoc) { msgDoc.style.display = "none"; msgDoc.textContent = ""; }
 
       // Noches y habitaciones
       const nochesNum = Number(r.numeroNoches) || 1;
@@ -2011,6 +2045,61 @@
       window.print();
     });
 
+    // Guardar NIT / Cédula del cliente directamente desde la factura en Gerencia
+    const btnGuardarDocGerencia = document.getElementById("btnGuardarDocGerencia");
+    if (btnGuardarDocGerencia) {
+      btnGuardarDocGerencia.addEventListener("click", async () => {
+        if (!facturaReservaActual || !facturaReservaActual._id) return;
+        const inp = document.getElementById("inputFacDocGerencia");
+        const msg = document.getElementById("msgDocGerencia");
+        const nuevoDoc = inp ? inp.value.trim() : "";
+
+        btnGuardarDocGerencia.disabled = true;
+        btnGuardarDocGerencia.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Guardando...`;
+
+        try {
+          const res = await fetch(`${API_RESERVAS}/${encodeURIComponent(facturaReservaActual._id)}`, {
+            method: "PATCH",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${token}`
+            },
+            body: JSON.stringify({ clienteDocumento: nuevoDoc })
+          });
+
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.mensaje || "No se pudo guardar el NIT / Cédula.");
+
+          if (!facturaReservaActual.cliente) facturaReservaActual.cliente = {};
+          facturaReservaActual.cliente.documento = nuevoDoc;
+
+          // Actualizar caché local y tabla de reservas
+          const idx = reservas.findIndex(item => String(item._id) === String(facturaReservaActual._id));
+          if (idx !== -1) {
+            if (!reservas[idx].cliente) reservas[idx].cliente = {};
+            reservas[idx].cliente.documento = nuevoDoc;
+            mostrarReservas();
+          }
+
+          document.getElementById("facClienteDoc").textContent = nuevoDoc || "No registra";
+          if (msg) {
+            msg.style.display = "block";
+            msg.style.color = "#15803d";
+            msg.innerHTML = `<i class="fa-solid fa-circle-check"></i> NIT / Cédula guardado correctamente en la factura.`;
+          }
+        } catch (err) {
+          if (msg) {
+            msg.style.display = "block";
+            msg.style.color = "#dc2626";
+            msg.textContent = err.message;
+          }
+        } finally {
+          btnGuardarDocGerencia.disabled = false;
+          btnGuardarDocGerencia.innerHTML = `<i class="fa-solid fa-floppy-disk"></i> Guardar NIT / Cédula`;
+        }
+      });
+    }
+
     document.getElementById("btnEnviarWhatsAppFac").addEventListener("click", () => {
       if (!facturaReservaActual) return;
       const r = facturaReservaActual;
@@ -2019,9 +2108,12 @@
       const totalStr = dinero(r.precioTotal);
       const tel = (c.telefono || "").replace(/[^0-9]/g, "");
 
+      const docLinea = c.documento ? `• *NIT / Cédula:* ${c.documento}\n` : "";
+
       const mensajeWA = encodeURIComponent(
         `¡Hola ${cNombre}! 🏨 Te saludamos de *HOTEL VYC* (Pasto - Nariño, NIT: 12960993-0).\n\n` +
         `Adjuntamos el resumen de tu comprobante de reserva *${r.codigoReserva || ''}*:\n` +
+        docLinea +
         `• *Habitación:* ${habitaciones(r)}\n` +
         `• *Estancia:* ${fecha(r.fechaEntrada)} hasta ${fecha(r.fechaSalida)} (${r.numeroNoches || 1} noches)\n` +
         `• *Total Liquidado:* ${totalStr}\n` +
@@ -2053,11 +2145,13 @@
     });
 
     function abrirClienteCorreoReserva(destinatario, cNombre, r) {
+      const docCliente = r.cliente && r.cliente.documento ? `- NIT / Cédula: ${r.cliente.documento}\n` : "";
       const asunto = encodeURIComponent(`Comprobante de Reserva ${r.codigoReserva || ''} - Hotel VYC Pasto`);
       const cuerpo = encodeURIComponent(
         `Estimado(a) ${cNombre},\n\n` +
         `Le confirmamos la emisión de su comprobante en HOTEL VYC (Pasto - Nariño · NIT: 12960993-0).\n\n` +
         `Detalle de la Reserva:\n` +
+        docCliente +
         `- Código de Reserva: ${r.codigoReserva || ''}\n` +
         `- Habitación: ${habitaciones(r)}\n` +
         `- Entrada: ${fecha(r.fechaEntrada)} · Salida: ${fecha(r.fechaSalida)}\n` +

@@ -36,6 +36,11 @@ const reservaSchema = new mongoose.Schema(
         required: true,
         trim: true
       },
+      documento: {
+        type: String,
+        trim: true,
+        default: ""
+      },
       correo: {
         type: String,
         required: true,

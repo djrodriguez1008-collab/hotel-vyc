@@ -390,6 +390,7 @@ router.post("/venta", verificarToken, soloPersonal, async (req, res) => {
                 habitacionNumeros: [planHabitacion.numHab],
                 cliente: {
                     nombre: planHabitacion.huespedNombre,
+                    documento: planHabitacion.documentoCliente || "",
                     correo: planHabitacion.correoCliente
                         ? planHabitacion.correoCliente.toLowerCase()
                         : "recepcion@hotelvyc.com",
@@ -482,6 +483,68 @@ router.post("/venta", verificarToken, soloPersonal, async (req, res) => {
         return res.status(400).json({
             exito: false,
             mensaje: error.message || "Error interno al registrar la venta."
+        });
+    }
+});
+
+// 3.4. Actualizar NIT / Cédula o nombre del cliente en una venta / factura registrada
+router.patch("/venta/:id/cliente", verificarToken, soloPersonal, async (req, res) => {
+    try {
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+            return res.status(400).json({
+                exito: false,
+                mensaje: "Identificador de venta inválido."
+            });
+        }
+
+        const { clienteDocumento, clienteNombre } = req.body;
+        const venta = await Venta.findById(req.params.id);
+        if (!venta) {
+            return res.status(404).json({
+                exito: false,
+                mensaje: "La factura o venta seleccionada no existe."
+            });
+        }
+
+        const docLimpio = clienteDocumento !== undefined ? String(clienteDocumento || "").trim() : undefined;
+        const nombreLimpio = (clienteNombre !== undefined && String(clienteNombre).trim())
+            ? String(clienteNombre).trim()
+            : undefined;
+
+        if (docLimpio !== undefined) {
+            venta.clienteDocumento = docLimpio;
+            if (venta.habitacion) {
+                venta.habitacion.documentoCliente = docLimpio;
+            }
+        }
+
+        if (nombreLimpio !== undefined) {
+            venta.clienteNombre = nombreLimpio;
+            if (venta.habitacion) {
+                venta.habitacion.huespedNombre = nombreLimpio;
+            }
+        }
+
+        await venta.save();
+
+        // Sincronizar también con la reserva vinculada (si aplica)
+        if (venta.reserva && (docLimpio !== undefined || nombreLimpio !== undefined)) {
+            const actualizacionReserva = {};
+            if (docLimpio !== undefined) actualizacionReserva["cliente.documento"] = docLimpio;
+            if (nombreLimpio !== undefined) actualizacionReserva["cliente.nombre"] = nombreLimpio;
+            await Reserva.findByIdAndUpdate(venta.reserva, { $set: actualizacionReserva }).catch(() => {});
+        }
+
+        return res.status(200).json({
+            exito: true,
+            mensaje: "Datos de facturación (NIT / Cédula) actualizados correctamente.",
+            venta
+        });
+    } catch (error) {
+        console.error("Error al actualizar datos del cliente en venta:", error.message);
+        return res.status(500).json({
+            exito: false,
+            mensaje: "No fue posible actualizar el NIT o Cédula en la factura."
         });
     }
 });

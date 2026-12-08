@@ -274,6 +274,7 @@ router.post("/", async (req, res) => {
             habitacionNumeros: numeros,
             cliente: {
                 nombre: cliente.nombre.trim(),
+                documento: typeof cliente.documento === "string" ? cliente.documento.trim() : "",
                 correo,
                 telefono: cliente.telefono.trim()
             },
@@ -348,11 +349,13 @@ async function actualizarReservaHelper(req, res, { soloPago = false, soloEstado 
 
         const estadoReserva = soloPago ? undefined : req.body.estadoReserva;
         const estadoPago = soloEstado ? undefined : req.body.estadoPago;
+        const clienteDocumento = (!soloPago && !soloEstado) ? req.body.clienteDocumento : undefined;
+        const clienteNombre = (!soloPago && !soloEstado) ? req.body.clienteNombre : undefined;
 
-        if (!estadoReserva && !estadoPago) {
+        if (!estadoReserva && !estadoPago && clienteDocumento === undefined && clienteNombre === undefined) {
             return res.status(400).json({
                 exito: false,
-                mensaje: "Debes indicar el nuevo estado de la reserva o del pago."
+                mensaje: "Debes indicar el nuevo estado o los datos del cliente a actualizar."
             });
         }
 
@@ -384,9 +387,8 @@ async function actualizarReservaHelper(req, res, { soloPago = false, soloEstado 
         const estadoReservaFinal = estadoReserva || reserva.estadoReserva;
         const estadoPagoFinal = estadoPago || reserva.estadoPago;
 
-        // Validar disponibilidad SIEMPRE que la reserva quede activa ("pendiente" o "confirmada")
-        // Esto impide reactivar una reserva cancelada o completada si otra ocupa esas habitaciones y fechas.
-        if (["pendiente", "confirmada"].includes(estadoReservaFinal)) {
+        // Validar disponibilidad cuando se cambia el estado a uno activo ("pendiente" o "confirmada")
+        if ((estadoReserva || estadoPago) && ["pendiente", "confirmada"].includes(estadoReservaFinal)) {
             const habitacionesDeReserva = obtenerHabitacionesReserva(reserva);
             const coincidencias = await verificarConflictoHabitaciones(
                 Reserva,
@@ -428,6 +430,14 @@ async function actualizarReservaHelper(req, res, { soloPago = false, soloEstado 
 
         if (estadoReserva) reserva.estadoReserva = estadoReserva;
         if (estadoPago) reserva.estadoPago = estadoPago;
+        if (clienteDocumento !== undefined) {
+            if (!reserva.cliente) reserva.cliente = {};
+            reserva.cliente.documento = String(clienteDocumento || "").trim();
+        }
+        if (clienteNombre !== undefined && String(clienteNombre).trim()) {
+            if (!reserva.cliente) reserva.cliente = {};
+            reserva.cliente.nombre = String(clienteNombre).trim();
+        }
 
         await reserva.save();
 

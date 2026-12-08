@@ -1,10 +1,43 @@
 const path = require("path");
+const zlib = require("zlib");
 const express = require("express");
 const cors = require("cors");
 const mongoose = require("mongoose");
 require("dotenv").config({ path: path.join(__dirname, ".env") });
 
 const app = express();
+
+// Compresión Gzip nativa para acelerar la carga de HTML, CSS, JS y JSON
+app.use((req, res, next) => {
+    const acceptEncoding = req.headers["accept-encoding"] || "";
+    if (!acceptEncoding.includes("gzip")) return next();
+    if (/\.(jpg|jpeg|png|gif|webp|ico|woff2?|mp4)$/i.test(req.path)) return next();
+
+    const originalSend = res.send.bind(res);
+    const originalJson = res.json.bind(res);
+
+    res.json = (body) => {
+        const jsonStr = JSON.stringify(body);
+        if (Buffer.byteLength(jsonStr) < 1024) {
+            return originalJson(body);
+        }
+        res.setHeader("Content-Type", "application/json; charset=utf-8");
+        res.setHeader("Content-Encoding", "gzip");
+        res.setHeader("Vary", "Accept-Encoding");
+        return res.end(zlib.gzipSync(jsonStr));
+    };
+
+    res.send = (body) => {
+        if (typeof body === "string" && Buffer.byteLength(body) >= 1024 && !res.getHeader("Content-Encoding")) {
+            res.setHeader("Content-Encoding", "gzip");
+            res.setHeader("Vary", "Accept-Encoding");
+            return res.end(zlib.gzipSync(body));
+        }
+        return originalSend(body);
+    };
+
+    next();
+});
 
 const MONGO_URI = process.env.MONGO_URI || "mongodb://127.0.0.1:27017/hotel_vyc";
 
@@ -32,11 +65,13 @@ app.get("/", (req, res) => {
 });
 
 app.get("/api/health", (req, res) => {
+    res.setHeader("Cache-Control", "no-store");
     const dbEstados = { 0: "desconectado", 1: "conectado", 2: "conectando", 3: "desconectando" };
     res.json({
         mensaje: "Backend Hotel VYC funcionando correctamente",
         estado: "online",
-        baseDeDatos: dbEstados[mongoose.connection.readyState] || "desconocido"
+        baseDeDatos: dbEstados[mongoose.connection.readyState] || "desconocido",
+        hora: new Date().toISOString()
     });
 });
 
@@ -96,8 +131,18 @@ app.get(["/admin-reservas.html", "/sistema/admin-reservas.html"], (req, res) => 
     res.sendFile(path.join(SISTEMA_DIR, "admin-reservas.html"));
 });
 
-// Servir archivos estáticos del frontend para acceso directo en http://localhost:3000/index.html
-app.use(express.static(path.join(__dirname, "../frontend")));
+// Servir archivos estáticos del frontend con caché para imágenes, CSS y JS (carga mucho más rápida)
+app.use(express.static(path.join(__dirname, "../frontend"), {
+    maxAge: "7d",
+    etag: true,
+    setHeaders: (res, filePath) => {
+        if (filePath.endsWith(".html")) {
+            res.setHeader("Cache-Control", "no-cache");
+        } else if (/\.(jpg|jpeg|png|webp|css|js)$/i.test(filePath)) {
+            res.setHeader("Cache-Control", "public, max-age=604800");
+        }
+    }
+}));
 
 // ================================
 // SERVIDOR

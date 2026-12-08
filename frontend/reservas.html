@@ -1296,6 +1296,15 @@
                 </div>
 
                 <div class="campo">
+                    <label for="documento">NIT o N° de Cédula (opcional)</label>
+                    <input type="text"
+                           id="documento"
+                           name="documento"
+                           maxlength="30"
+                           placeholder="Para registro en factura">
+                </div>
+
+                <div class="campo">
                     <label for="telefono">Teléfono de contacto</label>
                     <input type="tel"
                            id="telefono"
@@ -1305,7 +1314,7 @@
                            required>
                 </div>
 
-                <div class="campo completo">
+                <div class="campo">
                     <label for="correo">Correo electrónico</label>
                     <input type="email"
                            id="correo"
@@ -1985,6 +1994,7 @@ document.addEventListener("DOMContentLoaded", () => {
             habitacionNumeros: elegidas.map(h => h.numero),
             cliente: {
                 nombre: $("nombre").value.trim(),
+                documento: $("documento") ? $("documento").value.trim() : "",
                 correo: $("correo").value.trim(),
                 telefono: $("telefono").value.trim()
             },

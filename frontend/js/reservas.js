@@ -552,6 +552,7 @@ document.addEventListener("DOMContentLoaded", () => {
             habitacionNumeros: elegidas.map(h => h.numero),
             cliente: {
                 nombre: $("nombre").value.trim(),
+                documento: $("documento") ? $("documento").value.trim() : "",
                 correo: $("correo").value.trim(),
                 telefono: $("telefono").value.trim()
             },
