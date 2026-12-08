@@ -1144,31 +1144,65 @@
 
       <!-- 2. OPERACIONES: INVENTARIO (POS) Y HABITACIONES PRESENCIALES -->
       <div class="contenedor-operaciones">
-        <!-- PANEL IZQUIERDO: PUNTO DE VENTA INVENTARIO -->
+        <!-- PANEL IZQUIERDO: CATÁLOGO DE TIENDA Y HABITACIONES DISPONIBLES -->
         <div class="panel-bloque">
-          <h2>
-            <span><i class="fa-solid fa-boxes-stacked" style="color: var(--amarillo);"></i> Venta de Inventario Diario</span>
-            <div style="display: flex; gap: 8px; align-items: center;">
-              <button type="button" id="btnActualizarStock" class="btn-header" style="color: #333; border-color: #ccc; padding: 6px 12px; font-size: 14px;" title="Refrescar catálogo y caja">
-                <i class="fa-solid fa-arrows-rotate" id="iconoRefrescarInv"></i>
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap;">
+            <div class="tabs-modo-cobro" style="flex: 1; margin-bottom: 0; padding-bottom: 0; border-bottom: none;">
+              <button type="button" class="btn-tab-cobro activo" id="tabCatalogoProductos" onclick="seleccionarVistaCatalogo('productos')">
+                <i class="fa-solid fa-boxes-stacked"></i> Tienda / Mecato
+              </button>
+              <button type="button" class="btn-tab-cobro" id="tabCatalogoHabitaciones" onclick="seleccionarVistaCatalogo('habitaciones')">
+                <i class="fa-solid fa-bed"></i> Habitaciones (Vender Presencial)
               </button>
             </div>
-          </h2>
-
-          <!-- Filtros de categoría -->
-          <div class="filtros-categoria">
-            <button type="button" class="btn-filtro activo" data-categoria="todos">Todos</button>
-            <button type="button" class="btn-filtro" data-categoria="bebidas">Bebidas</button>
-            <button type="button" class="btn-filtro" data-categoria="snacks">Snacks y Papas</button>
-            <button type="button" class="btn-filtro" data-categoria="preservativos">Preservativos</button>
-            <button type="button" class="btn-filtro" data-categoria="otros">Aseo y Otros</button>
+            <button type="button" id="btnActualizarStock" class="btn-header" style="color: #333; border-color: #ccc; padding: 8px 12px; font-size: 14px;" title="Refrescar inventario, habitaciones y caja">
+              <i class="fa-solid fa-arrows-rotate" id="iconoRefrescarInv"></i>
+            </button>
           </div>
 
-          <!-- Cuadrícula de productos -->
-          <div class="grid-productos" id="gridProductos">
-            <p style="grid-column: 1/-1; text-align: center; color: #888; padding: 30px;">
-              Cargando productos del inventario...
-            </p>
+          <!-- VISTA A: TIENDA / INVENTARIO DIARIO -->
+          <div id="vistaCatalogoProductos">
+            <!-- Filtros de categoría -->
+            <div class="filtros-categoria">
+              <button type="button" class="btn-filtro activo" data-categoria="todos">Todos</button>
+              <button type="button" class="btn-filtro" data-categoria="bebidas">Bebidas</button>
+              <button type="button" class="btn-filtro" data-categoria="snacks">Snacks y Papas</button>
+              <button type="button" class="btn-filtro" data-categoria="preservativos">Preservativos</button>
+              <button type="button" class="btn-filtro" data-categoria="otros">Aseo y Otros</button>
+            </div>
+
+            <!-- Cuadrícula de productos -->
+            <div class="grid-productos" id="gridProductos">
+              <p style="grid-column: 1/-1; text-align: center; color: #888; padding: 30px;">
+                Cargando productos del inventario...
+              </p>
+            </div>
+          </div>
+
+          <!-- VISTA B: HABITACIONES DISPONIBLES PARA VENTA PRESENCIAL -->
+          <div id="vistaCatalogoHabitaciones" class="oculto">
+            <div id="resumenHabitacionesRecepcion" style="background: #f8fafc; border: 1px solid var(--gris-borde); border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; font-size: 13px; color: #333; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+              <span><i class="fa-solid fa-spinner fa-spin"></i> Consultando disponibilidad real de habitaciones...</span>
+            </div>
+
+            <!-- Filtros de habitaciones -->
+            <div class="filtros-categoria" id="filtrosHabitacionesRecepcion">
+              <button type="button" class="btn-filtro btn-filtro-hab activo" data-filtro-hab="todas">Todas (30)</button>
+              <button type="button" class="btn-filtro btn-filtro-hab" data-filtro-hab="disponibles">Solo Disponibles</button>
+              <button type="button" class="btn-filtro btn-filtro-hab" data-filtro-hab="doble">Dobles</button>
+              <button type="button" class="btn-filtro btn-filtro-hab" data-filtro-hab="sencilla">Sencillas</button>
+              <button type="button" class="btn-filtro btn-filtro-hab" data-filtro-hab="piso1">Piso 1</button>
+              <button type="button" class="btn-filtro btn-filtro-hab" data-filtro-hab="piso2">Piso 2</button>
+              <button type="button" class="btn-filtro btn-filtro-hab" data-filtro-hab="piso3">Piso 3</button>
+              <button type="button" class="btn-filtro btn-filtro-hab" data-filtro-hab="piso4">Piso 4</button>
+            </div>
+
+            <!-- Cuadrícula de habitaciones -->
+            <div class="grid-productos" id="gridHabitacionesRecepcion">
+              <p style="grid-column: 1/-1; text-align: center; color: #888; padding: 30px;">
+                Cargando catálogo de habitaciones...
+              </p>
+            </div>
           </div>
         </div>
 
@@ -1207,19 +1241,38 @@
                 <span id="txtTotalCarrito" style="color: var(--verde);">$0</span>
               </div>
 
-              <!-- Datos del cliente en venta individual (Nombre y NIT / Cédula) -->
-              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px;">
-                <div>
-                  <label style="font-size: 12.5px; font-weight: 600; display: block; margin-bottom: 4px;">
-                    Nombre del Cliente (Opcional):
-                  </label>
-                  <input type="text" id="ventaIndCliente" placeholder="Consumidor Final">
+              <!-- Datos completos del cliente en venta individual -->
+              <div style="background: #ffffff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 8px; margin-top: 4px;">
+                <div style="font-size: 12px; font-weight: 700; color: #444; text-transform: uppercase;">
+                  <i class="fa-solid fa-id-card" style="color: var(--amarillo);"></i> Datos del Cliente (Opcional para factura):
                 </div>
-                <div>
-                  <label style="font-size: 12.5px; font-weight: 600; display: block; margin-bottom: 4px;">
-                    NIT / N° de Cédula (Opcional):
-                  </label>
-                  <input type="text" id="ventaIndDocumento" placeholder="Ej: 1085234567 o NIT">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                  <div>
+                    <label style="font-size: 12px; font-weight: 600; display: block; margin-bottom: 3px;">
+                      Nombre / Razón Social:
+                    </label>
+                    <input type="text" id="ventaIndCliente" placeholder="Consumidor Final">
+                  </div>
+                  <div>
+                    <label style="font-size: 12px; font-weight: 600; display: block; margin-bottom: 3px;">
+                      Cédula / NIT:
+                    </label>
+                    <input type="text" id="ventaIndDocumento" placeholder="Ej: 1085234567 o NIT">
+                  </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                  <div>
+                    <label style="font-size: 12px; font-weight: 600; display: block; margin-bottom: 3px;">
+                      Teléfono / WhatsApp:
+                    </label>
+                    <input type="text" id="ventaIndTelefono" placeholder="Ej: 312 000 0000">
+                  </div>
+                  <div>
+                    <label style="font-size: 12px; font-weight: 600; display: block; margin-bottom: 3px;">
+                      Correo Electrónico:
+                    </label>
+                    <input type="email" id="ventaIndCorreo" placeholder="cliente@correo.com">
+                  </div>
                 </div>
               </div>
 
@@ -1242,8 +1295,11 @@
 
           <!-- MODO 2: FACTURA UNIFICADA (HABITACIÓN + PRODUCTOS EN UNA SOLA FACTURA) -->
           <div id="vistaCobroUnificado" class="oculto">
-            <div style="background: #fff8e1; border: 1px solid #ffe082; padding: 10px 12px; border-radius: 6px; font-size: 12.5px; color: #795548; margin-bottom: 12px;">
-              <i class="fa-solid fa-receipt" style="color: #f57f17;"></i> <strong>Factura Unificada:</strong> Los mecatos, bebidas o productos que selecciones se liquidarán y cobrarán junto con el hospedaje en una sola factura oficial.
+            <div style="background: #fff8e1; border: 1px solid #ffe082; padding: 10px 12px; border-radius: 6px; font-size: 12.5px; color: #795548; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <span><i class="fa-solid fa-receipt" style="color: #f57f17;"></i> <strong>Venta de Habitación / Factura Unificada:</strong> Escoge una habitación y opcionalmente suma consumos de tienda en una sola factura.</span>
+              <button type="button" onclick="seleccionarVistaCatalogo('habitaciones')" style="background: #111; color: #e7b91b; border: none; border-radius: 6px; padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;">
+                <i class="fa-solid fa-bed"></i> Escoger Habitación
+              </button>
             </div>
 
             <form id="formVentaHabitacion" autocomplete="off" style="display: flex; flex-direction: column; gap: 12px;">
@@ -1697,6 +1753,7 @@
           actualizarMetricas(turnoActual);
           renderizarHistorialVentas(data.ventas || []);
           cargarCatalogoProductos();
+          cargarHabitacionesRecepcion();
         } else {
           turnoActual = null;
           renderizarSinTurno();
@@ -1870,24 +1927,214 @@
       }).join("");
     }
 
-    // Filtrar botones de categoría
-    document.querySelectorAll(".btn-filtro").forEach(btn => {
+    // Filtrar botones de categoría de productos
+    document.querySelectorAll(".btn-filtro[data-categoria]").forEach(btn => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".btn-filtro").forEach(b => b.classList.remove("activo"));
+        document.querySelectorAll(".btn-filtro[data-categoria]").forEach(b => b.classList.remove("activo"));
         btn.classList.add("activo");
         cargarCatalogoProductos(btn.dataset.categoria);
       });
     });
 
-    // Botón de las dos flechas (Refrescar catálogo y caja)
+    // 5B. SELECTOR VISUAL DE HABITACIONES DISPONIBLES PARA VENTA PRESENCIAL
+    let catalogoHabitaciones = [];
+    let habitacionesDisponiblesSet = new Set();
+    let filtroHabActual = "todas";
+    let habitacionSeleccionadaNum = null;
+
+    window.seleccionarVistaCatalogo = function(vista) {
+      const tabProds = document.getElementById("tabCatalogoProductos");
+      const tabHabs = document.getElementById("tabCatalogoHabitaciones");
+      const vistaProds = document.getElementById("vistaCatalogoProductos");
+      const vistaHabs = document.getElementById("vistaCatalogoHabitaciones");
+
+      if (vista === "habitaciones") {
+        if (tabHabs) tabHabs.classList.add("activo");
+        if (tabProds) tabProds.classList.remove("activo");
+        if (vistaHabs) { vistaHabs.classList.remove("oculto"); vistaHabs.style.display = "block"; }
+        if (vistaProds) { vistaProds.classList.add("oculto"); vistaProds.style.display = "none"; }
+        if (catalogoHabitaciones.length === 0) {
+          cargarHabitacionesRecepcion();
+        } else {
+          renderizarHabitacionesRecepcion();
+        }
+      } else {
+        if (tabProds) tabProds.classList.add("activo");
+        if (tabHabs) tabHabs.classList.remove("activo");
+        if (vistaProds) { vistaProds.classList.remove("oculto"); vistaProds.style.display = "block"; }
+        if (vistaHabs) { vistaHabs.classList.add("oculto"); vistaHabs.style.display = "none"; }
+      }
+    };
+
+    async function cargarHabitacionesRecepcion() {
+      const gridHabs = document.getElementById("gridHabitacionesRecepcion");
+      const resumenHabs = document.getElementById("resumenHabitacionesRecepcion");
+      if (!gridHabs) return;
+
+      const nochesInput = document.getElementById("habNoches");
+      const noches = Math.max(1, parseInt(nochesInput ? nochesInput.value : "1", 10) || 1);
+
+      const hoy = new Date();
+      const yyyy = hoy.getFullYear();
+      const mm = String(hoy.getMonth() + 1).padStart(2, "0");
+      const dd = String(hoy.getDate()).padStart(2, "0");
+      const fechaEntrada = `${yyyy}-${mm}-${dd}`;
+      const salidaDate = new Date(Date.UTC(yyyy, hoy.getMonth(), hoy.getDate() + noches));
+      const fechaSalida = salidaDate.toISOString().slice(0, 10);
+
+      try {
+        const [resCat, resDisp] = await Promise.all([
+          fetch(`${API_BASE}/habitaciones`),
+          fetch(`${API_BASE}/reservas/disponibilidad?fechaEntrada=${encodeURIComponent(fechaEntrada)}&fechaSalida=${encodeURIComponent(fechaSalida)}`)
+        ]);
+
+        const dataCat = await resCat.json();
+        const dataDisp = await resDisp.json();
+
+        catalogoHabitaciones = Array.isArray(dataCat.habitaciones) ? dataCat.habitaciones : [];
+        const dispLista = Array.isArray(dataDisp.habitacionesDisponibles) ? dataDisp.habitacionesDisponibles : [];
+        habitacionesDisponiblesSet = new Set(dispLista.map(h => Number(h.numero)));
+
+        const total = catalogoHabitaciones.length;
+        const libres = habitacionesDisponiblesSet.size;
+        const ocupadas = Math.max(0, total - libres);
+
+        if (resumenHabs) {
+          resumenHabs.innerHTML = `
+            <span>
+              <i class="fa-solid fa-hotel" style="color: var(--amarillo);"></i>
+              <strong>Disponibilidad hoy (${noches} noche${noches > 1 ? 's' : ''}):</strong>
+            </span>
+            <span style="display: flex; gap: 8px; align-items: center;">
+              <span class="stock-badge stock-ok"><i class="fa-solid fa-check"></i> ${libres} Disponibles</span>
+              <span class="stock-badge stock-agotado"><i class="fa-solid fa-ban"></i> ${ocupadas} Ocupadas</span>
+            </span>
+          `;
+        }
+
+        renderizarHabitacionesRecepcion();
+      } catch (err) {
+        gridHabs.innerHTML = `<p style="grid-column: 1/-1; color: red; text-align: center;">No fue posible consultar las habitaciones: ${escapar(err.message)}</p>`;
+      }
+    }
+
+    function renderizarHabitacionesRecepcion() {
+      const gridHabs = document.getElementById("gridHabitacionesRecepcion");
+      if (!gridHabs) return;
+
+      const filtradas = catalogoHabitaciones.filter(h => {
+        const libre = habitacionesDisponiblesSet.has(Number(h.numero));
+        const piso = Math.floor(Number(h.numero) / 100);
+        if (filtroHabActual === "disponibles") return libre;
+        if (filtroHabActual === "doble") return h.tipo === "doble";
+        if (filtroHabActual === "sencilla") return h.tipo === "sencilla";
+        if (filtroHabActual === "piso1") return piso === 1;
+        if (filtroHabActual === "piso2") return piso === 2;
+        if (filtroHabActual === "piso3") return piso === 3;
+        if (filtroHabActual === "piso4") return piso === 4;
+        return true;
+      });
+
+      if (filtradas.length === 0) {
+        gridHabs.innerHTML = `<p style="grid-column: 1/-1; text-align: center; color: #888; padding: 25px;">No hay habitaciones en este filtro.</p>`;
+        return;
+      }
+
+      gridHabs.innerHTML = filtradas.map(h => {
+        const num = Number(h.numero);
+        const piso = Math.floor(num / 100);
+        const libre = habitacionesDisponiblesSet.has(num);
+        const seleccionada = Number(habitacionSeleccionadaNum) === num;
+
+        return `
+          <div class="card-producto" style="${seleccionada ? 'border: 2px solid var(--amarillo); background: #fffdf0; box-shadow: 0 4px 12px rgba(231,185,27,0.25);' : (!libre ? 'opacity: 0.72; background: #fafafa;' : '')}">
+            <div>
+              <div class="categoria-prod">Piso ${piso} · ${h.tipo === 'doble' ? 'Doble' : 'Sencilla'}</div>
+              <div class="nombre-prod" style="font-size: 16px;">Habitación #${num}</div>
+              <div class="precio-prod">${formatearDinero(h.precio)} <span style="font-size: 11px; color: #666; font-weight: normal;">/ noche</span></div>
+              <div style="font-size: 12px; color: #555; margin-bottom: 6px;">
+                <i class="fa-solid fa-users"></i> Hasta ${h.capacidad} personas
+              </div>
+              <div style="margin-bottom: 8px;">
+                <span class="stock-badge ${libre ? 'stock-ok' : 'stock-agotado'}">
+                  <i class="fa-solid ${libre ? 'fa-circle-check' : 'fa-ban'}"></i> ${libre ? 'Disponible' : 'Ocupada'}
+                </span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              class="btn-agregar-prod"
+              style="${seleccionada ? 'background: var(--amarillo); color: var(--negro);' : ''}"
+              onclick="seleccionarHabitacionRecepcion(${num}, ${Number(h.precio)})"
+              ${libre ? '' : 'disabled'}
+            >
+              <i class="fa-solid ${seleccionada ? 'fa-check-double' : (libre ? 'fa-bed' : 'fa-lock')}"></i>
+              ${seleccionada ? 'Seleccionada' : (libre ? 'Escoger y Vender' : 'No disponible')}
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.seleccionarHabitacionRecepcion = function(numero, precio) {
+      habitacionSeleccionadaNum = Number(numero);
+      const inpNum = document.getElementById("habNumero");
+      const inpPrecio = document.getElementById("habPrecioNoche");
+      const inpHuesped = document.getElementById("habHuesped");
+
+      if (inpNum) inpNum.value = String(numero);
+      if (inpPrecio) inpPrecio.value = String(precio);
+
+      seleccionarModoCobro("unificado");
+      actualizarDesgloseUnificado();
+      renderizarHabitacionesRecepcion();
+
+      mostrarAlerta(`Habitación #${numero} seleccionada (${formatearDinero(precio)}/noche). Ingresa los datos del cliente y cobra en el panel derecho.`, false);
+
+      if (inpHuesped) {
+        inpHuesped.focus();
+      }
+    };
+
+    // Filtros de habitaciones
+    document.querySelectorAll(".btn-filtro-hab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".btn-filtro-hab").forEach(b => b.classList.remove("activo"));
+        btn.classList.add("activo");
+        filtroHabActual = btn.dataset.filtroHab || "todas";
+        renderizarHabitacionesRecepcion();
+      });
+    });
+
+    // Sincronizar si el recepcionista digita manualmente el número de habitación
+    const habNumeroInput = document.getElementById("habNumero");
+    if (habNumeroInput) {
+      habNumeroInput.addEventListener("input", () => {
+        const num = Number(habNumeroInput.value);
+        const encontrada = catalogoHabitaciones.find(h => Number(h.numero) === num);
+        if (encontrada) {
+          habitacionSeleccionadaNum = num;
+          const inpPrecio = document.getElementById("habPrecioNoche");
+          if (inpPrecio) {
+            inpPrecio.value = String(encontrada.precio);
+            actualizarDesgloseUnificado();
+          }
+          renderizarHabitacionesRecepcion();
+        }
+      });
+    }
+
+    // Botón de las dos flechas (Refrescar catálogo, habitaciones y caja)
     document.getElementById("btnActualizarStock").addEventListener("click", async () => {
       const ico = document.getElementById("iconoRefrescarInv");
       if (ico) ico.classList.add("fa-spin");
 
       try {
         await cargarCatalogoProductos(categoriaActiva);
+        await cargarHabitacionesRecepcion();
         await cargarTurnoActivo();
-        mostrarAlerta("Inventario y caja actualizados correctamente.", false);
+        mostrarAlerta("Inventario, habitaciones y caja actualizados correctamente.", false);
       } catch (err) {
         mostrarAlerta("Error al actualizar: " + err.message, true);
       } finally {
@@ -2020,7 +2267,12 @@
 
     const habNochesInput = document.getElementById("habNoches");
     const habPrecioNocheInput = document.getElementById("habPrecioNoche");
-    if (habNochesInput) habNochesInput.addEventListener("input", actualizarDesgloseUnificado);
+    if (habNochesInput) {
+      habNochesInput.addEventListener("input", () => {
+        actualizarDesgloseUnificado();
+        cargarHabitacionesRecepcion();
+      });
+    }
     if (habPrecioNocheInput) habPrecioNocheInput.addEventListener("input", actualizarDesgloseUnificado);
 
     function renderizarCarrito() {
@@ -2229,9 +2481,13 @@
       const habInput = document.getElementById("ventaIndHabitacion");
       const cliInput = document.getElementById("ventaIndCliente");
       const docInput = document.getElementById("ventaIndDocumento");
+      const telInput = document.getElementById("ventaIndTelefono");
+      const corInput = document.getElementById("ventaIndCorreo");
       const numHab = habInput ? habInput.value.trim() : "";
       const clienteNombre = (cliInput && cliInput.value.trim()) ? cliInput.value.trim() : "Consumidor Final";
       const clienteDocumento = docInput ? docInput.value.trim() : "";
+      const clienteTelefono = telInput ? telInput.value.trim() : "";
+      const clienteCorreo = corInput ? corInput.value.trim() : "";
 
       const itemsPayload = carrito.map(item => ({
         productoId: item.productoId,
@@ -2247,7 +2503,9 @@
           items: itemsPayload,
           metodoPago,
           clienteNombre,
-          clienteDocumento
+          clienteDocumento,
+          clienteTelefono,
+          clienteCorreo
         };
         if (numHab) {
           bodyPayload.habitacion = { numero: numHab };
@@ -2270,6 +2528,8 @@
         if (habInput) habInput.value = "";
         if (cliInput) cliInput.value = "";
         if (docInput) docInput.value = "";
+        if (telInput) telInput.value = "";
+        if (corInput) corInput.value = "";
         renderizarCarrito();
         await cargarTurnoActivo();
 
@@ -2348,6 +2608,7 @@
         mostrarAlerta(data.mensaje);
         formVentaHabitacion.reset();
         document.getElementById("habNoches").value = "1";
+        habitacionSeleccionadaNum = null;
         carrito = [];
         renderizarCarrito();
         await cargarTurnoActivo();
