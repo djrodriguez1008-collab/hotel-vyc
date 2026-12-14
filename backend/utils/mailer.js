@@ -220,35 +220,67 @@ function obtenerUrlBase(req) {
     return "https://hotelvycpasto.com";
 }
 
-function generarHtmlRecuperacion({ nombre, usuario, rol, token, enlaceRecuperacion }) {
-    return `
-    <div style="font-family: Arial, sans-serif; max-width: 580px; margin: 0 auto; background: #ffffff; border: 1px solid #e5e7eb; border-radius: 10px; overflow: hidden;">
-      <div style="background: #111111; color: #ffffff; padding: 22px 24px; border-bottom: 4px solid #e7b91b; text-align: center;">
-        <h1 style="margin: 0; font-size: 22px; letter-spacing: 2px; color: #e7b91b;">HOTEL VYC</h1>
-        <p style="margin: 4px 0 0; font-size: 13px; color: #d4d4d8;">Pasto, Nariño · Sistema de Recuperación de Clave</p>
-      </div>
-      <div style="padding: 24px; color: #1f2937; line-height: 1.6; font-size: 14px;">
-        <p style="margin-top: 0;">Hola <strong>${escaparHtml(nombre || usuario)}</strong>,</p>
-        <p>Se ha generado una solicitud para <strong>restablecer la contraseña</strong> de tu cuenta (<strong>${escaparHtml(usuario)}</strong> · ${escaparHtml(rol || "personal")}) en el sistema del <strong>Hotel VYC</strong>.</p>
+function generarHtmlRecuperacion({
+    nombre,
+    usuario,
+    rol,
+    codigo,
+    codigoVisual,
+    enlaceRecuperacion,
+    minutosCodigo = 15,
+    minutosEnlace = 60,
+    solicitadoPorAdmin = false
+}) {
+    const rolLegible = rol === "propietario"
+        ? "Propietario"
+        : (rol === "administrador" ? "Administrador" : "Recepcionista");
+    const codigoMostrar = codigoVisual || codigo || "------";
+    const intro = solicitadoPorAdmin
+        ? `La administración del <strong>Hotel VYC</strong> generó una solicitud segura para que puedas restablecer la contraseña de tu cuenta.`
+        : `Recibimos una solicitud para <strong>restablecer la contraseña</strong> de tu cuenta en el sistema del <strong>Hotel VYC</strong>.`;
 
-        <div style="text-align: center; margin: 24px 0;">
-          <a href="${escaparHtml(enlaceRecuperacion)}" style="display: inline-block; background: #e7b91b; color: #111111; text-decoration: none; font-weight: bold; padding: 12px 24px; border-radius: 6px; font-size: 15px;">
+    return `
+    <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 560px; margin: 0 auto; background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 14px rgba(0,0,0,0.06);">
+      <div style="background: #111111; color: #ffffff; padding: 24px; border-bottom: 4px solid #e7b91b; text-align: center;">
+        <h1 style="margin: 0; font-size: 22px; letter-spacing: 3px; color: #e7b91b; font-weight: 800;">HOTEL VYC</h1>
+        <p style="margin: 6px 0 0; font-size: 12.5px; color: #d4d4d8;">Pasto, Nariño · Seguridad y Acceso al Sistema</p>
+      </div>
+
+      <div style="padding: 26px 26px 22px; color: #1f2937; line-height: 1.6; font-size: 14px;">
+        <p style="margin-top: 0; font-size: 15px;">Hola <strong>${escaparHtml(nombre || usuario)}</strong>,</p>
+        <p style="margin-bottom: 16px;">${intro}</p>
+
+        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 11px 14px; margin-bottom: 20px; font-size: 13px;">
+          <div><strong>Usuario de acceso:</strong> ${escaparHtml(usuario)}</div>
+          <div><strong>Perfil:</strong> ${escaparHtml(rolLegible)}</div>
+        </div>
+
+        <p style="margin: 0 0 8px; font-weight: 700; color: #111111; text-align: center;">Tu código de verificación (válido por ${escaparHtml(minutosCodigo)} minutos):</p>
+        <div style="background: #fffbeb; border: 2px solid #e7b91b; border-radius: 10px; padding: 16px 12px; text-align: center; margin-bottom: 22px;">
+          <span style="font-family: 'Courier New', monospace; font-size: 32px; font-weight: 800; letter-spacing: 8px; color: #111111;">
+            ${escaparHtml(codigoMostrar)}
+          </span>
+        </div>
+
+        <p style="margin: 0 0 12px; text-align: center; color: #4b5563; font-size: 13.5px;">
+          También puedes cambiar tu contraseña con un solo clic usando este botón seguro:
+        </p>
+
+        <div style="text-align: center; margin: 18px 0 22px;">
+          <a href="${escaparHtml(enlaceRecuperacion)}" style="display: inline-block; background: #111111; color: #e7b91b; border: 2px solid #e7b91b; text-decoration: none; font-weight: 700; padding: 13px 28px; border-radius: 8px; font-size: 15px;">
             Restablecer mi Contraseña
           </a>
         </div>
 
-        <p style="margin-bottom: 6px;">Si el botón no abre automáticamente, copia este <strong>código de recuperación</strong> y pégalo en el portal:</p>
-        <div style="background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 6px; padding: 12px; font-family: monospace; font-size: 13px; word-break: break-all; text-align: center; color: #111111;">
-          ${escaparHtml(token)}
+        <div style="background: #f9fafb; border-left: 3px solid #d1d5db; padding: 10px 12px; font-size: 12px; color: #6b7280; border-radius: 4px;">
+          • El código numérico expira en <strong>${escaparHtml(minutosCodigo)} minutos</strong> y el enlace directo en <strong>${escaparHtml(minutosEnlace)} minutos</strong>.<br>
+          • Por tu seguridad, nunca compartas este código con terceros.<br>
+          • Si no solicitaste este cambio, puedes ignorar este mensaje; tu contraseña actual seguirá intacta.
         </div>
-
-        <p style="font-size: 12px; color: #6b7280; margin-top: 18px;">
-          • Este código es válido por <strong>1 hora</strong>.<br>
-          • Si no solicitaste este cambio, puedes ignorar este correo de forma segura.
-        </p>
       </div>
-      <div style="background: #f9fafb; padding: 14px 20px; text-align: center; font-size: 12px; color: #6b7280; border-top: 1px solid #e5e7eb;">
-        Hotel VYC · Cl. 10 #14-89, Frente al Parque de San Miguel, Pasto, Nariño<br>
+
+      <div style="background: #111111; padding: 14px 20px; text-align: center; font-size: 11.5px; color: #a1a1aa;">
+        <strong style="color: #e7b91b;">Hotel VYC Pasto</strong> · Cl. 10 #14-89, Frente al Parque de San Miguel<br>
         Tel: 322 614 1304 - 314 658 4839 · hotelvycpasto@gmail.com
       </div>
     </div>`;

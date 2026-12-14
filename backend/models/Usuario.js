@@ -81,6 +81,24 @@ const usuarioSchema = new mongoose.Schema(
             type: Date,
             select: false,
             default: undefined
+        },
+
+        codigoRecuperacion: {
+            type: String,
+            select: false,
+            default: undefined
+        },
+
+        expiracionCodigoRecuperacion: {
+            type: Date,
+            select: false,
+            default: undefined
+        },
+
+        intentosRecuperacion: {
+            type: Number,
+            select: false,
+            default: 0
         }
     },
     {

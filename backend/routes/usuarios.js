@@ -1,6 +1,5 @@
 const express = require("express");
 const bcrypt = require("bcryptjs");
-const crypto = require("crypto");
 const mongoose = require("mongoose");
 const Usuario = require("../models/Usuario");
 const verificarToken = require("../middleware/verificarToken");
@@ -9,6 +8,10 @@ const {
     obtenerUrlBase,
     generarHtmlRecuperacion
 } = require("../utils/mailer");
+const {
+    enmascararCorreo,
+    crearPaqueteRecuperacion
+} = require("../utils/recuperacion");
 
 const router = express.Router();
 
@@ -351,14 +354,8 @@ router.post("/:id/recuperar-password", verificarToken, propietarioOAdmin, async 
             });
         }
 
-        const token = crypto.randomBytes(32).toString("hex");
-        usuario.tokenRecuperacion = token;
-        usuario.expiracionTokenRecuperacion = new Date(Date.now() + 3600000); // 1 hora
-        await usuario.save();
-
         const baseUrl = obtenerUrlBase(req);
-        const rutaPortal = usuario.rol === "recepcionista" ? "/recepcion" : "/gerencia";
-        const enlace = `${baseUrl}${rutaPortal}?token=${token}`;
+        const paquete = await crearPaqueteRecuperacion(usuario, baseUrl);
 
         let resultadoEnvio = { enviado: false, motivo: "SIN_CORREO" };
         if (usuario.correo) {
@@ -366,18 +363,23 @@ router.post("/:id/recuperar-password", verificarToken, propietarioOAdmin, async 
                 nombre: usuario.nombre,
                 usuario: usuario.usuario,
                 rol: usuario.rol,
-                token,
-                enlaceRecuperacion: enlace
+                codigo: paquete.codigo,
+                codigoVisual: paquete.codigoVisual,
+                enlaceRecuperacion: paquete.enlace,
+                minutosCodigo: paquete.minutosCodigo,
+                minutosEnlace: paquete.minutosEnlace,
+                solicitadoPorAdmin: true
             });
             const texto =
                 `Hola ${usuario.nombre},\n\n` +
-                `La administración del Hotel VYC generó un enlace para restablecer tu contraseña (${usuario.usuario}).\n` +
-                `Abre este enlace (válido por 1 hora):\n${enlace}\n\n` +
-                `O pega este código en el portal:\n${token}`;
+                `La administración del Hotel VYC generó una recuperación de contraseña para tu cuenta (${usuario.usuario}).\n` +
+                `Tu código de 6 dígitos (válido por ${paquete.minutosCodigo} minutos): ${paquete.codigoVisual}\n\n` +
+                `O abre este enlace directo (válido por ${paquete.minutosEnlace} minutos):\n${paquete.enlace}\n\n` +
+                `Hotel VYC Pasto`;
 
             resultadoEnvio = await enviarCorreo({
                 para: usuario.correo,
-                asunto: "Recuperación de contraseña - Hotel VYC Pasto",
+                asunto: `${paquete.codigoVisual} es tu código de recuperación - Hotel VYC`,
                 texto,
                 html
             });
@@ -387,8 +389,12 @@ router.post("/:id/recuperar-password", verificarToken, propietarioOAdmin, async 
             exito: true,
             correoEnviado: resultadoEnvio.enviado,
             motivoCorreo: resultadoEnvio.motivo || null,
-            token,
-            enlace,
+            correoEnmascarado: usuario.correo ? enmascararCorreo(usuario.correo) : null,
+            codigo: paquete.codigo,
+            codigoVisual: paquete.codigoVisual,
+            minutosCodigo: paquete.minutosCodigo,
+            minutosEnlace: paquete.minutosEnlace,
+            enlace: paquete.enlace,
             usuario: {
                 id: usuario._id,
                 nombre: usuario.nombre,
@@ -398,10 +404,10 @@ router.post("/:id/recuperar-password", verificarToken, propietarioOAdmin, async 
                 rol: usuario.rol
             },
             mensaje: resultadoEnvio.enviado
-                ? `Enlace de recuperación enviado al correo ${usuario.correo} y listo para compartir.`
+                ? `Código ${paquete.codigoVisual} y enlace directo enviados al correo ${usuario.correo}.`
                 : (usuario.correo
-                    ? `Enlace y código de recuperación generados para ${usuario.nombre}. Puedes copiarlo o enviárselo por WhatsApp.`
-                    : `Enlace y código generados para ${usuario.nombre} (no tiene correo registrado; compártelo por WhatsApp o cópialo).`)
+                    ? `Código ${paquete.codigoVisual} y enlace generados para ${usuario.nombre}. (El correo no pudo enviarse automáticamente: ${resultadoEnvio.mensaje || "verifica Brevo"}; compártelo por WhatsApp o cópialo).`
+                    : `Código ${paquete.codigoVisual} y enlace generados para ${usuario.nombre} (no tiene correo registrado; compártelo por WhatsApp o cópialo).`)
         });
     } catch (error) {
         console.error("Error al generar recuperación desde administración:", error.message);
@@ -455,6 +461,9 @@ router.patch("/:id/password", verificarToken, propietarioOAdmin, async (req, res
         usuario.password = await bcrypt.hash(String(nuevaPassword), 12);
         usuario.tokenRecuperacion = undefined;
         usuario.expiracionTokenRecuperacion = undefined;
+        usuario.codigoRecuperacion = undefined;
+        usuario.expiracionCodigoRecuperacion = undefined;
+        usuario.intentosRecuperacion = 0;
         await usuario.save();
 
         return res.status(200).json({

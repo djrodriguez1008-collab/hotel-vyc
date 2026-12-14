@@ -1,12 +1,18 @@
 const Usuario = require("../models/Usuario");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
-const crypto = require("crypto");
 const {
     enviarCorreo,
     obtenerUrlBase,
     generarHtmlRecuperacion
 } = require("../utils/mailer");
+const {
+    MAX_INTENTOS_CODIGO,
+    hashValorRecuperacion,
+    enmascararCorreo,
+    buscarUsuarioPersonalParaRecuperacion,
+    crearPaqueteRecuperacion
+} = require("../utils/recuperacion");
 
 // Iniciar sesión
 const login = async (req, res) => {
@@ -86,102 +92,163 @@ const login = async (req, res) => {
     }
 };
 
-// Exportar el controlador
-// Solicitar recuperación de cuenta por correo electrónico
+// Solicitar recuperación de cuenta por correo electrónico o usuario
 const solicitarRecuperacion = async (req, res) => {
     try {
-        const { correo } = req.body;
+        const identificador = String(req.body?.identificador || req.body?.correo || "").trim();
+        const portal = String(req.body?.portal || "").trim().toLowerCase();
 
-        if (!correo) {
+        if (!identificador) {
             return res.status(400).json({
-                mensaje: "Debes ingresar tu correo electrónico registrado"
+                exito: false,
+                mensaje: "Ingresa tu correo electrónico o nombre de usuario registrado."
             });
         }
 
-        const correoNormalizado = correo.trim().toLowerCase();
-
-        // Buscar el usuario por correo electrónico
-        const usuarioEncontrado = await Usuario.findOne({
-            correo: correoNormalizado
+        const usuarioEncontrado = await buscarUsuarioPersonalParaRecuperacion(Usuario, {
+            identificador,
+            portal
         });
 
-        // Por seguridad, se responde el mismo mensaje si el usuario no existe para no exponer cuentas
         if (!usuarioEncontrado) {
-            return res.status(200).json({
-                mensaje: "Si el correo está registrado en el sistema, recibirás las instrucciones de recuperación."
+            return res.status(404).json({
+                exito: false,
+                correoEnviado: false,
+                mensaje: "No encontramos una cuenta de personal registrada con ese correo o usuario. Verifica el dato o pide ayuda al Propietario / Administrador."
             });
         }
 
         if (!usuarioEncontrado.activo) {
             return res.status(403).json({
+                exito: false,
+                correoEnviado: false,
                 mensaje: "Esta cuenta se encuentra desactivada. Contacta al propietario."
             });
         }
 
-        const token = crypto.randomBytes(32).toString("hex");
-
-        usuarioEncontrado.tokenRecuperacion = token;
-        usuarioEncontrado.expiracionTokenRecuperacion = new Date(Date.now() + 3600000); // Válido por 1 hora
-        await usuarioEncontrado.save();
+        if (!usuarioEncontrado.correo) {
+            return res.status(400).json({
+                exito: false,
+                correoEnviado: false,
+                mensaje: `La cuenta "${usuarioEncontrado.usuario}" no tiene correo electrónico registrado. Solicita al Propietario o Administrador que te envíe el código desde Gerencia.`
+            });
+        }
 
         const baseUrl = obtenerUrlBase(req);
-        const rutaPortal = usuarioEncontrado.rol === "recepcionista" ? "/recepcion" : "/gerencia";
-        const enlaceRecuperacion = `${baseUrl}${rutaPortal}?token=${token}`;
+        const paquete = await crearPaqueteRecuperacion(usuarioEncontrado, baseUrl);
 
         const html = generarHtmlRecuperacion({
             nombre: usuarioEncontrado.nombre,
             usuario: usuarioEncontrado.usuario,
             rol: usuarioEncontrado.rol,
-            token,
-            enlaceRecuperacion
+            codigo: paquete.codigo,
+            codigoVisual: paquete.codigoVisual,
+            enlaceRecuperacion: paquete.enlace,
+            minutosCodigo: paquete.minutosCodigo,
+            minutosEnlace: paquete.minutosEnlace,
+            solicitadoPorAdmin: false
         });
 
         const texto =
             `Hola ${usuarioEncontrado.nombre || usuarioEncontrado.usuario},\n\n` +
-            `Recibimos una solicitud para restablecer tu contraseña en Hotel VYC.\n` +
-            `Abre este enlace directo (válido por 1 hora):\n${enlaceRecuperacion}\n\n` +
-            `O pega este código en el portal:\n${token}\n\n` +
-            `Hotel VYC Pasto`;
+            `Tu código de verificación para restablecer tu contraseña en Hotel VYC (${usuarioEncontrado.usuario}) es:\n` +
+            `${paquete.codigoVisual} (válido por ${paquete.minutosCodigo} minutos)\n\n` +
+            `O abre este enlace directo (válido por ${paquete.minutosEnlace} minutos):\n` +
+            `${paquete.enlace}\n\n` +
+            `Si no solicitaste este cambio, ignora este correo.\nHotel VYC Pasto`;
 
         const resultadoEnvio = await enviarCorreo({
             para: usuarioEncontrado.correo,
-            asunto: "Recuperación de contraseña - Hotel VYC Pasto",
+            asunto: `${paquete.codigoVisual} es tu código de recuperación - Hotel VYC`,
             texto,
             html
         });
 
+        const correoEnmascarado = enmascararCorreo(usuarioEncontrado.correo);
+
         console.log(
-            `[RECUPERACIÓN] Token generado para ${usuarioEncontrado.usuario} (${usuarioEncontrado.correo}) | Correo enviado: ${resultadoEnvio.enviado ? "SÍ" : "NO (" + resultadoEnvio.motivo + ")"}`
+            `[RECUPERACIÓN] Código OTP + enlace generados para ${usuarioEncontrado.usuario} (${usuarioEncontrado.correo}) | Correo enviado: ${resultadoEnvio.enviado ? "SÍ (" + (resultadoEnvio.proveedor || "mail") + ")" : "NO (" + resultadoEnvio.motivo + ")"}`
         );
+
+        if (!resultadoEnvio.enviado) {
+            return res.status(502).json({
+                exito: false,
+                correoEnviado: false,
+                correoEnmascarado,
+                mensaje: `No fue posible enviar el correo de recuperación en este momento (${resultadoEnvio.mensaje || "error de correo"}). Pide al Propietario o Administrador que restablezca tu clave desde Gerencia.`
+            });
+        }
 
         return res.status(200).json({
             exito: true,
-            correoEnviado: resultadoEnvio.enviado,
-            mensaje: resultadoEnvio.enviado
-                ? "Hemos enviado un correo electrónico con el enlace y código de recuperación (revisa tu bandeja de entrada o spam)."
-                : "Token de recuperación generado. El servidor aún no tiene configurado el envío automático de correo (SMTP); solicita el enlace o restablecimiento al Administrador/Propietario."
+            correoEnviado: true,
+            correoEnmascarado,
+            usuario: usuarioEncontrado.usuario,
+            minutosCodigo: paquete.minutosCodigo,
+            mensaje: `Enviamos un código de 6 dígitos y un enlace seguro a ${correoEnmascarado}. Revisa tu bandeja de entrada (o carpeta de Spam).`
         });
 
     } catch (error) {
         console.error("Error al procesar recuperación de cuenta:", error);
 
         return res.status(500).json({
-            mensaje: "Error interno al procesar la solicitud de recuperación"
+            exito: false,
+            mensaje: "Error interno al procesar la solicitud de recuperación."
         });
     }
 };
 
-// Restablecer contraseña usando el token de recuperación vigente
-const restablecerPassword = async (req, res) => {
+// Verificar validez de un enlace de recuperación de 1 clic (GET /api/auth/verificar-recuperacion?token=...)
+const verificarRecuperacion = async (req, res) => {
     try {
-        const { token, nuevaPassword } = req.body || {};
-
-        if (!token || !String(token).trim()) {
+        const tokenPlano = String(req.query?.token || "").trim();
+        if (!tokenPlano || tokenPlano.length < 16) {
             return res.status(400).json({
                 exito: false,
-                mensaje: "Debes proporcionar un token de recuperación válido."
+                valido: false,
+                mensaje: "El enlace de recuperación es inválido."
             });
         }
+
+        const hash = hashValorRecuperacion(tokenPlano);
+        const usuarioEncontrado = await Usuario.findOne({
+            tokenRecuperacion: { $in: [hash, tokenPlano] },
+            expiracionTokenRecuperacion: { $gt: new Date() },
+            activo: true
+        }).select("nombre usuario rol correo");
+
+        if (!usuarioEncontrado) {
+            return res.status(400).json({
+                exito: false,
+                valido: false,
+                mensaje: "Este enlace de recuperación es inválido o ya expiró. Solicita un nuevo código."
+            });
+        }
+
+        return res.status(200).json({
+            exito: true,
+            valido: true,
+            usuario: {
+                nombre: usuarioEncontrado.nombre,
+                usuario: usuarioEncontrado.usuario,
+                rol: usuarioEncontrado.rol,
+                correoEnmascarado: usuarioEncontrado.correo ? enmascararCorreo(usuarioEncontrado.correo) : null
+            }
+        });
+    } catch (error) {
+        console.error("Error al verificar enlace de recuperación:", error);
+        return res.status(500).json({
+            exito: false,
+            valido: false,
+            mensaje: "Error interno al validar el enlace de recuperación."
+        });
+    }
+};
+
+// Restablecer contraseña usando código numérico de 6 dígitos O enlace directo seguro
+const restablecerPassword = async (req, res) => {
+    try {
+        const { token, codigo, identificador, correo, portal, nuevaPassword } = req.body || {};
 
         if (!nuevaPassword || String(nuevaPassword).length < 6) {
             return res.status(400).json({
@@ -190,15 +257,90 @@ const restablecerPassword = async (req, res) => {
             });
         }
 
-        const usuarioEncontrado = await Usuario.findOne({
-            tokenRecuperacion: String(token).trim(),
-            expiracionTokenRecuperacion: { $gt: new Date() }
-        }).select("+password +tokenRecuperacion +expiracionTokenRecuperacion");
+        const ahora = new Date();
+        let usuarioEncontrado = null;
+        const codigoLimpio = String(codigo || "").replace(/\D/g, "");
+        const tokenPlano = String(token || "").trim();
 
-        if (!usuarioEncontrado) {
+        // Caso A: Restablecimiento mediante enlace seguro de 1 clic
+        if (tokenPlano && tokenPlano.length >= 16) {
+            const hashToken = hashValorRecuperacion(tokenPlano);
+            usuarioEncontrado = await Usuario.findOne({
+                tokenRecuperacion: { $in: [hashToken, tokenPlano] },
+                expiracionTokenRecuperacion: { $gt: ahora }
+            }).select("+password +tokenRecuperacion +expiracionTokenRecuperacion +codigoRecuperacion +expiracionCodigoRecuperacion +intentosRecuperacion");
+
+            if (!usuarioEncontrado) {
+                return res.status(400).json({
+                    exito: false,
+                    mensaje: "El enlace de recuperación es inválido o ya expiró. Solicita un nuevo código."
+                });
+            }
+        }
+        // Caso B: Restablecimiento mediante código de verificación de 6 dígitos
+        else if (codigoLimpio.length === 6) {
+            const hashCodigo = hashValorRecuperacion(codigoLimpio);
+            const idTexto = String(identificador || correo || "").trim();
+
+            if (idTexto) {
+                const candidato = await buscarUsuarioPersonalParaRecuperacion(Usuario, {
+                    identificador: idTexto,
+                    portal
+                });
+
+                if (candidato && candidato.codigoRecuperacion) {
+                    const intentosActuales = Number(candidato.intentosRecuperacion || 0);
+                    if (intentosActuales >= MAX_INTENTOS_CODIGO) {
+                        candidato.codigoRecuperacion = undefined;
+                        candidato.expiracionCodigoRecuperacion = undefined;
+                        candidato.intentosRecuperacion = 0;
+                        await candidato.save();
+                        return res.status(429).json({
+                            exito: false,
+                            mensaje: "Se superó el número máximo de intentos. Solicita un nuevo código de recuperación."
+                        });
+                    }
+
+                    const noExpirado = candidato.expiracionCodigoRecuperacion && candidato.expiracionCodigoRecuperacion > ahora;
+                    if (noExpirado && candidato.codigoRecuperacion === hashCodigo) {
+                        usuarioEncontrado = await Usuario.findById(candidato._id)
+                            .select("+password +tokenRecuperacion +expiracionTokenRecuperacion +codigoRecuperacion +expiracionCodigoRecuperacion +intentosRecuperacion");
+                    } else {
+                        candidato.intentosRecuperacion = intentosActuales + 1;
+                        const restantes = Math.max(0, MAX_INTENTOS_CODIGO - candidato.intentosRecuperacion);
+                        if (restantes === 0) {
+                            candidato.codigoRecuperacion = undefined;
+                            candidato.expiracionCodigoRecuperacion = undefined;
+                        }
+                        await candidato.save();
+                        return res.status(400).json({
+                            exito: false,
+                            mensaje: noExpirado
+                                ? `Código incorrecto. Te quedan ${restantes} intento(s).`
+                                : "El código de verificación ya expiró. Solicita uno nuevo."
+                        });
+                    }
+                }
+            }
+
+            // Respaldo: buscar directamente por el hash del código vigente (si el usuario recargó la página y solo ingresó los 6 dígitos)
+            if (!usuarioEncontrado) {
+                usuarioEncontrado = await Usuario.findOne({
+                    codigoRecuperacion: hashCodigo,
+                    expiracionCodigoRecuperacion: { $gt: ahora }
+                }).select("+password +tokenRecuperacion +expiracionTokenRecuperacion +codigoRecuperacion +expiracionCodigoRecuperacion +intentosRecuperacion");
+            }
+
+            if (!usuarioEncontrado) {
+                return res.status(400).json({
+                    exito: false,
+                    mensaje: "El código de 6 dígitos es incorrecto o ya expiró. Solicita un nuevo código."
+                });
+            }
+        } else {
             return res.status(400).json({
                 exito: false,
-                mensaje: "El token de recuperación es inválido o ya expiró."
+                mensaje: "Ingresa el código numérico de 6 dígitos recibido en tu correo o abre el enlace directo."
             });
         }
 
@@ -212,11 +354,15 @@ const restablecerPassword = async (req, res) => {
         usuarioEncontrado.password = await bcrypt.hash(String(nuevaPassword), 12);
         usuarioEncontrado.tokenRecuperacion = undefined;
         usuarioEncontrado.expiracionTokenRecuperacion = undefined;
+        usuarioEncontrado.codigoRecuperacion = undefined;
+        usuarioEncontrado.expiracionCodigoRecuperacion = undefined;
+        usuarioEncontrado.intentosRecuperacion = 0;
         await usuarioEncontrado.save();
 
         return res.status(200).json({
             exito: true,
-            mensaje: "Contraseña restablecida correctamente. Ya puedes iniciar sesión."
+            usuario: usuarioEncontrado.usuario,
+            mensaje: `Contraseña actualizada correctamente para ${usuarioEncontrado.usuario}. Ya puedes iniciar sesión.`
         });
     } catch (error) {
         console.error("Error al restablecer contraseña:", error);
@@ -227,4 +373,4 @@ const restablecerPassword = async (req, res) => {
     }
 };
 
-module.exports = { login, solicitarRecuperacion, restablecerPassword };
+module.exports = { login, solicitarRecuperacion, verificarRecuperacion, restablecerPassword };
