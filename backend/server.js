@@ -6,6 +6,21 @@ const mongoose = require("mongoose");
 require("dotenv").config({ path: path.join(__dirname, ".env") });
 
 const app = express();
+app.disable("x-powered-by");
+app.set("trust proxy", 1);
+
+// Encabezados de seguridad HTTP estándar
+app.use((req, res, next) => {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("X-Frame-Options", "SAMEORIGIN");
+    res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+    res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+    const proto = String(req.headers["x-forwarded-proto"] || req.protocol || "").toLowerCase();
+    if (proto.includes("https")) {
+        res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+    }
+    next();
+});
 
 // Compresión Gzip nativa para acelerar la carga de HTML, CSS, JS y JSON
 app.use((req, res, next) => {
@@ -53,8 +68,29 @@ mongoose.connect(MONGO_URI)
 // CONFIGURACIÓN
 // ================================
 
-app.use(cors());
-app.use(express.json());
+const origenesPermitidos = new Set([
+    "https://hotelvycpasto.com",
+    "https://www.hotelvycpasto.com",
+    "https://hotel-vyc.onrender.com",
+    "http://localhost:3000",
+    "http://127.0.0.1:3000"
+]);
+if (process.env.APP_URL && process.env.APP_URL.trim()) {
+    origenesPermitidos.add(process.env.APP_URL.trim().replace(/\/+$/, ""));
+}
+
+app.use(cors({
+    origin: (origin, callback) => {
+        // Permitir solicitudes del mismo origen (sin cabecera Origin) o desde dominios autorizados
+        if (!origin || origenesPermitidos.has(origin)) {
+            return callback(null, true);
+        }
+        return callback(null, false);
+    },
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization", "Accept"]
+}));
+app.use(express.json({ limit: "1mb" }));
 
 // ================================
 // PÁGINA PRINCIPAL PÚBLICA (HOTEL VYC)

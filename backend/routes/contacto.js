@@ -3,11 +3,18 @@
 const express = require("express");
 const MensajeContacto = require("../models/MensajeContacto");
 const verificarToken = require("../middleware/verificarToken");
+const { crearRateLimiter } = require("../middleware/rateLimit");
 
 const router = express.Router();
 
+const limitarContacto = crearRateLimiter({
+    ventanaMs: 15 * 60 * 1000,
+    maxSolicitudes: 10,
+    mensaje: "Has enviado demasiados mensajes en poco tiempo. Espera unos minutos e intenta de nuevo."
+});
+
 // Enviar mensaje desde el formulario público de contacto
-router.post("/", async (req, res) => {
+router.post("/", limitarContacto, async (req, res) => {
     try {
         const { nombre, email, telefono, motivo, mensaje } = req.body || {};
 

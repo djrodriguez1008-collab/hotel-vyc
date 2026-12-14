@@ -3,7 +3,14 @@ const mongoose = require("mongoose");
 const router = express.Router();
 const Reserva = require("../models/Reserva");
 const verificarToken = require("../middleware/verificarToken");
+const { crearRateLimiter } = require("../middleware/rateLimit");
 const { enviarCorreo, generarHtmlFactura } = require("../utils/mailer");
+
+const limitarReservasPublicas = crearRateLimiter({
+    ventanaMs: 15 * 60 * 1000,
+    maxSolicitudes: 20,
+    mensaje: "Has realizado demasiadas solicitudes de reserva en poco tiempo. Espera unos minutos e intenta nuevamente."
+});
 const { inicioHoyColombiaDate, formatearFechaHoraColombia } = require("../utils/fechaColombia");
 const {
     HABITACIONES,
@@ -121,7 +128,7 @@ router.get("/disponibilidad", async (req, res) => {
 // =====================================================
 // 3. REGISTRAR UNA RESERVA (POST /api/reservas)
 // =====================================================
-router.post("/", async (req, res) => {
+router.post("/", limitarReservasPublicas, async (req, res) => {
     try {
         const {
             habitacionNumero,
