@@ -12,6 +12,7 @@ const {
     verificarConflictoHabitaciones
 } = require("../config/habitaciones");
 const { enviarCorreo, generarHtmlFactura } = require("../utils/mailer");
+const { calcularRangoFechas, generarExcelArqueo } = require("../utils/excelArqueo");
 
 const router = express.Router();
 
@@ -874,6 +875,62 @@ router.get("/historial", verificarToken, soloPersonal, async (req, res) => {
         return res.status(500).json({
             exito: false,
             mensaje: "Error al consultar el historial de turnos."
+        });
+    }
+});
+
+// 6. Exportar Arqueo y Movimientos a Excel (.xlsx) — Diario, Semanal, Mensual o Personalizado (Propietario / Administrador)
+router.get("/reporte-excel", verificarToken, soloPersonal, async (req, res) => {
+    try {
+        if (!["propietario", "administrador"].includes(req.usuario.rol)) {
+            return res.status(403).json({
+                exito: false,
+                mensaje: "Solo el propietario o administrador puede descargar el reporte gerencial en Excel."
+            });
+        }
+
+        const { periodo = "diario", desde, hasta } = req.query;
+        const rango = calcularRangoFechas({ periodo, desde, hasta });
+
+        const [ventas, turnos, reservas, productos] = await Promise.all([
+            Venta.find({
+                createdAt: { $gte: rango.inicio, $lte: rango.fin }
+            }).sort({ createdAt: -1 }).lean(),
+            Turno.find({
+                $or: [
+                    { fechaApertura: { $gte: rango.inicio, $lte: rango.fin } },
+                    { fechaCierre: { $gte: rango.inicio, $lte: rango.fin } }
+                ]
+            }).sort({ fechaApertura: -1 }).lean(),
+            Reserva.find({
+                createdAt: { $gte: rango.inicio, $lte: rango.fin }
+            }).sort({ createdAt: -1 }).lean(),
+            Producto.find({ activo: true }).sort({ categoria: 1, nombre: 1 }).lean()
+        ]);
+
+        const { buffer, nombreArchivo } = await generarExcelArqueo({
+            rango,
+            ventas,
+            turnos,
+            reservas,
+            productos,
+            generadoPor: `${req.usuario.nombre} (${req.usuario.rol})`
+        });
+
+        res.setHeader(
+            "Content-Type",
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        );
+        res.setHeader(
+            "Content-Disposition",
+            `attachment; filename="${nombreArchivo}"`
+        );
+        return res.status(200).send(Buffer.from(buffer));
+    } catch (error) {
+        console.error("Error al generar reporte Excel de arqueo:", error.message);
+        return res.status(400).json({
+            exito: false,
+            mensaje: error.message || "No fue posible generar el reporte de Excel."
         });
     }
 });

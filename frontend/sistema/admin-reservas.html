@@ -987,6 +987,9 @@
         <button type="button" class="btn-admin oculto" id="btnAuditoriaCaja" title="Ver cuadres de caja de turnos y recargar stock de inventario">
           <i class="fa-solid fa-boxes-stacked"></i> Caja e Inventario
         </button>
+        <button type="button" class="btn-admin oculto" id="btnAbrirExcelArqueo" style="border-color: #22c55e; color: #86efac;" title="Descargar arqueo diario, semanal o mensual en Excel (.xlsx)">
+          <i class="fa-solid fa-file-excel"></i> Arqueo Excel
+        </button>
         <a class="btn-admin" href="panel-recepcion.html" title="Abrir punto de venta y turnos">
           <i class="fa-solid fa-cash-register"></i> Punto Recepción
         </a>
@@ -1402,7 +1405,61 @@
         </div>
       </section>
 
-      <!-- SECCIÓN B: HISTORIAL DE TURNOS Y CUADRES DE CAJA DE RECEPCIONISTAS -->
+      <!-- SECCIÓN B: EXPORTAR ARQUEO DE CAJA Y MOVIMIENTOS A EXCEL (.XLSX) -->
+      <section id="seccionExportarExcel" style="background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 10px; padding: 16px; margin-bottom: 22px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
+          <h3 style="margin: 0; font-size: 16px; color: #14532d; display: flex; align-items: center; gap: 8px;">
+            <i class="fa-solid fa-file-excel" style="color: #16a34a; font-size: 18px;"></i>
+            Arqueo y Reporte Completo de Movimientos en Excel (.xlsx)
+          </h3>
+          <span style="font-size: 12px; color: #166534; font-weight: 600;">
+            Incluye 4 hojas: Resumen Arqueo · Movimientos Ventas · Turnos y Cuadres · Reservas e Inventario
+          </span>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end;">
+          <div style="flex: 1; min-width: 190px;">
+            <label for="selectPeriodoExcel" style="display: block; font-size: 12.5px; font-weight: 700; color: #166534; margin-bottom: 4px;">
+              Período del Arqueo:
+            </label>
+            <select id="selectPeriodoExcel" style="width: 100%; padding: 9px 10px; border: 1px solid #86efac; border-radius: 6px; font-size: 13.5px; background: #fff; font-weight: 600;">
+              <option value="diario">📅 Diario (Hoy)</option>
+              <option value="semanal">📆 Semanal (Últimos 7 días)</option>
+              <option value="mensual">🗓️ Mensual (Mes actual)</option>
+              <option value="personalizado">🔍 Rango Personalizado (Elegir fechas)</option>
+            </select>
+          </div>
+
+          <div id="bloqueFechasExcel" class="oculto" style="display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end;">
+            <div>
+              <label for="excelFechaDesde" style="display: block; font-size: 12px; font-weight: 600; color: #166534; margin-bottom: 4px;">Desde:</label>
+              <input type="date" id="excelFechaDesde" style="padding: 8px 10px; border: 1px solid #86efac; border-radius: 6px; font-size: 13px; background: #fff;">
+            </div>
+            <div>
+              <label for="excelFechaHasta" style="display: block; font-size: 12px; font-weight: 600; color: #166534; margin-bottom: 4px;">Hasta:</label>
+              <input type="date" id="excelFechaHasta" style="padding: 8px 10px; border: 1px solid #86efac; border-radius: 6px; font-size: 13px; background: #fff;">
+            </div>
+          </div>
+
+          <button type="button" id="btnDescargarExcelArqueo" style="padding: 10px 18px; background: #15803d; color: #fff; border: none; border-radius: 6px; font-size: 14px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 2px 6px rgba(21,128,61,0.25);">
+            <i class="fa-solid fa-download"></i> Descargar Excel (.xlsx)
+          </button>
+        </div>
+
+        <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px;">
+          <button type="button" class="btn-accion-sm" style="background: #fff; color: #15803d; border: 1px solid #86efac;" onclick="descargarArqueoExcelRapido('diario')">
+            <i class="fa-solid fa-file-excel"></i> Arqueo de Hoy
+          </button>
+          <button type="button" class="btn-accion-sm" style="background: #fff; color: #15803d; border: 1px solid #86efac;" onclick="descargarArqueoExcelRapido('semanal')">
+            <i class="fa-solid fa-file-excel"></i> Arqueo Semanal
+          </button>
+          <button type="button" class="btn-accion-sm" style="background: #fff; color: #15803d; border: 1px solid #86efac;" onclick="descargarArqueoExcelRapido('mensual')">
+            <i class="fa-solid fa-file-excel"></i> Arqueo Mensual
+          </button>
+        </div>
+      </section>
+
+      <!-- SECCIÓN C: HISTORIAL DE TURNOS Y CUADRES DE CAJA DE RECEPCIONISTAS -->
       <section>
         <h3 style="font-size: 16px; margin: 0 0 12px; display: flex; align-items: center; justify-content: space-between;">
           <span><i class="fa-solid fa-cash-register" style="color: var(--amarillo);"></i> Historial de Turnos y Arqueos de Caja (Recepcionistas)</span>
@@ -2308,6 +2365,7 @@
     const btnTransferirPropietario = document.getElementById("btnTransferirPropietario");
     const btnGestionPersonal = document.getElementById("btnGestionPersonal");
     const btnAuditoriaCaja = document.getElementById("btnAuditoriaCaja");
+    const btnAbrirExcelArqueo = document.getElementById("btnAbrirExcelArqueo");
 
     const modalGestionPersonal = document.getElementById("modalGestionPersonal");
     const btnCerrarModalPersonal = document.getElementById("btnCerrarModalPersonal");
@@ -2334,16 +2392,18 @@
         const parsed = JSON.parse(uGuardado);
         rolUsuarioActual = parsed.rol || "administrador";
 
-        // Propietario: acceso total (Cambiar Propietario, Personal, Caja e Inventario)
+        // Propietario: acceso total (Cambiar Propietario, Personal, Caja e Inventario, Excel)
         if (rolUsuarioActual === "propietario") {
           if (btnTransferirPropietario) btnTransferirPropietario.classList.remove("oculto");
           if (btnGestionPersonal) btnGestionPersonal.classList.remove("oculto");
           if (btnAuditoriaCaja) btnAuditoriaCaja.classList.remove("oculto");
+          if (btnAbrirExcelArqueo) btnAbrirExcelArqueo.classList.remove("oculto");
         }
-        // Administrador: acceso a Personal (recepcionistas) y Caja e Inventario
+        // Administrador: acceso a Personal (recepcionistas), Caja e Inventario y Excel
         else if (rolUsuarioActual === "administrador") {
           if (btnGestionPersonal) btnGestionPersonal.classList.remove("oculto");
           if (btnAuditoriaCaja) btnAuditoriaCaja.classList.remove("oculto");
+          if (btnAbrirExcelArqueo) btnAbrirExcelArqueo.classList.remove("oculto");
           const optRolAdmin = document.getElementById("optRolAdmin");
           if (optRolAdmin) optRolAdmin.remove(); // El administrador solo crea recepcionistas
         }
@@ -3215,6 +3275,107 @@
         modalCajaInventario.classList.remove("oculto");
         cargarInventarioAdmin(false);
         cargarHistorialTurnosAdmin(false);
+      });
+    }
+
+    if (btnAbrirExcelArqueo) {
+      btnAbrirExcelArqueo.addEventListener("click", () => {
+        modalCajaInventario.classList.remove("oculto");
+        cargarInventarioAdmin(false);
+        cargarHistorialTurnosAdmin(false);
+        const secExcel = document.getElementById("seccionExportarExcel");
+        if (secExcel) {
+          setTimeout(() => secExcel.scrollIntoView({ behavior: "smooth", block: "center" }), 120);
+        }
+      });
+    }
+
+    // Exportación de Arqueo y Movimientos a Excel (.xlsx)
+    const selectPeriodoExcel = document.getElementById("selectPeriodoExcel");
+    const bloqueFechasExcel = document.getElementById("bloqueFechasExcel");
+    const btnDescargarExcelArqueo = document.getElementById("btnDescargarExcelArqueo");
+
+    if (selectPeriodoExcel && bloqueFechasExcel) {
+      selectPeriodoExcel.addEventListener("change", () => {
+        if (selectPeriodoExcel.value === "personalizado") {
+          bloqueFechasExcel.classList.remove("oculto");
+          bloqueFechasExcel.style.display = "flex";
+          const hoyIso = new Date(Date.now() - 5 * 3600000).toISOString().slice(0, 10);
+          const inpDesde = document.getElementById("excelFechaDesde");
+          const inpHasta = document.getElementById("excelFechaHasta");
+          if (inpDesde && !inpDesde.value) inpDesde.value = hoyIso;
+          if (inpHasta && !inpHasta.value) inpHasta.value = hoyIso;
+        } else {
+          bloqueFechasExcel.classList.add("oculto");
+        }
+      });
+    }
+
+    async function ejecutarDescargaExcel(periodo, desde = "", hasta = "") {
+      let url = `${API_TURNOS}/reporte-excel?periodo=${encodeURIComponent(periodo)}`;
+      if (periodo === "personalizado") {
+        if (!desde || !hasta) {
+          mostrarAlertaEnModal(alertaCajaInv, "Selecciona las fechas 'Desde' y 'Hasta' para el rango personalizado.", "error");
+          return;
+        }
+        url += `&desde=${encodeURIComponent(desde)}&hasta=${encodeURIComponent(hasta)}`;
+      }
+
+      const textoOrig = btnDescargarExcelArqueo ? btnDescargarExcelArqueo.innerHTML : "";
+      if (btnDescargarExcelArqueo) {
+        btnDescargarExcelArqueo.disabled = true;
+        btnDescargarExcelArqueo.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Generando Excel...`;
+      }
+
+      try {
+        const res = await fetch(url, {
+          headers: { "Authorization": `Bearer ${token}` }
+        });
+
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.mensaje || `No fue posible generar el Excel (HTTP ${res.status}).`);
+        }
+
+        const blob = await res.blob();
+        const cd = res.headers.get("Content-Disposition") || "";
+        const matchNombre = cd.match(/filename="?([^"]+)"?/i);
+        const nombreArchivo = matchNombre ? matchNombre[1] : `Arqueo_${periodo}_Hotel_VYC.xlsx`;
+
+        const enlace = document.createElement("a");
+        const urlBlob = window.URL.createObjectURL(blob);
+        enlace.href = urlBlob;
+        enlace.download = nombreArchivo;
+        document.body.appendChild(enlace);
+        enlace.click();
+        enlace.remove();
+        setTimeout(() => window.URL.revokeObjectURL(urlBlob), 2000);
+
+        mostrarAlertaEnModal(alertaCajaInv, `Archivo "${nombreArchivo}" descargado correctamente.`, "exito");
+      } catch (err) {
+        mostrarAlertaEnModal(alertaCajaInv, err.message, "error");
+      } finally {
+        if (btnDescargarExcelArqueo) {
+          btnDescargarExcelArqueo.disabled = false;
+          btnDescargarExcelArqueo.innerHTML = textoOrig;
+        }
+      }
+    }
+
+    window.descargarArqueoExcelRapido = function(periodo) {
+      if (selectPeriodoExcel) {
+        selectPeriodoExcel.value = periodo;
+        if (bloqueFechasExcel) bloqueFechasExcel.classList.add("oculto");
+      }
+      ejecutarDescargaExcel(periodo);
+    };
+
+    if (btnDescargarExcelArqueo) {
+      btnDescargarExcelArqueo.addEventListener("click", () => {
+        const periodo = selectPeriodoExcel ? selectPeriodoExcel.value : "diario";
+        const desde = document.getElementById("excelFechaDesde")?.value || "";
+        const hasta = document.getElementById("excelFechaHasta")?.value || "";
+        ejecutarDescargaExcel(periodo, desde, hasta);
       });
     }
 
