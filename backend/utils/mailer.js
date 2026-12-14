@@ -2,7 +2,15 @@
 
 const nodemailer = require("nodemailer");
 
-function estaConfiguradoCorreo() {
+function estaConfiguradoBrevo() {
+    return Boolean(process.env.BREVO_API_KEY && process.env.BREVO_API_KEY.trim());
+}
+
+function estaConfiguradoResend() {
+    return Boolean(process.env.RESEND_API_KEY && process.env.RESEND_API_KEY.trim());
+}
+
+function estaConfiguradoSMTP() {
     return Boolean(
         process.env.SMTP_USER &&
         process.env.SMTP_USER.trim() &&
@@ -11,9 +19,87 @@ function estaConfiguradoCorreo() {
     );
 }
 
+function estaConfiguradoCorreo() {
+    return estaConfiguradoBrevo() || estaConfiguradoResend() || estaConfiguradoSMTP();
+}
+
+function obtenerRemitente() {
+    const email = (
+        process.env.EMAIL_FROM_ADDRESS ||
+        process.env.SMTP_USER ||
+        "hotelvycpasto@gmail.com"
+    ).trim();
+    const nombre = (process.env.EMAIL_FROM_NAME || "Hotel VYC Pasto").trim();
+    return { email, nombre, completo: (process.env.SMTP_FROM || `${nombre} <${email}>`).trim() };
+}
+
+async function enviarViaBrevo({ para, asunto, texto, html }) {
+    const remitente = obtenerRemitente();
+    const res = await fetch("https://api.brevo.com/v3/smtp/email", {
+        method: "POST",
+        headers: {
+            "accept": "application/json",
+            "content-type": "application/json",
+            "api-key": process.env.BREVO_API_KEY.trim()
+        },
+        body: JSON.stringify({
+            sender: { name: remitente.nombre, email: remitente.email },
+            to: [{ email: String(para).trim() }],
+            subject: asunto,
+            htmlContent: html,
+            textContent: texto
+        }),
+        signal: AbortSignal.timeout(12000)
+    });
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+        throw new Error(data.message || `Brevo HTTP ${res.status}`);
+    }
+
+    return {
+        enviado: true,
+        proveedor: "brevo",
+        messageId: data.messageId || null,
+        mensaje: "Correo enviado correctamente."
+    };
+}
+
+async function enviarViaResend({ para, asunto, texto, html }) {
+    const remitente = obtenerRemitente();
+    const from = (process.env.RESEND_FROM || remitente.completo).trim();
+    const res = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+            "Authorization": `Bearer ${process.env.RESEND_API_KEY.trim()}`,
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            from,
+            to: [String(para).trim()],
+            subject: asunto,
+            html,
+            text: texto
+        }),
+        signal: AbortSignal.timeout(12000)
+    });
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+        throw new Error(data.message || `Resend HTTP ${res.status}`);
+    }
+
+    return {
+        enviado: true,
+        proveedor: "resend",
+        messageId: data.id || null,
+        mensaje: "Correo enviado correctamente."
+    };
+}
+
 function crearTransporter() {
     const user = process.env.SMTP_USER.trim();
-    const pass = process.env.SMTP_PASS.trim();
+    const pass = process.env.SMTP_PASS.replace(/\s+/g, "").trim();
     const host = (process.env.SMTP_HOST || "smtp.gmail.com").trim();
     const port = Number(process.env.SMTP_PORT) || 465;
     const secure = process.env.SMTP_SECURE !== undefined
@@ -24,6 +110,10 @@ function crearTransporter() {
         host,
         port,
         secure,
+        family: 4,
+        connectionTimeout: 6000,
+        greetingTimeout: 6000,
+        socketTimeout: 8000,
         auth: { user, pass }
     });
 }
@@ -41,16 +131,45 @@ async function enviarCorreo({ para, asunto, texto, html }) {
         return {
             enviado: false,
             motivo: "SMTP_NO_CONFIGURADO",
-            mensaje: "El servidor aún no tiene configuradas las variables SMTP_USER y SMTP_PASS."
+            mensaje: "El servidor aún no tiene configurado el servicio de correo (BREVO_API_KEY / RESEND_API_KEY / SMTP)."
         };
     }
 
+    // 1. Prioridad HTTPS (puerto 443): Brevo API — nunca bloqueado en Render Free
+    if (estaConfiguradoBrevo()) {
+        try {
+            return await enviarViaBrevo({ para, asunto, texto, html });
+        } catch (error) {
+            console.error("[MAILER-BREVO] Error:", error.message);
+            return {
+                enviado: false,
+                motivo: "ERROR_BREVO",
+                mensaje: `No fue posible enviar el correo vía Brevo: ${error.message}`
+            };
+        }
+    }
+
+    // 2. Prioridad HTTPS (puerto 443): Resend API — nunca bloqueado en Render Free
+    if (estaConfiguradoResend()) {
+        try {
+            return await enviarViaResend({ para, asunto, texto, html });
+        } catch (error) {
+            console.error("[MAILER-RESEND] Error:", error.message);
+            return {
+                enviado: false,
+                motivo: "ERROR_RESEND",
+                mensaje: `No fue posible enviar el correo vía Resend: ${error.message}`
+            };
+        }
+    }
+
+    // 3. Respaldo SMTP directo (funciona en local y en planes pagos de Render; Render Free bloquea puertos 465/587)
     try {
         const transporter = crearTransporter();
-        const remitente = (process.env.SMTP_FROM || `Hotel VYC Pasto <${process.env.SMTP_USER.trim()}>`).trim();
+        const remitente = obtenerRemitente();
 
         const info = await transporter.sendMail({
-            from: remitente,
+            from: remitente.completo,
             to: String(para).trim(),
             subject: asunto,
             text: texto,
@@ -59,15 +178,19 @@ async function enviarCorreo({ para, asunto, texto, html }) {
 
         return {
             enviado: true,
+            proveedor: "smtp",
             messageId: info.messageId,
             mensaje: "Correo enviado correctamente."
         };
     } catch (error) {
-        console.error("[MAILER] Error enviando correo:", error.message);
+        console.error("[MAILER-SMTP] Error enviando correo:", error.message);
+        const esBloqueoPuerto = /timeout|ETIMEDOUT|ECONNREFUSED|ENETUNREACH/i.test(error.message);
         return {
             enviado: false,
-            motivo: "ERROR_SMTP",
-            mensaje: `No fue posible enviar el correo: ${error.message}`
+            motivo: esBloqueoPuerto ? "SMTP_NO_CONFIGURADO" : "ERROR_SMTP",
+            mensaje: esBloqueoPuerto
+                ? "Render Free bloquea los puertos SMTP (465/587). Configura BREVO_API_KEY (gratis sobre HTTPS) en Render para envío automático."
+                : `No fue posible enviar el correo: ${error.message}`
         };
     }
 }
