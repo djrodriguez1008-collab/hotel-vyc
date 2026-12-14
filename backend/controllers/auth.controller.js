@@ -212,7 +212,7 @@ const verificarRecuperacion = async (req, res) => {
 
         const hash = hashValorRecuperacion(tokenPlano);
         const usuarioEncontrado = await Usuario.findOne({
-            tokenRecuperacion: { $in: [hash, tokenPlano] },
+            tokenRecuperacion: hash,
             expiracionTokenRecuperacion: { $gt: new Date() },
             activo: true
         }).select("nombre usuario rol correo");
@@ -266,7 +266,7 @@ const restablecerPassword = async (req, res) => {
         if (tokenPlano && tokenPlano.length >= 16) {
             const hashToken = hashValorRecuperacion(tokenPlano);
             usuarioEncontrado = await Usuario.findOne({
-                tokenRecuperacion: { $in: [hashToken, tokenPlano] },
+                tokenRecuperacion: hashToken,
                 expiracionTokenRecuperacion: { $gt: ahora }
             }).select("+password +tokenRecuperacion +expiracionTokenRecuperacion +codigoRecuperacion +expiracionCodigoRecuperacion +intentosRecuperacion");
 
@@ -277,64 +277,59 @@ const restablecerPassword = async (req, res) => {
                 });
             }
         }
-        // Caso B: Restablecimiento mediante código de verificación de 6 dígitos
+        // Caso B: Restablecimiento mediante código de verificación de 6 dígitos (requiere identificador para evitar bypass de intentos)
         else if (codigoLimpio.length === 6) {
             const hashCodigo = hashValorRecuperacion(codigoLimpio);
             const idTexto = String(identificador || correo || "").trim();
 
-            if (idTexto) {
-                const candidato = await buscarUsuarioPersonalParaRecuperacion(Usuario, {
-                    identificador: idTexto,
-                    portal
-                });
-
-                if (candidato && candidato.codigoRecuperacion) {
-                    const intentosActuales = Number(candidato.intentosRecuperacion || 0);
-                    if (intentosActuales >= MAX_INTENTOS_CODIGO) {
-                        candidato.codigoRecuperacion = undefined;
-                        candidato.expiracionCodigoRecuperacion = undefined;
-                        candidato.intentosRecuperacion = 0;
-                        await candidato.save();
-                        return res.status(429).json({
-                            exito: false,
-                            mensaje: "Se superó el número máximo de intentos. Solicita un nuevo código de recuperación."
-                        });
-                    }
-
-                    const noExpirado = candidato.expiracionCodigoRecuperacion && candidato.expiracionCodigoRecuperacion > ahora;
-                    if (noExpirado && candidato.codigoRecuperacion === hashCodigo) {
-                        usuarioEncontrado = await Usuario.findById(candidato._id)
-                            .select("+password +tokenRecuperacion +expiracionTokenRecuperacion +codigoRecuperacion +expiracionCodigoRecuperacion +intentosRecuperacion");
-                    } else {
-                        candidato.intentosRecuperacion = intentosActuales + 1;
-                        const restantes = Math.max(0, MAX_INTENTOS_CODIGO - candidato.intentosRecuperacion);
-                        if (restantes === 0) {
-                            candidato.codigoRecuperacion = undefined;
-                            candidato.expiracionCodigoRecuperacion = undefined;
-                        }
-                        await candidato.save();
-                        return res.status(400).json({
-                            exito: false,
-                            mensaje: noExpirado
-                                ? `Código incorrecto. Te quedan ${restantes} intento(s).`
-                                : "El código de verificación ya expiró. Solicita uno nuevo."
-                        });
-                    }
-                }
-            }
-
-            // Respaldo: buscar directamente por el hash del código vigente (si el usuario recargó la página y solo ingresó los 6 dígitos)
-            if (!usuarioEncontrado) {
-                usuarioEncontrado = await Usuario.findOne({
-                    codigoRecuperacion: hashCodigo,
-                    expiracionCodigoRecuperacion: { $gt: ahora }
-                }).select("+password +tokenRecuperacion +expiracionTokenRecuperacion +codigoRecuperacion +expiracionCodigoRecuperacion +intentosRecuperacion");
-            }
-
-            if (!usuarioEncontrado) {
+            if (!idTexto) {
                 return res.status(400).json({
                     exito: false,
-                    mensaje: "El código de 6 dígitos es incorrecto o ya expiró. Solicita un nuevo código."
+                    mensaje: "Por seguridad, ingresa tu correo electrónico o nombre de usuario junto con el código de 6 dígitos."
+                });
+            }
+
+            const candidato = await buscarUsuarioPersonalParaRecuperacion(Usuario, {
+                identificador: idTexto,
+                portal
+            });
+
+            if (!candidato || !candidato.codigoRecuperacion) {
+                return res.status(400).json({
+                    exito: false,
+                    mensaje: "No hay un código de recuperación activo para esa cuenta. Solicita un nuevo código."
+                });
+            }
+
+            const intentosActuales = Number(candidato.intentosRecuperacion || 0);
+            if (intentosActuales >= MAX_INTENTOS_CODIGO) {
+                candidato.codigoRecuperacion = undefined;
+                candidato.expiracionCodigoRecuperacion = undefined;
+                candidato.intentosRecuperacion = 0;
+                await candidato.save();
+                return res.status(429).json({
+                    exito: false,
+                    mensaje: "Se superó el número máximo de intentos. Solicita un nuevo código de recuperación."
+                });
+            }
+
+            const noExpirado = candidato.expiracionCodigoRecuperacion && candidato.expiracionCodigoRecuperacion > ahora;
+            if (noExpirado && candidato.codigoRecuperacion === hashCodigo) {
+                usuarioEncontrado = await Usuario.findById(candidato._id)
+                    .select("+password +tokenRecuperacion +expiracionTokenRecuperacion +codigoRecuperacion +expiracionCodigoRecuperacion +intentosRecuperacion");
+            } else {
+                candidato.intentosRecuperacion = intentosActuales + 1;
+                const restantes = Math.max(0, MAX_INTENTOS_CODIGO - candidato.intentosRecuperacion);
+                if (restantes === 0) {
+                    candidato.codigoRecuperacion = undefined;
+                    candidato.expiracionCodigoRecuperacion = undefined;
+                }
+                await candidato.save();
+                return res.status(400).json({
+                    exito: false,
+                    mensaje: noExpirado
+                        ? `Código incorrecto. Te quedan ${restantes} intento(s).`
+                        : "El código de verificación ya expiró. Solicita uno nuevo."
                 });
             }
         } else {

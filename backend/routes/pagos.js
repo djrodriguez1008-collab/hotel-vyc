@@ -9,6 +9,7 @@ const {
     obtenerHabitacion,
     verificarConflictoHabitaciones
 } = require("../config/habitaciones");
+const { inicioHoyColombiaDate } = require("../utils/fechaColombia");
 
 function generarCodigoReserva() {
     return `VYC-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
@@ -76,8 +77,7 @@ router.post("/crear-pago", async (req, res) => {
             return res.status(400).json({ ok: false, mensaje: "Las fechas de entrada y salida no son válidas." });
         }
 
-        const hoy = new Date();
-        hoy.setUTCHours(0, 0, 0, 0);
+        const hoy = inicioHoyColombiaDate();
         if (fechaEntrada < hoy) {
             return res.status(400).json({ ok: false, mensaje: "La fecha de entrada no puede estar en el pasado." });
         }

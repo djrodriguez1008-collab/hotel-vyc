@@ -1650,9 +1650,12 @@
     const usuarioRaw = sessionStorage.getItem("hotelVycUsuario");
 
     // 1. VERIFICACIÓN DE SESIÓN
+    const urlLoginSegunRol = (rol) =>
+      (rol === "propietario" || rol === "administrador") ? "/gerencia" : "/recepcion";
+
     if (!token) {
       alert("Debes iniciar sesión para ingresar al punto de recepción.");
-      window.location.href = "login-admin.html";
+      window.location.href = "/recepcion";
     }
 
     let usuario = null;
@@ -1661,7 +1664,7 @@
       if (usuarioRaw) {
         usuario = JSON.parse(usuarioRaw);
         document.getElementById("nombreUsuario").innerHTML = `
-          <i class="fa-solid fa-user-circle"></i> ${usuario.nombre || usuario.usuario} (${usuario.rol || 'recepcionista'})
+          <i class="fa-solid fa-user-circle"></i> ${escapar(usuario.nombre || usuario.usuario)} (${escapar(usuario.rol || 'recepcionista')})
         `;
         esAdminOPropietario = (usuario.rol === 'administrador' || usuario.rol === 'propietario');
         if (!esAdminOPropietario) {
@@ -1676,9 +1679,10 @@
     // Botón Salir
     document.getElementById("btnCerrarSesion").addEventListener("click", () => {
       if (confirm("¿Deseas cerrar tu sesión?")) {
+        const destino = urlLoginSegunRol(usuario && usuario.rol);
         sessionStorage.removeItem("hotelVycToken");
         sessionStorage.removeItem("hotelVycUsuario");
-        window.location.href = "login-admin.html";
+        window.location.href = destino;
       }
     });
 
@@ -1732,7 +1736,7 @@
 
     function mostrarAlerta(mensaje, esError = false) {
       alertaGlobal.className = `alerta-flotante ${esError ? 'alerta-error' : 'alerta-exito'}`;
-      alertaGlobal.innerHTML = `<i class="fa-solid ${esError ? 'fa-triangle-exclamation' : 'fa-circle-check'}"></i> ${mensaje}`;
+      alertaGlobal.innerHTML = `<i class="fa-solid ${esError ? 'fa-triangle-exclamation' : 'fa-circle-check'}"></i> ${escapar(mensaje)}`;
       alertaGlobal.classList.remove("oculto");
       setTimeout(() => {
         alertaGlobal.classList.add("oculto");
@@ -1741,10 +1745,20 @@
 
     // 3. CONSULTAR TURNO ACTIVO
     async function cargarTurnoActivo() {
+      if (!token) return;
       try {
         const res = await fetch(`${API_BASE}/turnos/activo`, {
           headers: { "Authorization": `Bearer ${token}` }
         });
+
+        if (res.status === 401 || res.status === 403) {
+          const destino = urlLoginSegunRol(usuario && usuario.rol);
+          alert("Tu sesión ha expirado. Por favor inicia sesión nuevamente.");
+          sessionStorage.removeItem("hotelVycToken");
+          sessionStorage.removeItem("hotelVycUsuario");
+          window.location.href = destino;
+          return;
+        }
 
         if (!res.ok) throw new Error("Error al consultar el estado de tu turno.");
 
@@ -1846,7 +1860,7 @@
         catalogoProductos = data.productos || [];
         renderizarProductos(catalogoProductos);
       } catch (err) {
-        gridProductos.innerHTML = `<p style="grid-column: 1/-1; color: red;">Error: ${err.message}</p>`;
+        gridProductos.innerHTML = `<p style="grid-column: 1/-1; color: red;">Error: ${escapar(err.message)}</p>`;
       }
     }
 
@@ -2657,17 +2671,17 @@
 
         if (v.tipo === "producto") {
           tipoIcono = `<i class="fa-solid fa-box" style="color: var(--amarillo);"></i> Producto`;
-          const habEtiqueta = (v.habitacion && v.habitacion.numero) ? ` [Hab #${v.habitacion.numero}]` : "";
-          detalle = (v.items || []).map(i => `${i.cantidad}x ${i.nombre}`).join(", ") + habEtiqueta;
+          const habEtiqueta = (v.habitacion && v.habitacion.numero) ? ` [Hab #${escapar(v.habitacion.numero)}]` : "";
+          detalle = (v.items || []).map(i => `${escapar(i.cantidad)}x ${escapar(i.nombre)}`).join(", ") + habEtiqueta;
         } else if (v.tipo === "mixto") {
           tipoIcono = `<i class="fa-solid fa-file-invoice-dollar" style="color: #9c27b0;"></i> Factura Unificada`;
           const h = v.habitacion || {};
           const cantItems = (v.items || []).reduce((acc, it) => acc + (it.cantidad || 1), 0);
-          detalle = `Hab #${h.numero || '?'} (${h.noches || 1}n) + ${cantItems} producto(s)`;
+          detalle = `Hab #${escapar(h.numero || '?')} (${escapar(h.noches || 1)}n) + ${cantItems} producto(s)`;
         } else {
           tipoIcono = `<i class="fa-solid fa-bed" style="color: var(--azul);"></i> Habitación`;
           const h = v.habitacion || {};
-          detalle = `Hab #${h.numero || '?'} - ${h.huespedNombre || 'Huésped'} (${h.noches || 1} noche)`;
+          detalle = `Hab #${escapar(h.numero || '?')} - ${escapar(h.huespedNombre || 'Huésped')} (${escapar(h.noches || 1)} noche)`;
         }
 
         const claseMetodo = v.metodoPago === "efectivo" ? "metodo-efectivo" : (v.metodoPago === "nequi" ? "metodo-nequi" : "metodo-tarjeta");
@@ -2677,7 +2691,7 @@
             <td>${fecha}</td>
             <td><strong>${tipoIcono}</strong></td>
             <td>${detalle}</td>
-            <td><span class="badge-metodo ${claseMetodo}">${v.metodoPago}</span></td>
+            <td><span class="badge-metodo ${claseMetodo}">${escapar(v.metodoPago)}</span></td>
             <td><strong>${formatearDinero(v.total)}</strong></td>
             <td>
               <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
@@ -3130,7 +3144,9 @@
     });
 
     // INICIALIZACIÓN
-    cargarTurnoActivo();
+    if (token) {
+      cargarTurnoActivo();
+    }
   </script>
 </body>
 </html>

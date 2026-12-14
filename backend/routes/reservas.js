@@ -4,6 +4,7 @@ const router = express.Router();
 const Reserva = require("../models/Reserva");
 const verificarToken = require("../middleware/verificarToken");
 const { enviarCorreo, generarHtmlFactura } = require("../utils/mailer");
+const { inicioHoyColombiaDate, formatearFechaHoraColombia } = require("../utils/fechaColombia");
 const {
     HABITACIONES,
     obtenerHabitacion,
@@ -172,8 +173,7 @@ router.post("/", async (req, res) => {
             });
         }
 
-        const hoy = new Date();
-        hoy.setUTCHours(0, 0, 0, 0);
+        const hoy = inicioHoyColombiaDate();
         if (entrada < hoy) {
             return res.status(400).json({
                 exito: false,
@@ -489,7 +489,7 @@ router.post("/:id/enviar-factura", verificarToken, soloPersonal, async (req, res
         const correoDestino = (req.body && req.body.correo ? String(req.body.correo).trim() : "")
             || (reserva.cliente && reserva.cliente.correo ? String(reserva.cliente.correo).trim() : "");
 
-        if (!correoDestino || !correoDestino.includes("@")) {
+        if (!correoDestino || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correoDestino)) {
             return res.status(400).json({
                 exito: false,
                 mensaje: "Debes indicar un correo electrónico válido para enviar la factura."
@@ -498,9 +498,7 @@ router.post("/:id/enviar-factura", verificarToken, soloPersonal, async (req, res
 
         const codReserva = reserva.codigoReserva || String(reserva._id).slice(-6).toUpperCase();
         const numeroFactura = `FAC-${codReserva}`;
-        const fechaCreacion = new Date(reserva.createdAt || Date.now());
-        const fechaStr = fechaCreacion.toLocaleDateString("es-CO") + " " +
-            fechaCreacion.toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" });
+        const fechaStr = formatearFechaHoraColombia(reserva.createdAt || Date.now());
 
         const noches = Number(reserva.numeroNoches) || 1;
         const habs = obtenerHabitacionesReserva(reserva);

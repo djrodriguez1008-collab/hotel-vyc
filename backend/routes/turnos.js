@@ -13,6 +13,7 @@ const {
 } = require("../config/habitaciones");
 const { enviarCorreo, generarHtmlFactura } = require("../utils/mailer");
 const { calcularRangoFechas, generarExcelArqueo } = require("../utils/excelArqueo");
+const { hoyColombiaStr, formatearFechaHoraColombia } = require("../utils/fechaColombia");
 
 const router = express.Router();
 
@@ -115,8 +116,14 @@ router.post("/abrir", verificarToken, soloPersonal, async (req, res) => {
 router.post("/venta", verificarToken, soloPersonal, async (req, res) => {
     const descuentosAplicados = [];
     let reservaCreada = null;
+    let ventaCreada = null;
 
     const revertirCambios = async () => {
+        if (ventaCreada && ventaCreada._id) {
+            await Venta.findByIdAndDelete(ventaCreada._id).catch((err) =>
+                console.error("Error al revertir venta:", err.message)
+            );
+        }
         for (const d of descuentosAplicados) {
             await Producto.findByIdAndUpdate(d.productoId, {
                 $inc: { stock: d.cantidad }
@@ -301,7 +308,7 @@ router.post("/venta", verificarToken, soloPersonal, async (req, res) => {
                 });
             }
 
-            const hoyStr = new Date().toISOString().slice(0, 10);
+            const hoyStr = hoyColombiaStr();
             const fechaEntrada = new Date(`${hoyStr}T00:00:00.000Z`);
             const fechaSalida = new Date(fechaEntrada.getTime() + noches * 86400000);
 
@@ -436,7 +443,7 @@ router.post("/venta", verificarToken, soloPersonal, async (req, res) => {
         const finalClienteTel = clienteTelefono ? String(clienteTelefono).trim() : (detalleHabitacion?.telefonoCliente || "");
         const finalClienteCor = clienteCorreo ? String(clienteCorreo).trim() : (detalleHabitacion?.correoCliente || "");
 
-        // 7. GUARDAR LA VENTA Y ACTUALIZAR CAJA DEL TURNO
+        // 7. GUARDAR LA VENTA Y ACTUALIZAR CAJA DEL TURNO DE FORMA ATÓMICA ($inc)
         const nuevaVenta = await Venta.create({
             turno: turno._id,
             recepcionista: req.usuario.id,
@@ -454,29 +461,39 @@ router.post("/venta", verificarToken, soloPersonal, async (req, res) => {
             total: totalVenta,
             observaciones: observaciones ? String(observaciones).trim() : ""
         });
+        ventaCreada = nuevaVenta;
 
-        turno.totalVentasProductos = (turno.totalVentasProductos || 0) + totalProductos;
-        turno.totalVentasHabitaciones = (turno.totalVentasHabitaciones || 0) + totalHabitacion;
-
+        const incTurno = {
+            totalVentasProductos: totalProductos,
+            totalVentasHabitaciones: totalHabitacion,
+            totalGeneral: totalVenta
+        };
         if (metodo === "efectivo") {
-            turno.totalEfectivoVentas = (turno.totalEfectivoVentas || 0) + totalVenta;
-            turno.efectivoEsperadoEnCaja = (turno.baseEfectivo || 0) + turno.totalEfectivoVentas;
+            incTurno.totalEfectivoVentas = totalVenta;
+            incTurno.efectivoEsperadoEnCaja = totalVenta;
         } else {
-            turno.totalNequiVentas = (turno.totalNequiVentas || 0) + totalVenta;
+            incTurno.totalNequiVentas = totalVenta;
         }
 
-        turno.totalGeneral = (turno.totalGeneral || 0) + totalVenta;
-        await turno.save();
+        const turnoActualizado = await Turno.findOneAndUpdate(
+            { _id: turno._id, estado: "abierto" },
+            { $inc: incTurno },
+            { new: true }
+        );
+
+        if (!turnoActualizado) {
+            throw new Error("El turno fue cerrado mientras se procesaba la venta. Operación revertida sin cambios.");
+        }
 
         return res.status(201).json({
             exito: true,
             mensaje: `Venta registrada por $${totalVenta.toLocaleString("es-CO")} (${metodo}).`,
             venta: nuevaVenta,
             cajaActual: {
-                baseEfectivo: turno.baseEfectivo,
-                totalEfectivo: turno.totalEfectivoVentas,
-                totalNequi: turno.totalNequiVentas,
-                efectivoEsperadoEnCaja: turno.efectivoEsperadoEnCaja
+                baseEfectivo: turnoActualizado.baseEfectivo,
+                totalEfectivo: turnoActualizado.totalEfectivoVentas,
+                totalNequi: turnoActualizado.totalNequiVentas,
+                efectivoEsperadoEnCaja: (turnoActualizado.baseEfectivo || 0) + (turnoActualizado.totalEfectivoVentas || 0)
             }
         });
     } catch (error) {
@@ -499,13 +516,30 @@ router.patch("/venta/:id/cliente", verificarToken, soloPersonal, async (req, res
             });
         }
 
-        const { clienteDocumento, clienteNombre } = req.body;
+        const { clienteDocumento, clienteNombre } = req.body || {};
         const venta = await Venta.findById(req.params.id);
         if (!venta) {
             return res.status(404).json({
                 exito: false,
                 mensaje: "La factura o venta seleccionada no existe."
             });
+        }
+
+        // Control por rol: un recepcionista solo puede editar facturas de su propio turno abierto
+        if (req.usuario.rol === "recepcionista") {
+            const turnoVenta = await Turno.findById(venta.turno).lean();
+            if (!turnoVenta || turnoVenta.estado !== "abierto") {
+                return res.status(403).json({
+                    exito: false,
+                    mensaje: "Solo puedes editar datos de facturación en ventas de un turno abierto."
+                });
+            }
+            if (String(turnoVenta.recepcionista) !== String(req.usuario.id)) {
+                return res.status(403).json({
+                    exito: false,
+                    mensaje: "Solo puedes editar facturas registradas en tu propio turno."
+                });
+            }
         }
 
         const docLimpio = clienteDocumento !== undefined ? String(clienteDocumento || "").trim() : undefined;
@@ -622,32 +656,55 @@ router.delete("/venta/:id", verificarToken, soloPersonal, async (req, res) => {
             await Reserva.findOneAndDelete({ codigoReserva: ventaEliminada.codigoReserva });
         }
 
-        // 3. Restar exactamente los valores de ESTA venta en los acumuladores del turno
+        // 3. Restar atómicamente los valores de ESTA venta en los acumuladores del turno
         const totalVenta = Number(ventaEliminada.total) || 0;
         const subtotalHabitacion = Math.max(0, totalVenta - subtotalProductos);
 
-        turno.totalVentasProductos = Math.max(0, (turno.totalVentasProductos || 0) - subtotalProductos);
-        turno.totalVentasHabitaciones = Math.max(0, (turno.totalVentasHabitaciones || 0) - subtotalHabitacion);
-
+        const decTurno = {
+            totalVentasProductos: -subtotalProductos,
+            totalVentasHabitaciones: -subtotalHabitacion,
+            totalGeneral: -totalVenta
+        };
         if (ventaEliminada.metodoPago === "efectivo") {
-            turno.totalEfectivoVentas = Math.max(0, (turno.totalEfectivoVentas || 0) - totalVenta);
-            turno.efectivoEsperadoEnCaja = (turno.baseEfectivo || 0) + turno.totalEfectivoVentas;
+            decTurno.totalEfectivoVentas = -totalVenta;
+            decTurno.efectivoEsperadoEnCaja = -totalVenta;
         } else {
-            turno.totalNequiVentas = Math.max(0, (turno.totalNequiVentas || 0) - totalVenta);
+            decTurno.totalNequiVentas = -totalVenta;
         }
 
-        turno.totalGeneral = Math.max(0, (turno.totalGeneral || 0) - totalVenta);
-        await turno.save();
+        let turnoActualizado = await Turno.findOneAndUpdate(
+            { _id: turno._id, estado: "abierto" },
+            { $inc: decTurno },
+            { new: true }
+        );
 
+        // Blindaje contra valores negativos por redondeo o inconsistencia histórica
+        if (turnoActualizado) {
+            const ajustes = {};
+            if (turnoActualizado.totalVentasProductos < 0) ajustes.totalVentasProductos = 0;
+            if (turnoActualizado.totalVentasHabitaciones < 0) ajustes.totalVentasHabitaciones = 0;
+            if (turnoActualizado.totalEfectivoVentas < 0) ajustes.totalEfectivoVentas = 0;
+            if (turnoActualizado.totalNequiVentas < 0) ajustes.totalNequiVentas = 0;
+            if (turnoActualizado.totalGeneral < 0) ajustes.totalGeneral = 0;
+            const esperadoExacto = (turnoActualizado.baseEfectivo || 0) + Math.max(0, turnoActualizado.totalEfectivoVentas || 0);
+            if (turnoActualizado.efectivoEsperadoEnCaja !== esperadoExacto) {
+                ajustes.efectivoEsperadoEnCaja = esperadoExacto;
+            }
+            if (Object.keys(ajustes).length > 0) {
+                turnoActualizado = await Turno.findByIdAndUpdate(turno._id, { $set: ajustes }, { new: true });
+            }
+        }
+
+        const tFinal = turnoActualizado || turno;
         return res.status(200).json({
             exito: true,
             mensaje: `Venta por $${totalVenta.toLocaleString("es-CO")} anulada correctamente. Se actualizó la caja y se restituyó el inventario.`,
             cajaActual: {
-                baseEfectivo: turno.baseEfectivo,
-                totalEfectivo: turno.totalEfectivoVentas,
-                totalNequi: turno.totalNequiVentas,
-                efectivoEsperadoEnCaja: turno.efectivoEsperadoEnCaja,
-                totalGeneral: turno.totalGeneral
+                baseEfectivo: tFinal.baseEfectivo,
+                totalEfectivo: tFinal.totalEfectivoVentas,
+                totalNequi: tFinal.totalNequiVentas,
+                efectivoEsperadoEnCaja: tFinal.efectivoEsperadoEnCaja,
+                totalGeneral: tFinal.totalGeneral
             }
         });
     } catch (error) {
@@ -747,13 +804,24 @@ router.post("/venta/:id/enviar-factura", verificarToken, soloPersonal, async (re
             });
         }
 
+        // Control por rol: un recepcionista solo puede enviar facturas de sus propios turnos
+        if (req.usuario.rol === "recepcionista") {
+            const turnoVenta = await Turno.findById(venta.turno).lean();
+            if (!turnoVenta || String(turnoVenta.recepcionista) !== String(req.usuario.id)) {
+                return res.status(403).json({
+                    exito: false,
+                    mensaje: "Solo puedes enviar por correo facturas correspondientes a tus propios turnos."
+                });
+            }
+        }
+
         const h = venta.habitacion || {};
         const correoDestino = (req.body && req.body.correo ? String(req.body.correo).trim() : "")
             || venta.clienteCorreo
             || h.correoCliente
             || "";
 
-        if (!correoDestino || !correoDestino.includes("@")) {
+        if (!correoDestino || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correoDestino)) {
             return res.status(400).json({
                 exito: false,
                 mensaje: "Debes ingresar un correo electrónico válido para enviar la factura."
@@ -762,9 +830,7 @@ router.post("/venta/:id/enviar-factura", verificarToken, soloPersonal, async (re
 
         const facId = String(venta._id).slice(-6).toUpperCase();
         const numeroFactura = `FAC-VYC-${facId}`;
-        const fechaObj = new Date(venta.createdAt || Date.now());
-        const fechaStr = fechaObj.toLocaleDateString("es-CO") + " " +
-            fechaObj.toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" });
+        const fechaStr = formatearFechaHoraColombia(venta.createdAt || Date.now());
 
         const filas = [];
         if ((venta.tipo === "habitacion" || venta.tipo === "mixto") && h.numero) {

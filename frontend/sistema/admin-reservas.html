@@ -1624,9 +1624,16 @@
 
     // 1. VALIDAR AUTENTICACIÓN / SESIÓN
     const token = sessionStorage.getItem("hotelVycToken");
+    const obtenerDestinoLogin = () => {
+      try {
+        const u = JSON.parse(sessionStorage.getItem("hotelVycUsuario") || "{}");
+        if (u && u.rol === "recepcionista") return "/recepcion";
+      } catch {}
+      return "/gerencia";
+    };
     if (!token) {
       alert("Debes iniciar sesión para acceder al panel de administración.");
-      window.location.href = "login-admin.html";
+      window.location.href = "/gerencia";
     }
 
     // Mostrar nombre del usuario logueado
@@ -1646,9 +1653,10 @@
     // Botón Cerrar Sesión
     document.getElementById("btnCerrarSesion").addEventListener("click", () => {
       if (window.confirm("¿Seguro que deseas cerrar la sesión?")) {
+        const destino = obtenerDestinoLogin();
         sessionStorage.removeItem("hotelVycToken");
         sessionStorage.removeItem("hotelVycUsuario");
-        window.location.href = "login-admin.html";
+        window.location.href = destino;
       }
     });
 
@@ -1925,10 +1933,11 @@
         });
 
         if (respuesta.status === 401 || respuesta.status === 403) {
+          const destino = obtenerDestinoLogin();
           alert("Tu sesión ha expirado o no tienes permisos administrativos. Por favor inicia sesión.");
           sessionStorage.removeItem("hotelVycToken");
           sessionStorage.removeItem("hotelVycUsuario");
-          window.location.href = "login-admin.html";
+          window.location.href = destino;
           return;
         }
 
@@ -2048,10 +2057,11 @@
         });
 
         if (respuesta.status === 401 || respuesta.status === 403) {
+          const destino = obtenerDestinoLogin();
           alert("Tu sesión ha expirado. Por favor inicia sesión nuevamente.");
           sessionStorage.removeItem("hotelVycToken");
           sessionStorage.removeItem("hotelVycUsuario");
-          window.location.href = "login-admin.html";
+          window.location.href = destino;
           return;
         }
 
@@ -2102,7 +2112,9 @@
     });
 
     // Carga inicial
-    cargarReservas();
+    if (token) {
+      cargarReservas();
+    }
 
     // ==========================================
     // LÓGICA DEL COMPROBANTE / FACTURA DE RESERVA
@@ -2392,14 +2404,15 @@
     const btnCerrarModalCajaInv = document.getElementById("btnCerrarModalCajaInv");
     const alertaCajaInv = document.getElementById("alertaCajaInv");
 
-    let rolUsuarioActual = "administrador";
+    let rolUsuarioActual = "";
+    let personalAdminCache = [];
 
     // Verificar el rol del usuario en sesión para habilitar botones según jerarquía
     try {
       const uGuardado = sessionStorage.getItem("hotelVycUsuario");
       if (uGuardado) {
         const parsed = JSON.parse(uGuardado);
-        rolUsuarioActual = parsed.rol || "administrador";
+        rolUsuarioActual = parsed.rol || "";
 
         // Propietario: acceso total (Cambiar Propietario, Personal, Caja e Inventario, Excel)
         if (rolUsuarioActual === "propietario") {
@@ -2478,6 +2491,7 @@
 
         const usuarios = await res.json();
         const personal = usuarios.filter(u => u.rol === "recepcionista" || u.rol === "administrador");
+        personalAdminCache = personal;
 
         if (personal.length === 0) {
           tablaPersonalBody.innerHTML = `
@@ -2515,7 +2529,7 @@
                       type="button"
                       class="btn-accion-sm"
                       style="background: #fef3c7; color: #92400e; border-color: #fde68a;"
-                      onclick="abrirPanelRecuperarClave('${u._id}', '${escapar(u.nombre)}', '${escapar(u.usuario)}', '${escapar(u.telefono || '')}')"
+                      onclick="abrirPanelRecuperarClave('${u._id}')"
                       title="Generar recuperación de clave o asignar nueva contraseña"
                     >
                       <i class="fa-solid fa-key"></i> Clave
@@ -2532,7 +2546,7 @@
                     <button
                       type="button"
                       class="btn-accion-sm btn-eliminar-rec"
-                      onclick="eliminarRecepcionista('${u._id}', '${escapar(u.nombre)}')"
+                      onclick="eliminarRecepcionista('${u._id}')"
                       title="Eliminar permanentemente del sistema"
                     >
                       <i class="fa-solid fa-trash-can"></i> Quitar
@@ -2579,15 +2593,17 @@
 
     configurarBotonOjo("btnOjoAdminClave", "inputAdminNuevaClave", "icoOjoAdminClave");
 
-    window.abrirPanelRecuperarClave = function(id, nombre, usuarioLogin, telefono) {
-      usuarioClaveObjetivo = { id, nombre, usuario: usuarioLogin, telefono: telefono || "" };
+    window.abrirPanelRecuperarClave = function(id) {
+      const u = personalAdminCache.find(item => String(item._id) === String(id));
+      if (!u) return;
+      usuarioClaveObjetivo = { id: u._id, nombre: u.nombre, usuario: u.usuario, telefono: u.telefono || "" };
       ultimoEnlaceRecGenerado = "";
       ultimoCodigoRecGenerado = "";
       const panel = document.getElementById("panelRecuperarClavePersonal");
       const lbl = document.getElementById("recClaveNombreUsuario");
       const resBox = document.getElementById("resultadoRecuperacionAdmin");
       const inpClave = document.getElementById("inputAdminNuevaClave");
-      if (lbl) lbl.textContent = `${nombre} (${usuarioLogin})`;
+      if (lbl) lbl.textContent = `${u.nombre} (${u.usuario})`;
       if (resBox) resBox.classList.add("oculto");
       if (inpClave) inpClave.value = "";
       if (panel) {
@@ -2792,7 +2808,9 @@
       }
     };
 
-    window.eliminarRecepcionista = async function(id, nombre) {
+    window.eliminarRecepcionista = async function(id) {
+      const u = personalAdminCache.find(item => String(item._id) === String(id));
+      const nombre = u ? u.nombre : "este usuario";
       if (!confirm(`¿Estás seguro de que deseas QUITAR definitivamente a "${nombre}"?`)) {
         return;
       }
@@ -2995,7 +3013,7 @@
                 type="button"
                 class="btn-accion-sm"
                 style="background: #111; color: #e7b91b; border-color: #111;"
-                onclick="guardarFilaProductoAdmin('${p._id}', '${escapar(p.nombre)}')"
+                onclick="guardarFilaProductoAdmin('${p._id}')"
                 title="Guardar el nuevo precio y stock escritos en esta fila"
               >
                 <i class="fa-solid fa-floppy-disk"></i> Guardar
@@ -3003,7 +3021,7 @@
               <button
                 type="button"
                 class="btn-accion-sm btn-desactivar"
-                onclick="cambiarPrecioProducto('${p._id}', '${escapar(p.nombre)}', ${p.precio})"
+                onclick="cambiarPrecioProducto('${p._id}')"
                 title="Cambiar precio mediante ventana rápida"
               >
                 <i class="fa-solid fa-tag"></i> Precio
@@ -3011,7 +3029,7 @@
               <button
                 type="button"
                 class="btn-accion-sm btn-activar"
-                onclick="recargarStockProducto('${p._id}', '${escapar(p.nombre)}')"
+                onclick="recargarStockProducto('${p._id}')"
                 title="Sumar unidades adicionales que ingresan al inventario"
               >
                 <i class="fa-solid fa-plus"></i> Sumar
@@ -3020,7 +3038,7 @@
                 type="button"
                 class="btn-accion-sm"
                 style="background: #fee2e2; color: #b91c1c; border-color: #fecaca;"
-                onclick="eliminarProductoAdmin('${p._id}', '${escapar(p.nombre)}')"
+                onclick="eliminarProductoAdmin('${p._id}')"
                 title="Retirar producto del catálogo"
               >
                 <i class="fa-solid fa-trash-can"></i>
@@ -3083,7 +3101,7 @@
           mostrarAlertaEnModal(alertaCajaInv, `Inventario actualizado correctamente (${catalogoAdminCache.length} productos en catálogo).`, "exito");
         }
       } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="5" style="color:red; text-align:center;">Error al cargar inventario: ${err.message}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" style="color:red; text-align:center;">Error al cargar inventario: ${escapar(err.message)}</td></tr>`;
         if (mostrarNotificacion) {
           mostrarAlertaEnModal(alertaCajaInv, "No fue posible actualizar el inventario.", "error");
         }
@@ -3096,7 +3114,9 @@
     }
 
     // Guardar directamente el precio y stock escritos en los cuadros de la fila
-    window.guardarFilaProductoAdmin = async function(id, nombre) {
+    window.guardarFilaProductoAdmin = async function(id) {
+      const prod = catalogoAdminCache.find(item => String(item._id) === String(id));
+      const nombre = prod ? prod.nombre : "producto";
       const inpPrecio = document.getElementById(`inputPrecio_${id}`);
       const inpStock = document.getElementById(`inputStock_${id}`);
       if (!inpPrecio || !inpStock) return;
@@ -3136,7 +3156,9 @@
       }
     };
 
-    window.eliminarProductoAdmin = async function(id, nombre) {
+    window.eliminarProductoAdmin = async function(id) {
+      const prod = catalogoAdminCache.find(item => String(item._id) === String(id));
+      const nombre = prod ? prod.nombre : "este producto";
       if (!confirm(`¿Seguro que deseas retirar "${nombre}" del catálogo de inventario?`)) return;
       try {
         const res = await fetch(`${API_INVENTARIO}/${id}`, {
@@ -3161,7 +3183,9 @@
     if (buscarProdAdminEl) buscarProdAdminEl.addEventListener("input", renderizarTablaInventarioAdmin);
     if (filtroCatAdminEl) filtroCatAdminEl.addEventListener("change", renderizarTablaInventarioAdmin);
 
-    window.recargarStockProducto = async function(id, nombre) {
+    window.recargarStockProducto = async function(id) {
+      const prod = catalogoAdminCache.find(item => String(item._id) === String(id));
+      const nombre = prod ? prod.nombre : "este producto";
       const cantStr = prompt(`¿Cuántas unidades nuevas deseas SUMAR al stock de "${nombre}"?`, "12");
       if (!cantStr) return;
       const cantidad = Number(cantStr);
@@ -3188,7 +3212,10 @@
       }
     };
 
-    window.cambiarPrecioProducto = async function(id, nombre, precioActual) {
+    window.cambiarPrecioProducto = async function(id) {
+      const prod = catalogoAdminCache.find(item => String(item._id) === String(id));
+      const nombre = prod ? prod.nombre : "este producto";
+      const precioActual = prod ? prod.precio : 0;
       const nuevoStr = prompt(`Nuevo precio unitario ($ COP) para "${nombre}":`, precioActual);
       if (!nuevoStr) return;
       const precio = Number(nuevoStr);

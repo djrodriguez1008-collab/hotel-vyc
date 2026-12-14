@@ -194,13 +194,14 @@ async function generarExcelArqueo({ rango, ventas, turnos, reservas, productos, 
     }
     const granTotalVentas = totalEfectivo + totalNequi + totalTarjeta;
 
-    // Totales de turnos
-    const totalBaseTurnos = turnos.reduce((acc, t) => acc + (Number(t.baseEfectivo) || 0), 0);
-    const totalEsperadoTurnos = turnos.reduce((acc, t) => acc + ((Number(t.baseEfectivo) || 0) + (Number(t.totalEfectivoVentas) || 0)), 0);
-    const totalEntregadoTurnos = turnos.reduce((acc, t) => acc + (t.efectivoEntregado !== null && t.efectivoEntregado !== undefined ? Number(t.efectivoEntregado) : 0), 0);
-    const totalDiferenciaTurnos = turnos.reduce((acc, t) => acc + (t.estado === "cerrado" ? (Number(t.diferenciaCaja) || 0) : 0), 0);
-    const turnosCerrados = turnos.filter(t => t.estado === "cerrado").length;
+    // Totales de turnos (separando cerrados vs abiertos para que Esperado - Entregado = Diferencia cuadre exacto)
+    const listaTurnosCerrados = turnos.filter(t => t.estado === "cerrado");
+    const turnosCerrados = listaTurnosCerrados.length;
     const turnosAbiertos = turnos.filter(t => t.estado === "abierto").length;
+    const totalBaseTurnos = turnos.reduce((acc, t) => acc + (Number(t.baseEfectivo) || 0), 0);
+    const totalEsperadoCerrados = listaTurnosCerrados.reduce((acc, t) => acc + ((Number(t.baseEfectivo) || 0) + (Number(t.totalEfectivoVentas) || 0)), 0);
+    const totalEntregadoTurnos = listaTurnosCerrados.reduce((acc, t) => acc + (t.efectivoEntregado !== null && t.efectivoEntregado !== undefined ? Number(t.efectivoEntregado) : 0), 0);
+    const totalDiferenciaTurnos = listaTurnosCerrados.reduce((acc, t) => acc + (Number(t.diferenciaCaja) || 0), 0);
 
     // Totales de reservas e inventario
     const totalReservasPagadas = reservas
@@ -275,9 +276,11 @@ async function generarExcelArqueo({ rango, ventas, turnos, reservas, productos, 
 
     const rT1 = wsResumen.addRow(["Turnos en el período", turnos.length, `${turnosCerrados} cerrado(s) · ${turnosAbiertos} abierto(s)`]);
     bordesSuaves(rT1);
+    rT1.getCell(2).numFmt = "#,##0";
+    rT1.getCell(2).alignment = { horizontal: "right", vertical: "middle" };
     const rT2 = wsResumen.addRow(["Suma de Bases Iniciales", totalBaseTurnos, "Fondo entregado al abrir turnos"]);
     bordesSuaves(rT2, [2]);
-    const rT3 = wsResumen.addRow(["Efectivo Esperado Total (Bases + Efectivo)", totalEsperadoTurnos, "Lo que debía haber en gaveta"]);
+    const rT3 = wsResumen.addRow(["Efectivo Esperado (Turnos cerrados)", totalEsperadoCerrados, turnosAbiertos > 0 ? `Solo cerrados (${turnosAbiertos} turno(s) aún en curso)` : "Bases + efectivo de turnos cerrados"]);
     bordesSuaves(rT3, [2]);
     const rT4 = wsResumen.addRow(["Efectivo Físico Entregado (Turnos cerrados)", totalEntregadoTurnos, "Dinero contado al cierre de turnos"]);
     bordesSuaves(rT4, [2]);
@@ -294,6 +297,8 @@ async function generarExcelArqueo({ rango, ventas, turnos, reservas, productos, 
 
     const rR1 = wsResumen.addRow(["Reservas registradas en el período", reservas.length, `Pagadas: $${totalReservasPagadas.toLocaleString("es-CO")}`]);
     bordesSuaves(rR1);
+    rR1.getCell(2).numFmt = "#,##0";
+    rR1.getCell(2).alignment = { horizontal: "right", vertical: "middle" };
     const rI1 = wsResumen.addRow(["Valorización actual del Inventario", valorTotalInv, `${productos.length} productos · ${totalUnidadesInv} unidades en stock`]);
     bordesSuaves(rI1, [2]);
 
@@ -424,7 +429,7 @@ async function generarExcelArqueo({ rango, ventas, turnos, reservas, productos, 
         efectivo: sumEfTurnos,
         nequi: sumNeqTurnos,
         totalVentas: sumEfTurnos + sumNeqTurnos,
-        esperado: totalEsperadoTurnos,
+        esperado: totalBaseTurnos + sumEfTurnos,
         entregado: totalEntregadoTurnos,
         diferencia: totalDiferenciaTurnos,
         diagnostico: diagGlobal,
@@ -507,12 +512,6 @@ async function generarExcelArqueo({ rango, ventas, turnos, reservas, productos, 
     }
     const rowTotInv = wsResInv.addRow(["TOTAL INVENTARIO", `${productos.length} productos`, "", totalUnidadesInv, "unidades", "", "", valorTotalInv]);
     estilizarFilaTotal(rowTotInv, [8]);
-
-    // Formato COP garantizado en celdas numéricas de Resumen
-    [6, 7, 8, 9, 12, 13, 14, 18, 19, 20, 21, 25].forEach(numFila => {
-        const c = wsResumen.getRow(numFila).getCell(2);
-        if (typeof c.value === "number") c.numFmt = FORMATO_COP;
-    });
 
     const buffer = await wb.xlsx.writeBuffer();
     return { buffer, nombreArchivo: rango.nombreArchivo };
