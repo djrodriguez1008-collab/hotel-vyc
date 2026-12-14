@@ -155,6 +155,9 @@ precioTotal: {
   }
 );
 
+reservaSchema.index({ estadoReserva: 1, fechaEntrada: 1, fechaSalida: 1 });
+reservaSchema.index({ createdAt: -1 });
+
 module.exports = mongoose.model(
   "Reserva",
   reservaSchema

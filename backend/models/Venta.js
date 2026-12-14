@@ -146,5 +146,8 @@ const ventaSchema = new mongoose.Schema(
     }
 );
 
+ventaSchema.index({ turno: 1, createdAt: -1 });
+ventaSchema.index({ createdAt: -1 });
+
 module.exports = mongoose.model("Venta", ventaSchema);
 

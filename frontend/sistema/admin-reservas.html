@@ -990,6 +990,10 @@
         <button type="button" class="btn-admin oculto" id="btnAbrirExcelArqueo" style="border-color: #22c55e; color: #86efac;" title="Descargar arqueo diario, semanal o mensual en Excel (.xlsx)">
           <i class="fa-solid fa-file-excel"></i> Arqueo Excel
         </button>
+        <button type="button" class="btn-admin oculto" id="btnMensajesContacto" title="Leer y gestionar mensajes enviados desde la página de contacto">
+          <i class="fa-solid fa-envelope-open-text"></i> Mensajes
+          <span id="badgeMensajesNuevos" class="oculto" style="background: #ef4444; color: #fff; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 999px; margin-left: 2px;">0</span>
+        </button>
         <a class="btn-admin" href="panel-recepcion.html" title="Abrir punto de venta y turnos">
           <i class="fa-solid fa-cash-register"></i> Punto Recepción
         </a>
@@ -1611,6 +1615,49 @@
         <button type="button" class="btn-accion-fac btn-fac-whatsapp" id="btnEnviarWhatsAppFac" title="Enviar factura electrónica por WhatsApp">
           <i class="fa-brands fa-whatsapp"></i> Enviar por WhatsApp
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL BANDEJA DE MENSAJES DE CONTACTO (GERENCIA) -->
+  <div id="modalMensajesContacto" class="modal-overlay oculto">
+    <div class="modal-caja" style="max-width: 920px;">
+      <div class="modal-header">
+        <h2><i class="fa-solid fa-envelope-open-text"></i> Bandeja de Mensajes de Contacto</h2>
+        <button type="button" class="btn-cerrar-modal" id="btnCerrarModalMensajes">&times;</button>
+      </div>
+
+      <div id="alertaMensajesContacto" class="mensaje" style="display: none; margin-bottom: 14px;"></div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px;">
+        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+          <button type="button" class="btn-accion-sm" id="filtroMsgTodos" onclick="filtrarMensajesContacto('todos')" style="background: #111; color: #e7b91b;">Todos</button>
+          <button type="button" class="btn-accion-sm" id="filtroMsgNuevo" onclick="filtrarMensajesContacto('nuevo')" style="background: #fef3c7; color: #92400e;">Nuevos</button>
+          <button type="button" class="btn-accion-sm" id="filtroMsgLeido" onclick="filtrarMensajesContacto('leido')" style="background: #e0f2fe; color: #075985;">Leídos</button>
+          <button type="button" class="btn-accion-sm" id="filtroMsgRespondido" onclick="filtrarMensajesContacto('respondido')" style="background: #dcfce7; color: #166534;">Respondidos</button>
+        </div>
+        <button type="button" class="btn-accion-sm" id="btnRefrescarMensajes" style="background: #f0f0f0;">
+          <i class="fa-solid fa-arrows-rotate"></i> Actualizar
+        </button>
+      </div>
+
+      <div class="contenedor-tabla">
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Remitente</th>
+              <th>Motivo y Mensaje</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tablaMensajesContactoBody">
+            <tr>
+              <td colspan="5" style="text-align: center; color: #777; padding: 20px;">Cargando mensajes...</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </div>
   </div>
@@ -2387,6 +2434,12 @@
     const btnGestionPersonal = document.getElementById("btnGestionPersonal");
     const btnAuditoriaCaja = document.getElementById("btnAuditoriaCaja");
     const btnAbrirExcelArqueo = document.getElementById("btnAbrirExcelArqueo");
+    const btnMensajesContacto = document.getElementById("btnMensajesContacto");
+    const badgeMensajesNuevos = document.getElementById("badgeMensajesNuevos");
+    const modalMensajesContacto = document.getElementById("modalMensajesContacto");
+    const btnCerrarModalMensajes = document.getElementById("btnCerrarModalMensajes");
+    const alertaMensajesContacto = document.getElementById("alertaMensajesContacto");
+    const API_CONTACTO = `${API_ORIGEN}/api/contacto`;
 
     const modalGestionPersonal = document.getElementById("modalGestionPersonal");
     const btnCerrarModalPersonal = document.getElementById("btnCerrarModalPersonal");
@@ -2414,18 +2467,20 @@
         const parsed = JSON.parse(uGuardado);
         rolUsuarioActual = parsed.rol || "";
 
-        // Propietario: acceso total (Cambiar Propietario, Personal, Caja e Inventario, Excel)
+        // Propietario: acceso total (Cambiar Propietario, Personal, Caja e Inventario, Excel, Mensajes)
         if (rolUsuarioActual === "propietario") {
           if (btnTransferirPropietario) btnTransferirPropietario.classList.remove("oculto");
           if (btnGestionPersonal) btnGestionPersonal.classList.remove("oculto");
           if (btnAuditoriaCaja) btnAuditoriaCaja.classList.remove("oculto");
           if (btnAbrirExcelArqueo) btnAbrirExcelArqueo.classList.remove("oculto");
+          if (btnMensajesContacto) btnMensajesContacto.classList.remove("oculto");
         }
-        // Administrador: acceso a Personal (recepcionistas), Caja e Inventario y Excel
+        // Administrador: acceso a Personal (recepcionistas), Caja e Inventario, Excel y Mensajes
         else if (rolUsuarioActual === "administrador") {
           if (btnGestionPersonal) btnGestionPersonal.classList.remove("oculto");
           if (btnAuditoriaCaja) btnAuditoriaCaja.classList.remove("oculto");
           if (btnAbrirExcelArqueo) btnAbrirExcelArqueo.classList.remove("oculto");
+          if (btnMensajesContacto) btnMensajesContacto.classList.remove("oculto");
           const optRolAdmin = document.getElementById("optRolAdmin");
           if (optRolAdmin) optRolAdmin.remove(); // El administrador solo crea recepcionistas
         }
@@ -3062,6 +3117,7 @@
         // Si el usuario editó algún precio o stock en los inputs antes de darle a "Actualizar Lista", guardarlos primero
         if (mostrarNotificacion && catalogoAdminCache.length > 0) {
           let cambiosGuardados = 0;
+          let erroresGuardado = 0;
           for (const p of catalogoAdminCache) {
             const inpP = document.getElementById(`inputPrecio_${p._id}`);
             const inpS = document.getElementById(`inputStock_${p._id}`);
@@ -3069,8 +3125,8 @@
               const nuevoP = Number(inpP.value);
               const nuevoS = Number(inpS.value);
               if ((!isNaN(nuevoP) && nuevoP >= 0 && nuevoP !== Number(p.precio)) ||
-                  (!isNaN(nuevoS) && nuevoS >= 0 && nuevoS !== Number(p.stock))) {
-                await fetch(`${API_INVENTARIO}/${p._id}`, {
+                  (!isNaN(nuevoS) && Number.isInteger(nuevoS) && nuevoS >= 0 && nuevoS !== Number(p.stock))) {
+                const resPut = await fetch(`${API_INVENTARIO}/${p._id}`, {
                   method: "PUT",
                   headers: {
                     "Content-Type": "application/json",
@@ -3078,11 +3134,18 @@
                   },
                   body: JSON.stringify({ precio: nuevoP, stock: nuevoS })
                 });
-                cambiosGuardados++;
+                if (resPut.ok) {
+                  cambiosGuardados++;
+                } else {
+                  erroresGuardado++;
+                }
               }
             }
           }
-          if (cambiosGuardados > 0) {
+          if (erroresGuardado > 0) {
+            mostrarAlertaEnModal(alertaCajaInv, `Se guardaron ${cambiosGuardados} cambio(s), pero ${erroresGuardado} no pudieron aplicarse (verifica que el stock sea un número entero).`, "error");
+            mostrarNotificacion = false;
+          } else if (cambiosGuardados > 0) {
             mostrarAlertaEnModal(alertaCajaInv, `Se guardaron los cambios de precio/stock en ${cambiosGuardados} producto(s) y se actualizó la lista.`, "exito");
             mostrarNotificacion = false;
           }
@@ -3091,7 +3154,13 @@
         const res = await fetch(`${API_INVENTARIO}?t=${Date.now()}`, {
           headers: { "Authorization": `Bearer ${token}` }
         });
-        const data = await res.json();
+        if (res.status === 401 || res.status === 403) {
+          throw new Error("Tu sesión ha expirado. Vuelve a iniciar sesión.");
+        }
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.mensaje || `Error HTTP ${res.status} al consultar inventario.`);
+        }
         catalogoAdminCache = data.productos || [];
 
         actualizarKPIsInventario(catalogoAdminCache);
@@ -3280,7 +3349,13 @@
         const res = await fetch(`${API_TURNOS}/historial?t=${Date.now()}`, {
           headers: { "Authorization": `Bearer ${token}` }
         });
-        const data = await res.json();
+        if (res.status === 401 || res.status === 403) {
+          throw new Error("Tu sesión ha expirado. Vuelve a iniciar sesión.");
+        }
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.mensaje || `Error HTTP ${res.status} al consultar turnos.`);
+        }
         const turnos = data.turnos || [];
 
         if (turnos.length === 0) {
@@ -3449,6 +3524,170 @@
 
     const btnRefrescarTurnosAdmin = document.getElementById("btnRefrescarTurnosAdmin");
     if (btnRefrescarTurnosAdmin) btnRefrescarTurnosAdmin.addEventListener("click", () => cargarHistorialTurnosAdmin(true));
+
+    // =========================================================
+    // BANDEJA DE MENSAJES DE CONTACTO (GERENCIA)
+    // =========================================================
+    let mensajesContactoCache = [];
+    let filtroEstadoMensaje = "todos";
+
+    function actualizarBadgeMensajes(cantNuevos) {
+      if (!badgeMensajesNuevos) return;
+      if (cantNuevos > 0) {
+        badgeMensajesNuevos.textContent = String(cantNuevos);
+        badgeMensajesNuevos.classList.remove("oculto");
+      } else {
+        badgeMensajesNuevos.classList.add("oculto");
+      }
+    }
+
+    function renderizarMensajesContacto() {
+      const tbody = document.getElementById("tablaMensajesContactoBody");
+      if (!tbody) return;
+
+      const lista = filtroEstadoMensaje === "todos"
+        ? mensajesContactoCache
+        : mensajesContactoCache.filter(m => m.estado === filtroEstadoMensaje);
+
+      if (lista.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#777; padding:22px;">No hay mensajes en esta categoría.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = lista.map(m => {
+        const fecha = m.createdAt
+          ? new Date(m.createdAt).toLocaleString("es-CO", { dateStyle: "short", timeStyle: "short" })
+          : "—";
+        const badgeStyle = m.estado === "nuevo"
+          ? "background:#fef3c7; color:#92400e; border:1px solid #fde68a;"
+          : (m.estado === "respondido"
+            ? "background:#dcfce7; color:#166534; border:1px solid #86efac;"
+            : "background:#e0f2fe; color:#075985; border:1px solid #bae6fd;");
+        const etiquetaEstado = m.estado === "nuevo" ? "Nuevo" : (m.estado === "respondido" ? "Respondido" : "Leído");
+        const telDigitos = String(m.telefono || "").replace(/[^0-9]/g, "");
+        const btnWa = telDigitos.length >= 10
+          ? `<button type="button" class="btn-accion-sm" style="background:#25D366; color:#fff;" onclick="responderMensajeWhatsApp('${m._id}')" title="Responder por WhatsApp"><i class="fa-brands fa-whatsapp"></i></button>`
+          : "";
+
+        return `
+          <tr>
+            <td style="white-space:nowrap; font-size:12px;">${escapar(fecha)}</td>
+            <td style="font-size:12.5px;">
+              <strong>${escapar(m.nombre)}</strong><br>
+              <small style="color:#475569;">${escapar(m.email)}</small><br>
+              ${m.telefono ? `<small style="color:#64748b;">${escapar(m.telefono)}</small>` : ""}
+            </td>
+            <td style="font-size:12.5px; max-width:300px;">
+              <div style="font-weight:700; color:#111; margin-bottom:3px;">${escapar(m.motivo || "Consulta general")}</div>
+              <div style="color:#374151; white-space:pre-wrap; word-break:break-word;">${escapar(m.mensaje)}</div>
+            </td>
+            <td>
+              <span class="badge-estado" style="${badgeStyle}">${etiquetaEstado}</span>
+            </td>
+            <td>
+              <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                ${m.estado !== "leido" ? `<button type="button" class="btn-accion-sm" style="background:#e0f2fe; color:#075985;" onclick="cambiarEstadoMensaje('${m._id}', 'leido')" title="Marcar como leído"><i class="fa-solid fa-eye"></i></button>` : ""}
+                ${m.estado !== "respondido" ? `<button type="button" class="btn-accion-sm btn-activar" onclick="cambiarEstadoMensaje('${m._id}', 'respondido')" title="Marcar como respondido"><i class="fa-solid fa-check"></i></button>` : ""}
+                ${btnWa}
+                <a class="btn-accion-sm" style="background:#111; color:#e7b91b; text-decoration:none;" href="mailto:${encodeURIComponent(m.email || '')}?subject=${encodeURIComponent('Respuesta Hotel VYC Pasto - ' + (m.motivo || 'Consulta'))}" title="Responder por correo"><i class="fa-solid fa-reply"></i></a>
+                <button type="button" class="btn-accion-sm" style="background:#fee2e2; color:#b91c1c;" onclick="eliminarMensajeContacto('${m._id}')" title="Eliminar mensaje"><i class="fa-solid fa-trash-can"></i></button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function cargarMensajesContacto(silencioso = false) {
+      if (!token || !["propietario", "administrador"].includes(rolUsuarioActual)) return;
+      const tbody = document.getElementById("tablaMensajesContactoBody");
+      if (!silencioso && tbody) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#777; padding:20px;">Cargando mensajes...</td></tr>`;
+      }
+      try {
+        const res = await fetch(`${API_CONTACTO}?t=${Date.now()}`, {
+          headers: { "Authorization": `Bearer ${token}` }
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.mensaje || "No se pudieron consultar los mensajes.");
+        mensajesContactoCache = data.mensajes || [];
+        actualizarBadgeMensajes(data.nuevos || 0);
+        if (!silencioso) renderizarMensajesContacto();
+      } catch (err) {
+        if (!silencioso && tbody) {
+          tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#dc2626; padding:16px;">${escapar(err.message)}</td></tr>`;
+        }
+      }
+    }
+
+    window.filtrarMensajesContacto = function(estado) {
+      filtroEstadoMensaje = estado;
+      renderizarMensajesContacto();
+    };
+
+    window.cambiarEstadoMensaje = async function(id, estado) {
+      try {
+        const res = await fetch(`${API_CONTACTO}/${encodeURIComponent(id)}`, {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+          },
+          body: JSON.stringify({ estado })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.mensaje || "No se pudo actualizar el estado.");
+        mostrarAlertaEnModal(alertaMensajesContacto, data.mensaje, "exito");
+        await cargarMensajesContacto(false);
+      } catch (err) {
+        mostrarAlertaEnModal(alertaMensajesContacto, err.message, "error");
+      }
+    };
+
+    window.responderMensajeWhatsApp = function(id) {
+      const m = mensajesContactoCache.find(item => String(item._id) === String(id));
+      if (!m || !m.telefono) return;
+      const tel = String(m.telefono).replace(/[^0-9]/g, "");
+      const texto = encodeURIComponent(
+        `Hola ${m.nombre}, te saludamos desde *Hotel VYC Pasto* en respuesta a tu mensaje sobre "${m.motivo || 'tu consulta'}". ¿Cómo podemos ayudarte?`
+      );
+      window.open(`https://wa.me/57${tel.slice(-10)}?text=${texto}`, "_blank");
+    };
+
+    window.eliminarMensajeContacto = async function(id) {
+      if (!confirm("¿Seguro que deseas eliminar este mensaje de contacto?")) return;
+      try {
+        const res = await fetch(`${API_CONTACTO}/${encodeURIComponent(id)}`, {
+          method: "DELETE",
+          headers: { "Authorization": `Bearer ${token}` }
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.mensaje || "No se pudo eliminar el mensaje.");
+        mostrarAlertaEnModal(alertaMensajesContacto, data.mensaje, "exito");
+        await cargarMensajesContacto(false);
+      } catch (err) {
+        mostrarAlertaEnModal(alertaMensajesContacto, err.message, "error");
+      }
+    };
+
+    if (btnMensajesContacto) {
+      btnMensajesContacto.addEventListener("click", () => {
+        if (modalMensajesContacto) modalMensajesContacto.classList.remove("oculto");
+        cargarMensajesContacto(false);
+      });
+    }
+    if (btnCerrarModalMensajes) {
+      btnCerrarModalMensajes.addEventListener("click", () => {
+        if (modalMensajesContacto) modalMensajesContacto.classList.add("oculto");
+      });
+    }
+    const btnRefrescarMensajes = document.getElementById("btnRefrescarMensajes");
+    if (btnRefrescarMensajes) btnRefrescarMensajes.addEventListener("click", () => cargarMensajesContacto(false));
+
+    // Consultar contador de mensajes nuevos en segundo plano al abrir Gerencia
+    if (token && ["propietario", "administrador"].includes(rolUsuarioActual)) {
+      cargarMensajesContacto(true);
+    }
   </script>
 </body>
 </html>

@@ -75,5 +75,9 @@ const turnoSchema = new mongoose.Schema(
     }
 );
 
+turnoSchema.index({ recepcionista: 1, estado: 1 });
+turnoSchema.index({ fechaApertura: -1 });
+turnoSchema.index({ fechaCierre: -1 });
+
 module.exports = mongoose.model("Turno", turnoSchema);
 

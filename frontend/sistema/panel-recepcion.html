@@ -1321,7 +1321,7 @@
                 </div>
                 <div>
                   <label style="font-size: 13px; font-weight: 600;">Tarifa / Noche ($) *:</label>
-                  <input type="number" id="habPrecioNoche" placeholder="Ej: 70000" min="0" step="1000" required>
+                  <input type="number" id="habPrecioNoche" placeholder="Ej: 40000" min="1" step="1000" required>
                 </div>
               </div>
 
@@ -2560,7 +2560,7 @@
       } catch (err) {
         mostrarAlerta(err.message, true);
       } finally {
-        btnConfirmarVentaProd.disabled = false;
+        btnConfirmarVentaProd.disabled = carrito.length === 0;
         btnConfirmarVentaProd.innerHTML = `<i class="fa-solid fa-check"></i> Cobrar Venta Individual`;
       }
     });

@@ -1723,6 +1723,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         $("subtextoSeleccion").innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Verificando disponibilidad...';
 
+        let mantenerAvisoOcupadas = false;
         try {
             const url = `${API_RESERVAS}/disponibilidad?fechaEntrada=${encodeURIComponent(entrada.value)}&fechaSalida=${encodeURIComponent(salida.value)}`;
             const respuesta = await fetch(url);
@@ -1747,6 +1748,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
 
                 if (deseleccionadas.length > 0) {
+                    mantenerAvisoOcupadas = true;
                     mostrarMensaje(
                         "mensajeHabitaciones",
                         `La(s) habitación(es) ${deseleccionadas.join(", ")} no están disponibles para esas fechas y se deseleccionaron.`,
@@ -1768,15 +1770,17 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         } finally {
             consultandoDisponibilidad = false;
-            actualizarTodo();
+            actualizarTodo(mantenerAvisoOcupadas);
         }
     }
 
-    function actualizarTodo() {
+    function actualizarTodo(preservarMensajeHabitaciones = false) {
         generarHabitaciones();
         actualizarResumen();
         actualizarEstadoPago();
-        ocultarMensaje("mensajeHabitaciones");
+        if (!preservarMensajeHabitaciones) {
+            ocultarMensaje("mensajeHabitaciones");
+        }
         ocultarMensaje("mensajeEstancia");
     }
 
@@ -1946,6 +1950,13 @@ document.addEventListener("DOMContentLoaded", () => {
         seccionCliente.classList.remove("visible");
         $("paso2").classList.remove("activo");
         $("paso3").classList.remove("activo");
+
+        // Rehabilitar campos del formulario si el usuario desea hacer otra reserva sin recargar
+        formulario.querySelectorAll("input, textarea, button").forEach(elemento => {
+            elemento.disabled = false;
+        });
+        btnPagar.innerHTML = '<i class="fa-solid fa-check-circle"></i> Confirmar solicitud de reserva';
+        ocultarMensaje("mensajeReserva");
 
         $("seccionResumen").scrollIntoView({
             behavior: "smooth",

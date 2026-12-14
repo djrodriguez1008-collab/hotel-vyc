@@ -42,4 +42,6 @@ const mensajeContactoSchema = new mongoose.Schema(
     }
 );
 
+mensajeContactoSchema.index({ estado: 1, createdAt: -1 });
+
 module.exports = mongoose.model("MensajeContacto", mensajeContactoSchema);

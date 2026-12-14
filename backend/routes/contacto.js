@@ -1,6 +1,7 @@
 "use strict";
 
 const express = require("express");
+const mongoose = require("mongoose");
 const MensajeContacto = require("../models/MensajeContacto");
 const verificarToken = require("../middleware/verificarToken");
 const { crearRateLimiter } = require("../middleware/rateLimit");
@@ -70,10 +71,83 @@ router.get("/", verificarToken, async (req, res) => {
         }
 
         const mensajes = await MensajeContacto.find().sort({ createdAt: -1 }).limit(100).lean();
-        return res.status(200).json({ exito: true, total: mensajes.length, mensajes });
+        const nuevos = mensajes.filter(m => m.estado === "nuevo").length;
+        return res.status(200).json({ exito: true, total: mensajes.length, nuevos, mensajes });
     } catch (error) {
         console.error("Error al consultar mensajes de contacto:", error.message);
         return res.status(500).json({ exito: false, mensaje: "Error al consultar mensajes." });
+    }
+});
+
+// Actualizar estado de un mensaje (nuevo / leido / respondido) — solo gerencia
+router.patch("/:id", verificarToken, async (req, res) => {
+    try {
+        if (!["propietario", "administrador"].includes(req.usuario.rol)) {
+            return res.status(403).json({
+                exito: false,
+                mensaje: "Solo la gerencia puede gestionar los mensajes de contacto."
+            });
+        }
+
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+            return res.status(400).json({ exito: false, mensaje: "Identificador de mensaje inválido." });
+        }
+
+        const estado = String(req.body?.estado || "").trim().toLowerCase();
+        if (!["nuevo", "leido", "respondido"].includes(estado)) {
+            return res.status(400).json({
+                exito: false,
+                mensaje: "Estado inválido. Usa 'nuevo', 'leido' o 'respondido'."
+            });
+        }
+
+        const actualizado = await MensajeContacto.findByIdAndUpdate(
+            req.params.id,
+            { $set: { estado } },
+            { new: true }
+        ).lean();
+
+        if (!actualizado) {
+            return res.status(404).json({ exito: false, mensaje: "Mensaje no encontrado." });
+        }
+
+        return res.status(200).json({
+            exito: true,
+            mensaje: `Mensaje marcado como "${estado}".`,
+            contacto: actualizado
+        });
+    } catch (error) {
+        console.error("Error al actualizar mensaje de contacto:", error.message);
+        return res.status(500).json({ exito: false, mensaje: "No fue posible actualizar el mensaje." });
+    }
+});
+
+// Eliminar un mensaje de contacto — solo gerencia
+router.delete("/:id", verificarToken, async (req, res) => {
+    try {
+        if (!["propietario", "administrador"].includes(req.usuario.rol)) {
+            return res.status(403).json({
+                exito: false,
+                mensaje: "Solo la gerencia puede eliminar mensajes de contacto."
+            });
+        }
+
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+            return res.status(400).json({ exito: false, mensaje: "Identificador de mensaje inválido." });
+        }
+
+        const eliminado = await MensajeContacto.findByIdAndDelete(req.params.id);
+        if (!eliminado) {
+            return res.status(404).json({ exito: false, mensaje: "Mensaje no encontrado." });
+        }
+
+        return res.status(200).json({
+            exito: true,
+            mensaje: "Mensaje eliminado correctamente."
+        });
+    } catch (error) {
+        console.error("Error al eliminar mensaje de contacto:", error.message);
+        return res.status(500).json({ exito: false, mensaje: "No fue posible eliminar el mensaje." });
     }
 });
 
