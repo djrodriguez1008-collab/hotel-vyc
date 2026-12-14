@@ -1,6 +1,12 @@
 const Usuario = require("../models/Usuario");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const crypto = require("crypto");
+const {
+    enviarCorreo,
+    obtenerUrlBase,
+    generarHtmlRecuperacion
+} = require("../utils/mailer");
 
 // Iniciar sesión
 const login = async (req, res) => {
@@ -112,17 +118,48 @@ const solicitarRecuperacion = async (req, res) => {
             });
         }
 
-        const crypto = require("crypto");
         const token = crypto.randomBytes(32).toString("hex");
 
         usuarioEncontrado.tokenRecuperacion = token;
         usuarioEncontrado.expiracionTokenRecuperacion = new Date(Date.now() + 3600000); // Válido por 1 hora
         await usuarioEncontrado.save();
 
-        console.log(`[RECUPERACIÓN] Token de recuperación generado para ${usuarioEncontrado.usuario} (${usuarioEncontrado.correo}): ${token}`);
+        const baseUrl = obtenerUrlBase(req);
+        const rutaPortal = usuarioEncontrado.rol === "recepcionista" ? "/recepcion" : "/gerencia";
+        const enlaceRecuperacion = `${baseUrl}${rutaPortal}?token=${token}`;
+
+        const html = generarHtmlRecuperacion({
+            nombre: usuarioEncontrado.nombre,
+            usuario: usuarioEncontrado.usuario,
+            rol: usuarioEncontrado.rol,
+            token,
+            enlaceRecuperacion
+        });
+
+        const texto =
+            `Hola ${usuarioEncontrado.nombre || usuarioEncontrado.usuario},\n\n` +
+            `Recibimos una solicitud para restablecer tu contraseña en Hotel VYC.\n` +
+            `Abre este enlace directo (válido por 1 hora):\n${enlaceRecuperacion}\n\n` +
+            `O pega este código en el portal:\n${token}\n\n` +
+            `Hotel VYC Pasto`;
+
+        const resultadoEnvio = await enviarCorreo({
+            para: usuarioEncontrado.correo,
+            asunto: "Recuperación de contraseña - Hotel VYC Pasto",
+            texto,
+            html
+        });
+
+        console.log(
+            `[RECUPERACIÓN] Token generado para ${usuarioEncontrado.usuario} (${usuarioEncontrado.correo}) | Correo enviado: ${resultadoEnvio.enviado ? "SÍ" : "NO (" + resultadoEnvio.motivo + ")"}`
+        );
 
         return res.status(200).json({
-            mensaje: "Si el correo está registrado en el sistema, recibirás las instrucciones de recuperación."
+            exito: true,
+            correoEnviado: resultadoEnvio.enviado,
+            mensaje: resultadoEnvio.enviado
+                ? "Hemos enviado un correo electrónico con el enlace y código de recuperación (revisa tu bandeja de entrada o spam)."
+                : "Token de recuperación generado. El servidor aún no tiene configurado el envío automático de correo (SMTP); solicita el enlace o restablecimiento al Administrador/Propietario."
         });
 
     } catch (error) {

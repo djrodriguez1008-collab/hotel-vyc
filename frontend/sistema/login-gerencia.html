@@ -299,7 +299,7 @@
                 >
 
                 <button type="submit" id="btnRecuperar" class="btn-submit">
-                    <i class="fa-solid fa-paper-plane"></i> Generar token de recuperación
+                    <i class="fa-solid fa-paper-plane"></i> Enviar correo de recuperación
                 </button>
             </form>
 
@@ -460,16 +460,15 @@
                 });
 
                 const data = await res.json().catch(() => ({}));
-                mensajeRecuperar.style.color = "#16a34a";
+                mensajeRecuperar.style.color = data.correoEnviado === false ? "#b45309" : "#16a34a";
                 mensajeRecuperar.textContent = data.mensaje || "Si el correo está registrado en el sistema, recibirás las instrucciones de recuperación.";
                 formRecuperar.reset();
             } catch (err) {
-                mensajeRecuperar.style.color = "#16a34a";
-                mensajeRecuperar.textContent = "Solicitud registrada. Si el correo " + correo + " está asociado a una cuenta, recibirás las instrucciones.";
-                formRecuperar.reset();
+                mensajeRecuperar.style.color = "#dc2626";
+                mensajeRecuperar.textContent = "No fue posible conectar con el servidor para solicitar la recuperación.";
             } finally {
                 btnRecuperar.disabled = false;
-                btnRecuperar.innerHTML = `<i class="fa-solid fa-paper-plane"></i> Generar token de recuperación`;
+                btnRecuperar.innerHTML = `<i class="fa-solid fa-paper-plane"></i> Enviar correo de recuperación`;
             }
         });
 
@@ -503,7 +502,21 @@
         }
 
         window.addEventListener("pageshow", () => { if (formLogin) formLogin.reset(); });
-        window.addEventListener("DOMContentLoaded", () => { if (formLogin) formLogin.reset(); });
+        window.addEventListener("DOMContentLoaded", () => {
+            if (formLogin) formLogin.reset();
+            const params = new URLSearchParams(window.location.search);
+            const tokenUrl = params.get("token");
+            if (tokenUrl) {
+                vistaLogin.classList.add("oculto");
+                vistaRecuperar.classList.remove("oculto");
+                const inpToken = document.getElementById("tokenRecuperar");
+                const inpNueva = document.getElementById("nuevaPassword");
+                if (inpToken) inpToken.value = tokenUrl.trim();
+                mensajeRecuperar.style.color = "#1d4ed8";
+                mensajeRecuperar.textContent = "Enlace de recuperación detectado. Escribe tu nueva contraseña y presiona Restablecer.";
+                if (inpNueva) inpNueva.focus();
+            }
+        });
     </script>
 </body>
 </html>

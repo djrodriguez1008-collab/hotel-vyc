@@ -11,6 +11,7 @@ const {
     obtenerHabitacion,
     verificarConflictoHabitaciones
 } = require("../config/habitaciones");
+const { enviarCorreo, generarHtmlFactura } = require("../utils/mailer");
 
 const router = express.Router();
 
@@ -723,6 +724,129 @@ router.post("/cerrar", verificarToken, soloPersonal, async (req, res) => {
         return res.status(500).json({
             exito: false,
             mensaje: "Error interno al cerrar el turno."
+        });
+    }
+});
+
+// 3.4B. Enviar factura electrónica de una venta de recepción al correo del cliente
+router.post("/venta/:id/enviar-factura", verificarToken, soloPersonal, async (req, res) => {
+    try {
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+            return res.status(400).json({
+                exito: false,
+                mensaje: "Identificador de venta inválido."
+            });
+        }
+
+        const venta = await Venta.findById(req.params.id).lean();
+        if (!venta) {
+            return res.status(404).json({
+                exito: false,
+                mensaje: "La factura o venta seleccionada no existe."
+            });
+        }
+
+        const h = venta.habitacion || {};
+        const correoDestino = (req.body && req.body.correo ? String(req.body.correo).trim() : "")
+            || venta.clienteCorreo
+            || h.correoCliente
+            || "";
+
+        if (!correoDestino || !correoDestino.includes("@")) {
+            return res.status(400).json({
+                exito: false,
+                mensaje: "Debes ingresar un correo electrónico válido para enviar la factura."
+            });
+        }
+
+        const facId = String(venta._id).slice(-6).toUpperCase();
+        const numeroFactura = `FAC-VYC-${facId}`;
+        const fechaObj = new Date(venta.createdAt || Date.now());
+        const fechaStr = fechaObj.toLocaleDateString("es-CO") + " " +
+            fechaObj.toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" });
+
+        const filas = [];
+        if ((venta.tipo === "habitacion" || venta.tipo === "mixto") && h.numero) {
+            const nNoches = Number(h.noches) || 1;
+            const pNoche = Number(h.precioNoche) || (venta.tipo === "habitacion" ? Math.round((Number(venta.total) || 0) / nNoches) : 0);
+            filas.push({
+                cantidad: nNoches,
+                descripcion: `Alojamiento Habitación #${h.numero} (${nNoches} noche${nNoches > 1 ? "s" : ""})`,
+                unitario: pNoche,
+                subtotal: pNoche * nNoches
+            });
+        }
+        if (Array.isArray(venta.items) && venta.items.length > 0) {
+            for (const it of venta.items) {
+                filas.push({
+                    cantidad: it.cantidad,
+                    descripcion: venta.tipo === "mixto" ? `Consumo: ${it.nombre}` : it.nombre,
+                    unitario: it.precioUnitario || Math.round((it.subtotal || 0) / (it.cantidad || 1)),
+                    subtotal: it.subtotal || 0
+                });
+            }
+        }
+
+        const clienteNombre = venta.clienteNombre || h.huespedNombre || "Consumidor Final";
+        const clienteDoc = venta.clienteDocumento || h.documentoCliente || "No registra";
+        const clienteTel = venta.clienteTelefono || h.telefonoCliente || "No registra";
+
+        const html = generarHtmlFactura({
+            numeroFactura,
+            fecha: fechaStr,
+            metodoPago: venta.metodoPago || "efectivo",
+            atendidoPor: venta.nombreRecepcionista || "Recepción",
+            cliente: {
+                nombre: clienteNombre,
+                documento: clienteDoc,
+                telefono: clienteTel,
+                correo: correoDestino
+            },
+            filas,
+            total: Number(venta.total) || 0
+        });
+
+        const detalleTexto = filas
+            .map(f => `- ${f.cantidad}x ${f.descripcion}: $${Number(f.subtotal).toLocaleString("es-CO")}`)
+            .join("\n");
+
+        const texto =
+            `HOTEL VYC PASTO (NIT: 12960993-0)\n` +
+            `Factura Electrónica N°: ${numeroFactura}\n` +
+            `Fecha: ${fechaStr}\n` +
+            `Cliente: ${clienteNombre}\n` +
+            (clienteDoc && clienteDoc !== "No registra" ? `NIT / Cédula: ${clienteDoc}\n` : "") +
+            `\nDetalle:\n${detalleTexto}\n\n` +
+            `TOTAL PAGADO: $${Number(venta.total || 0).toLocaleString("es-CO")}\n` +
+            `Método de pago: ${String(venta.metodoPago || "efectivo").toUpperCase()}\n\n` +
+            `¡Gracias por su visita al Hotel VYC!`;
+
+        const resultado = await enviarCorreo({
+            para: correoDestino,
+            asunto: `Factura Electrónica ${numeroFactura} - Hotel VYC Pasto`,
+            texto,
+            html
+        });
+
+        if (!resultado.enviado) {
+            return res.status(200).json({
+                exito: false,
+                enviado: false,
+                smtpNoConfigurado: resultado.motivo === "SMTP_NO_CONFIGURADO",
+                mensaje: resultado.mensaje
+            });
+        }
+
+        return res.status(200).json({
+            exito: true,
+            enviado: true,
+            mensaje: `Factura electrónica ${numeroFactura} enviada correctamente a ${correoDestino}.`
+        });
+    } catch (error) {
+        console.error("Error al enviar factura de venta:", error);
+        return res.status(500).json({
+            exito: false,
+            mensaje: "Error interno al enviar la factura por correo."
         });
     }
 });

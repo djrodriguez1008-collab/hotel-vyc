@@ -1,7 +1,14 @@
 const express = require("express");
 const bcrypt = require("bcryptjs");
+const crypto = require("crypto");
+const mongoose = require("mongoose");
 const Usuario = require("../models/Usuario");
 const verificarToken = require("../middleware/verificarToken");
+const {
+    enviarCorreo,
+    obtenerUrlBase,
+    generarHtmlRecuperacion
+} = require("../utils/mailer");
 
 const router = express.Router();
 
@@ -308,6 +315,157 @@ router.patch("/:id/estado", verificarToken, propietarioOAdmin, async (req, res) 
 
         res.status(500).json({
             mensaje: "Error al cambiar el estado del usuario"
+        });
+    }
+});
+
+// 5B. Generar enlace/código de recuperación de contraseña para un usuario (Propietario o Administrador)
+router.post("/:id/recuperar-password", verificarToken, propietarioOAdmin, async (req, res) => {
+    try {
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+            return res.status(400).json({
+                exito: false,
+                mensaje: "Identificador de usuario inválido."
+            });
+        }
+
+        const usuario = await Usuario.findById(req.params.id);
+        if (!usuario) {
+            return res.status(404).json({
+                exito: false,
+                mensaje: "Usuario no encontrado."
+            });
+        }
+
+        if (usuario.rol === "propietario") {
+            return res.status(403).json({
+                exito: false,
+                mensaje: "La clave del propietario se gestiona desde la opción 'Cambiar Propietario' o recuperación por correo."
+            });
+        }
+
+        if (req.usuario.rol === "administrador" && usuario.rol === "administrador") {
+            return res.status(403).json({
+                exito: false,
+                mensaje: "Solo el propietario puede generar recuperación de clave para otros administradores."
+            });
+        }
+
+        const token = crypto.randomBytes(32).toString("hex");
+        usuario.tokenRecuperacion = token;
+        usuario.expiracionTokenRecuperacion = new Date(Date.now() + 3600000); // 1 hora
+        await usuario.save();
+
+        const baseUrl = obtenerUrlBase(req);
+        const rutaPortal = usuario.rol === "recepcionista" ? "/recepcion" : "/gerencia";
+        const enlace = `${baseUrl}${rutaPortal}?token=${token}`;
+
+        let resultadoEnvio = { enviado: false, motivo: "SIN_CORREO" };
+        if (usuario.correo) {
+            const html = generarHtmlRecuperacion({
+                nombre: usuario.nombre,
+                usuario: usuario.usuario,
+                rol: usuario.rol,
+                token,
+                enlaceRecuperacion: enlace
+            });
+            const texto =
+                `Hola ${usuario.nombre},\n\n` +
+                `La administración del Hotel VYC generó un enlace para restablecer tu contraseña (${usuario.usuario}).\n` +
+                `Abre este enlace (válido por 1 hora):\n${enlace}\n\n` +
+                `O pega este código en el portal:\n${token}`;
+
+            resultadoEnvio = await enviarCorreo({
+                para: usuario.correo,
+                asunto: "Recuperación de contraseña - Hotel VYC Pasto",
+                texto,
+                html
+            });
+        }
+
+        return res.status(200).json({
+            exito: true,
+            correoEnviado: resultadoEnvio.enviado,
+            motivoCorreo: resultadoEnvio.motivo || null,
+            token,
+            enlace,
+            usuario: {
+                id: usuario._id,
+                nombre: usuario.nombre,
+                usuario: usuario.usuario,
+                correo: usuario.correo,
+                telefono: usuario.telefono,
+                rol: usuario.rol
+            },
+            mensaje: resultadoEnvio.enviado
+                ? `Enlace de recuperación enviado al correo ${usuario.correo} y listo para compartir.`
+                : (usuario.correo
+                    ? `Enlace y código de recuperación generados para ${usuario.nombre}. Puedes copiarlo o enviárselo por WhatsApp.`
+                    : `Enlace y código generados para ${usuario.nombre} (no tiene correo registrado; compártelo por WhatsApp o cópialo).`)
+        });
+    } catch (error) {
+        console.error("Error al generar recuperación desde administración:", error.message);
+        return res.status(500).json({
+            exito: false,
+            mensaje: "No fue posible generar la recuperación de clave."
+        });
+    }
+});
+
+// 5C. Asignar nueva contraseña directamente a un usuario (Propietario o Administrador)
+router.patch("/:id/password", verificarToken, propietarioOAdmin, async (req, res) => {
+    try {
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+            return res.status(400).json({
+                exito: false,
+                mensaje: "Identificador de usuario inválido."
+            });
+        }
+
+        const { nuevaPassword } = req.body || {};
+        if (!nuevaPassword || String(nuevaPassword).length < 6) {
+            return res.status(400).json({
+                exito: false,
+                mensaje: "La nueva contraseña debe tener al menos 6 caracteres."
+            });
+        }
+
+        const usuario = await Usuario.findById(req.params.id).select("+password");
+        if (!usuario) {
+            return res.status(404).json({
+                exito: false,
+                mensaje: "Usuario no encontrado."
+            });
+        }
+
+        if (usuario.rol === "propietario") {
+            return res.status(403).json({
+                exito: false,
+                mensaje: "La clave del propietario debe cambiarse desde la opción 'Cambiar Propietario'."
+            });
+        }
+
+        if (req.usuario.rol === "administrador" && usuario.rol === "administrador") {
+            return res.status(403).json({
+                exito: false,
+                mensaje: "Solo el propietario puede cambiar la contraseña de otros administradores."
+            });
+        }
+
+        usuario.password = await bcrypt.hash(String(nuevaPassword), 12);
+        usuario.tokenRecuperacion = undefined;
+        usuario.expiracionTokenRecuperacion = undefined;
+        await usuario.save();
+
+        return res.status(200).json({
+            exito: true,
+            mensaje: `Contraseña actualizada correctamente para ${usuario.nombre} (${usuario.usuario}).`
+        });
+    } catch (error) {
+        console.error("Error al actualizar contraseña de usuario:", error.message);
+        return res.status(500).json({
+            exito: false,
+            mensaje: "Error interno al actualizar la contraseña."
         });
     }
 });

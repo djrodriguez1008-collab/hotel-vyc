@@ -3,6 +3,7 @@ const mongoose = require("mongoose");
 const router = express.Router();
 const Reserva = require("../models/Reserva");
 const verificarToken = require("../middleware/verificarToken");
+const { enviarCorreo, generarHtmlFactura } = require("../utils/mailer");
 const {
     HABITACIONES,
     obtenerHabitacion,
@@ -466,5 +467,112 @@ router.patch("/:id/estado", verificarToken, soloPersonal, (req, res) =>
 router.patch("/:id", verificarToken, soloPersonal, (req, res) =>
     actualizarReservaHelper(req, res)
 );
+
+// Enviar factura electrónica de reserva al correo del cliente
+router.post("/:id/enviar-factura", verificarToken, soloPersonal, async (req, res) => {
+    try {
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+            return res.status(400).json({
+                exito: false,
+                mensaje: "Identificador de reserva inválido."
+            });
+        }
+
+        const reserva = await Reserva.findById(req.params.id).lean();
+        if (!reserva) {
+            return res.status(404).json({
+                exito: false,
+                mensaje: "No se encontró la reserva."
+            });
+        }
+
+        const correoDestino = (req.body && req.body.correo ? String(req.body.correo).trim() : "")
+            || (reserva.cliente && reserva.cliente.correo ? String(reserva.cliente.correo).trim() : "");
+
+        if (!correoDestino || !correoDestino.includes("@")) {
+            return res.status(400).json({
+                exito: false,
+                mensaje: "Debes indicar un correo electrónico válido para enviar la factura."
+            });
+        }
+
+        const codReserva = reserva.codigoReserva || String(reserva._id).slice(-6).toUpperCase();
+        const numeroFactura = `FAC-${codReserva}`;
+        const fechaCreacion = new Date(reserva.createdAt || Date.now());
+        const fechaStr = fechaCreacion.toLocaleDateString("es-CO") + " " +
+            fechaCreacion.toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" });
+
+        const noches = Number(reserva.numeroNoches) || 1;
+        const habs = obtenerHabitacionesReserva(reserva);
+        const habTexto = habs.length ? habs.map(n => `#${n}`).join(", ") : "Sin asignar";
+        const unitario = noches > 0 ? Math.round((Number(reserva.precioTotal) || 0) / noches) : (Number(reserva.precioPorNoche) || 0);
+
+        const fEnt = reserva.fechaEntrada ? new Date(reserva.fechaEntrada).toISOString().slice(0, 10) : "";
+        const fSal = reserva.fechaSalida ? new Date(reserva.fechaSalida).toISOString().slice(0, 10) : "";
+
+        const filas = [
+            {
+                cantidad: noches,
+                descripcion: `Alojamiento Hab. ${habTexto} (${noches} noche${noches > 1 ? "s" : ""}) · ${fEnt} al ${fSal}`,
+                unitario,
+                subtotal: Number(reserva.precioTotal) || 0
+            }
+        ];
+
+        const html = generarHtmlFactura({
+            numeroFactura,
+            fecha: fechaStr,
+            metodoPago: reserva.metodoPago || "hotel",
+            estadoReserva: String(reserva.estadoReserva || "confirmada").toUpperCase(),
+            estadoPago: String(reserva.estadoPago || "pendiente").toUpperCase(),
+            cliente: {
+                nombre: reserva.cliente?.nombre || "Consumidor Final",
+                documento: reserva.cliente?.documento || "No registra",
+                telefono: reserva.cliente?.telefono || "No registra",
+                correo: correoDestino
+            },
+            filas,
+            total: Number(reserva.precioTotal) || 0
+        });
+
+        const texto =
+            `HOTEL VYC PASTO (NIT: 12960993-0)\n` +
+            `Factura / Comprobante N°: ${numeroFactura}\n` +
+            `Cliente: ${reserva.cliente?.nombre || "Consumidor Final"}\n` +
+            (reserva.cliente?.documento ? `NIT / Cédula: ${reserva.cliente.documento}\n` : "") +
+            `Habitación(es): ${habTexto} (${noches} noche(s): ${fEnt} al ${fSal})\n` +
+            `Total Liquidado: $${Number(reserva.precioTotal || 0).toLocaleString("es-CO")}\n` +
+            `Estado Pago: ${String(reserva.estadoPago || "pendiente").toUpperCase()}\n\n` +
+            `¡Gracias por hospedarse en Hotel VYC!`;
+
+        const resultado = await enviarCorreo({
+            para: correoDestino,
+            asunto: `Factura Electrónica ${numeroFactura} - Hotel VYC Pasto`,
+            texto,
+            html
+        });
+
+        if (!resultado.enviado) {
+            return res.status(200).json({
+                exito: false,
+                enviado: false,
+                smtpNoConfigurado: resultado.motivo === "SMTP_NO_CONFIGURADO",
+                mensaje: resultado.mensaje
+            });
+        }
+
+        return res.status(200).json({
+            exito: true,
+            enviado: true,
+            mensaje: `Factura electrónica ${numeroFactura} enviada correctamente a ${correoDestino}.`
+        });
+    } catch (error) {
+        console.error("Error al enviar factura de reserva:", error);
+        return res.status(500).json({
+            exito: false,
+            mensaje: "Error interno al enviar la factura por correo."
+        });
+    }
+});
 
 module.exports = router;
